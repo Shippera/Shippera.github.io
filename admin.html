@@ -130,6 +130,7 @@
     input[type="text"],
     input[type="password"],
     input[type="search"],
+    select,
     input:not([type]) {
       width: 100%;
       padding: 11px 13px;
@@ -139,9 +140,10 @@
       font-size: 0.95rem;
       transition: border 0.2s, box-shadow 0.2s;
       background: white;
+      color: var(--steel);
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--blue-accent);
       box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
@@ -231,6 +233,17 @@
       border-radius: 20px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: var(--steel);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
     }
 
     .grid-2 {
@@ -345,7 +358,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
-      min-width: 720px;
+      min-width: 820px;
     }
 
     th {
@@ -532,6 +545,13 @@
               </div>
             </div>
 
+            <label for="f-category">Part Type</label>
+            <select id="f-category" required>
+              <option value="Headlights">Headlights</option>
+              <option value="Bumpers and other outside parts">Bumpers and other outside parts</option>
+              <option value="Inner parts">Inner parts</option>
+            </select>
+
             <label for="f-name">Part Name</label>
             <input id="f-name" placeholder="Right Headlight Assembly (Passenger Side)" required />
 
@@ -599,6 +619,7 @@
                 <tr>
                   <th>Image</th>
                   <th>Vehicle</th>
+                  <th>Type</th>
                   <th>Part</th>
                   <th>Price</th>
                   <th>Condition</th>
@@ -610,7 +631,7 @@
           </div>
 
           <p id="empty-table" class="empty-table" hidden>
-            No parts yet. Add your first headlight using the form.
+            No parts yet. Add your first part using the form.
           </p>
         </section>
       </div>
@@ -627,6 +648,7 @@
       year: 'Year',
       model: 'Model',
       trim: 'Trim',
+      category: 'Category',
       name: 'Name',
       price: 'Price',
       condition: 'Condition',
@@ -663,6 +685,7 @@
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
     const resetBtn = document.getElementById('reset-btn');
     const formMsg = document.getElementById('form-msg');
+    const fCategoryInput = document.getElementById('f-category');
 
     const tbody = document.getElementById('parts-tbody');
     const emptyTable = document.getElementById('empty-table');
@@ -710,6 +733,21 @@
       }
       if (typeof val === 'string') return val.trim();
       return '';
+    }
+
+    function cleanCategory(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 'Headlights';
+      const low = s.toLowerCase();
+      if (low.indexOf('bumper') !== -1 || low.indexOf('outside') !== -1) return 'Bumpers and other outside parts';
+      if (low.indexOf('inner') !== -1 || low.indexOf('interior') !== -1 || low.indexOf('internal') !== -1) return 'Inner parts';
+      return 'Headlights';
+    }
+
+    function shortCategory(cat) {
+      if (cat === 'Bumpers and other outside parts') return 'Outside / Bumpers';
+      if (cat === 'Inner parts') return 'Inner parts';
+      return 'Headlights';
     }
 
     function configReady() {
@@ -796,7 +834,6 @@
               canvas.height = h;
               const ctx = canvas.getContext('2d');
 
-              // White background for transparent PNGs
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
@@ -881,6 +918,7 @@
         year: String(get('year') ?? '').trim(),
         model: String(get('model') ?? '').trim(),
         trim: String(get('trim') ?? '').trim(),
+        category: cleanCategory(get('category')),
         name: String(get('name') ?? '').trim(),
         price: String(get('price') ?? '').trim(),
         condition: String(get('condition') ?? '').trim(),
@@ -894,6 +932,7 @@
       f[F.year] = part.year;
       f[F.model] = part.model;
       f[F.trim] = part.trim;
+      f[F.category] = part.category;
       f[F.name] = part.name;
       f[F.price] = part.price || '';
       f[F.condition] = part.condition || '';
@@ -952,6 +991,7 @@
 
     function resetFormState() {
       partForm.reset();
+      if (fCategoryInput) fCategoryInput.value = 'Headlights';
       editingId = null;
       formTitle.textContent = 'Add New Part';
       editBadge.hidden = true;
@@ -1002,7 +1042,7 @@
       const q = searchInput.value.trim().toLowerCase();
 
       const filtered = !q ? parts : parts.filter(function (p) {
-        return [p.make, p.year, p.model, p.trim, p.name, p.price, p.condition]
+        return [p.make, p.year, p.model, p.trim, p.category, p.name, p.price, p.condition]
           .join(' ')
           .toLowerCase()
           .indexOf(q) !== -1;
@@ -1012,7 +1052,7 @@
         tbody.innerHTML = '';
         emptyTable.textContent = parts.length
           ? 'No parts match your search.'
-          : 'No parts yet. Add your first headlight using the form.';
+          : 'No parts yet. Add your first part using the form.';
         emptyTable.hidden = false;
         return;
       }
@@ -1031,6 +1071,7 @@
           '</strong><small>' +
             escapeHtml(p.model) + ' · ' + escapeHtml(p.trim) +
           '</small></td>' +
+          '<td><span class="cat-badge">' + escapeHtml(shortCategory(p.category)) + '</span></td>' +
           '<td>' + escapeHtml(p.name) + '</td>' +
           '<td class="price-cell">' + escapeHtml(p.price || '—') + '</td>' +
           '<td>' + escapeHtml(p.condition || '—') + '</td>' +
@@ -1056,7 +1097,7 @@
       tableLoading = true;
       refreshBtn.disabled = true;
 
-      tbody.innerHTML = '<tr><td colspan="6" class="loading-row">Loading parts…</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="loading-row">Loading parts…</td></tr>';
       emptyTable.hidden = true;
 
       try {
@@ -1067,7 +1108,7 @@
         updateDatalists();
       } catch (err) {
         tbody.innerHTML =
-          '<tr><td colspan="6" class="loading-row">Could not load parts: ' +
+          '<tr><td colspan="7" class="loading-row">Could not load parts: ' +
           escapeHtml(err.message) + '</td></tr>';
         toast('Could not load parts: ' + err.message, 'error');
         emptyTable.hidden = true;
@@ -1083,6 +1124,7 @@
         year: document.getElementById('f-year').value.trim(),
         model: document.getElementById('f-model').value.trim(),
         trim: document.getElementById('f-trim').value.trim(),
+        category: fCategoryInput ? fCategoryInput.value : 'Headlights',
         name: document.getElementById('f-name').value.trim(),
         price: document.getElementById('f-price').value.trim(),
         condition: document.getElementById('f-condition').value.trim(),
@@ -1100,6 +1142,7 @@
       document.getElementById('f-year').value = part.year;
       document.getElementById('f-model').value = part.model;
       document.getElementById('f-trim').value = part.trim;
+      if (fCategoryInput) fCategoryInput.value = part.category || 'Headlights';
       document.getElementById('f-name').value = part.name;
       document.getElementById('f-price').value = part.price;
       document.getElementById('f-condition').value = part.condition;
@@ -1229,10 +1272,8 @@
       if (file) handleImageFile(file);
     });
 
-    // Paste image anywhere in admin view
     document.addEventListener('paste', function (e) {
       if (adminView.hidden) return;
-
       const items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
 
@@ -1248,7 +1289,6 @@
       }
     });
 
-    // URL input updates preview
     fImageInput.addEventListener('input', function () {
       setImagePreview(fImageInput.value.trim());
     });
@@ -1317,7 +1357,6 @@
     searchInput.addEventListener('input', renderTable);
     refreshBtn.addEventListener('click', loadParts);
 
-    /* ---------- INITIAL SESSION CHECK ---------- */
     if (token) {
       startSessionWithToken(token);
     } else {
