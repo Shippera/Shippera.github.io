@@ -17,15 +17,8 @@
       --success-green: #2ecc71;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Poppins', sans-serif;
@@ -34,9 +27,7 @@
       line-height: 1.6;
     }
 
-    section {
-      scroll-margin-top: 90px;
-    }
+    section { scroll-margin-top: 90px; }
 
     nav {
       background-color: var(--navy);
@@ -58,16 +49,9 @@
       text-decoration: none;
     }
 
-    .logo img {
-      height: 40px;
-      margin-right: 10px;
-    }
+    .logo img { height: 40px; margin-right: 10px; }
 
-    .nav-links {
-      display: flex;
-      gap: 25px;
-      align-items: center;
-    }
+    .nav-links { display: flex; gap: 25px; align-items: center; }
 
     .nav-links a {
       color: var(--white);
@@ -76,15 +60,9 @@
       transition: all 0.3s;
     }
 
-    .nav-links a:hover {
-      color: var(--blue-accent);
-    }
+    .nav-links a:hover { color: var(--blue-accent); }
 
-    .language-switcher {
-      display: flex;
-      gap: 10px;
-      margin-left: 20px;
-    }
+    .language-switcher { display: flex; gap: 10px; margin-left: 20px; }
 
     .language-btn {
       background: transparent;
@@ -97,9 +75,7 @@
       transition: all 0.3s;
     }
 
-    .language-btn:hover {
-      background: rgba(255,255,255,0.1);
-    }
+    .language-btn:hover { background: rgba(255,255,255,0.1); }
 
     .language-btn.active {
       background: var(--white);
@@ -117,21 +93,9 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     }
 
-    .hero-text {
-      flex: 1;
-      max-width: 500px;
-    }
-
-    .hero-text h1 {
-      font-size: 2.5rem;
-      color: var(--navy);
-      margin-bottom: 20px;
-    }
-
-    .hero-text p {
-      font-size: 1.1rem;
-      margin-bottom: 30px;
-    }
+    .hero-text { flex: 1; max-width: 500px; }
+    .hero-text h1 { font-size: 2.5rem; color: var(--navy); margin-bottom: 20px; }
+    .hero-text p { font-size: 1.1rem; margin-bottom: 30px; }
 
     .cta-button {
       background-color: var(--blue-accent);
@@ -144,20 +108,10 @@
       transition: background 0.3s;
     }
 
-    .cta-button:hover {
-      background: #1a6fd8;
-    }
+    .cta-button:hover { background: #1a6fd8; }
 
-    .hero-image {
-      flex: 1;
-      text-align: center;
-    }
-
-    .hero-image img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-    }
+    .hero-image { flex: 1; text-align: center; }
+    .hero-image img { max-width: 100%; height: auto; border-radius: 8px; }
 
     .how-it-works {
       background: var(--light-gray);
@@ -200,25 +154,11 @@
       transition: transform 0.3s;
     }
 
-    .step:hover {
-      transform: translateY(-5px);
-    }
+    .step:hover { transform: translateY(-5px); }
+    .step img { height: 50px; margin-bottom: 15px; }
+    .step h3 { margin-bottom: 10px; color: var(--cargo-brown); }
 
-    .step img {
-      height: 50px;
-      margin-bottom: 15px;
-    }
-
-    .step h3 {
-      margin-bottom: 10px;
-      color: var(--cargo-brown);
-    }
-
-    .payments {
-      background: var(--white);
-      padding: 60px 30px;
-      text-align: center;
-    }
+    .payments { background: var(--white); padding: 60px 30px; text-align: center; }
 
     .payment-methods {
       display: flex;
@@ -228,46 +168,8 @@
       margin-top: 30px;
     }
 
-    .payment-methods img {
-      height: 40px;
-      transition: all 0.3s;
-    }
-
-    .payment-methods img:hover {
-      transform: scale(1.1);
-    }
-
-    /* Order Form Styles */
-    .order-form {
-      background: var(--white);
-      padding: 80px 30px;
-      border-top: 1px solid #eee;
-    }
-
-    .form-container {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 40px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      border-radius: 10px;
-    }
-
-    .form-title {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .form-group {
-      margin-bottom: 25px;
-      position: relative;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: var(--navy);
-    }
+    .payment-methods img { height: 40px; transition: all 0.3s; }
+    .payment-methods img:hover { transform: scale(1.1); }
 
     .form-control {
       width: 100%;
@@ -285,37 +187,6 @@
       box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.1);
     }
 
-    textarea.form-control {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    .city-suggestions {
-      display: none;
-      position: absolute;
-      background: white;
-      width: 100%;
-      max-height: 200px;
-      overflow-y: auto;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      z-index: 10;
-      border-radius: 0 0 6px 6px;
-    }
-
-    .city-suggestions.show {
-      display: block;
-    }
-
-    .city-option {
-      padding: 10px 15px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .city-option:hover {
-      background: #f5f5f5;
-    }
-
     .submit-btn {
       background: var(--blue-accent);
       color: white;
@@ -329,107 +200,9 @@
       transition: all 0.3s;
     }
 
-    .submit-btn:hover {
-      background: #1a6fd8;
-      transform: translateY(-2px);
-    }
+    .submit-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
+    .submit-btn:disabled { background: #95a5a6; cursor: not-allowed; transform: none; }
 
-    .submit-btn:disabled {
-      background: #95a5a6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .order-confirmation {
-      display: none;
-      text-align: center;
-      padding: 30px;
-      background: #f8f9fa;
-      border-radius: 8px;
-      margin-top: 30px;
-    }
-
-    .order-confirmation.show {
-      display: block;
-    }
-
-    .order-id {
-      font-size: 1.5rem;
-      color: var(--blue-accent);
-      margin: 15px 0;
-      font-weight: 700;
-    }
-
-    .track-order-btn {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 10px 20px;
-      background: var(--cargo-brown);
-      color: white;
-      text-decoration: none;
-      border-radius: 5px;
-      transition: background 0.3s;
-    }
-
-    .track-order-btn:hover {
-      background: #8a5a36;
-    }
-
-    .admin-panel {
-      margin-top: 30px;
-      padding: 20px;
-      background: #f0f7ff;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .admin-panel.show {
-      display: block;
-    }
-
-    .whatsapp-link {
-      display: inline-block;
-      margin-top: 15px;
-      padding: 8px 15px;
-      background: #25D366;
-      color: white;
-      text-decoration: none;
-      border-radius: 5px;
-      font-weight: 500;
-    }
-
-    .privacy-notice {
-      font-size: 0.9rem;
-      color: #666;
-      margin: 20px 0;
-      text-align: center;
-    }
-
-    /* Error/Success Messages */
-    .error-message {
-      color: var(--error-red);
-      font-size: 0.8rem;
-      margin-top: 5px;
-      display: none;
-    }
-
-    .error-message.show {
-      display: block;
-    }
-
-    .success-message {
-      color: var(--success-green);
-      font-size: 0.9rem;
-      margin-top: 10px;
-      text-align: center;
-      display: none;
-    }
-
-    .success-message.show {
-      display: block;
-    }
-
-    /* Loading Spinner */
     .spinner {
       display: inline-block;
       width: 20px;
@@ -442,70 +215,7 @@
       vertical-align: middle;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Order Tracking Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.5);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal.show {
-      display: flex;
-    }
-
-    .modal-content {
-      background: white;
-      padding: 30px;
-      border-radius: 10px;
-      max-width: 500px;
-      width: 90%;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-    }
-
-    .close-modal {
-      float: right;
-      font-size: 1.5rem;
-      cursor: pointer;
-    }
-
-    .tracking-status {
-      margin-top: 20px;
-      padding: 15px;
-      background: #f8f9fa;
-      border-radius: 5px;
-    }
-
-    .status-item {
-      display: flex;
-      margin-bottom: 15px;
-      padding-bottom: 15px;
-      border-bottom: 1px solid #eee;
-    }
-
-    .status-item:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-    }
-
-    .status-icon {
-      margin-right: 15px;
-      color: var(--blue-accent);
-    }
-
-    .status-complete .status-icon {
-      color: #4CAF50;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     footer {
       background: var(--navy);
@@ -528,11 +238,8 @@
       transition: color 0.3s;
     }
 
-    .footer-links a:hover {
-      color: var(--blue-accent);
-    }
+    .footer-links a:hover { color: var(--blue-accent); }
 
-    /* Airtable Form Styling */
     .airtable-form-container {
       background: var(--white);
       padding: 60px 20px;
@@ -566,20 +273,14 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
 
-    /* ============================================================
-       CAR SPARE PARTS SECTION
-       ============================================================ */
+    /* CAR SPARE PARTS */
     .spare-parts {
       background: var(--white);
       padding: 80px 30px;
       border-top: 1px solid #eee;
     }
 
-    .parts-container {
-      max-width: 1100px;
-      margin: 0 auto;
-      text-align: center;
-    }
+    .parts-container { max-width: 1100px; margin: 0 auto; text-align: center; }
 
     .parts-subtitle {
       max-width: 680px;
@@ -595,9 +296,7 @@
       text-align: left;
     }
 
-    [dir="rtl"] .parts-filter {
-      text-align: right;
-    }
+    [dir="rtl"] .parts-filter { text-align: right; }
 
     .filter-group label {
       display: block;
@@ -625,17 +324,38 @@
       border-color: #eee;
     }
 
-    .parts-results {
-      margin-top: 40px;
-    }
+    .parts-results { margin-top: 40px; }
 
-    .parts-hint,
-    .parts-empty {
+    .parts-hint, .parts-empty {
       color: #8a94a0;
       background: var(--light-gray);
       border-radius: 8px;
       padding: 35px 20px;
       font-size: 0.98rem;
+    }
+
+    .parts-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #7b8794;
+      background: var(--light-gray);
+      border-radius: 8px;
+      padding: 35px 20px;
+      font-size: 0.95rem;
+    }
+
+    .parts-loading .spinner { margin-right: 0; }
+    .spinner-dark { border-color: rgba(62, 76, 89, 0.2); border-top-color: var(--steel); }
+
+    .parts-error {
+      background: #fff5f5;
+      border: 1px solid #f5c2c0;
+      color: #b03a2e;
+      border-radius: 8px;
+      padding: 25px 20px;
+      font-size: 0.95rem;
     }
 
     .parts-grid {
@@ -645,9 +365,7 @@
       text-align: left;
     }
 
-    [dir="rtl"] .parts-grid {
-      text-align: right;
-    }
+    [dir="rtl"] .parts-grid { text-align: right; }
 
     .part-card {
       background: var(--white);
@@ -659,10 +377,7 @@
       transition: transform 0.3s, box-shadow 0.3s;
     }
 
-    .part-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    }
+    .part-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
 
     .part-image-wrap {
       background: #f7f8fa;
@@ -673,19 +388,9 @@
       overflow: hidden;
     }
 
-    .part-image-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 12px;
-    }
+    .part-image-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
 
-    .part-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
+    .part-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
 
     .part-badge {
       display: inline-block;
@@ -709,18 +414,8 @@
       line-height: 1.4;
     }
 
-    .part-meta {
-      font-size: 0.83rem;
-      color: #7b8794;
-      margin-bottom: 12px;
-    }
-
-    .part-price {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--cargo-brown);
-      margin-bottom: 16px;
-    }
+    .part-meta { font-size: 0.83rem; color: #7b8794; margin-bottom: 12px; }
+    .part-price { font-size: 1.25rem; font-weight: 700; color: var(--cargo-brown); margin-bottom: 16px; }
 
     .order-part-btn {
       margin-top: auto;
@@ -736,41 +431,19 @@
       transition: background 0.3s, transform 0.2s;
     }
 
-    .order-part-btn:hover {
-      background: #1a6fd8;
-      transform: translateY(-2px);
-    }
+    .order-part-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
 
-    .parts-note {
-      margin-top: 35px;
-      font-size: 0.9rem;
-      color: #7b8794;
-    }
+    .parts-note { margin-top: 35px; font-size: 0.9rem; color: #7b8794; }
 
-    .parts-note a {
-      color: var(--blue-accent);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    /* ============================================================
-       DIRECT CONTACT SECTION (WhatsApp / WeChat)
-       ============================================================ */
+    /* DIRECT CONTACT */
     .direct-contact {
       background: var(--white);
       padding: 80px 30px;
       border-top: 1px solid #eee;
     }
 
-    .direct-contact[hidden] {
-      display: none;
-    }
-
-    .contact-container {
-      max-width: 1000px;
-      margin: 0 auto;
-      text-align: center;
-    }
+    .direct-contact[hidden] { display: none; }
+    .contact-container { max-width: 1000px; margin: 0 auto; text-align: center; }
 
     .contact-subtitle {
       max-width: 680px;
@@ -789,21 +462,9 @@
       text-align: left;
     }
 
-    [dir="rtl"] .selected-part-summary {
-      text-align: right;
-    }
-
-    .summary-label {
-      display: block;
-      font-size: 0.85rem;
-      color: #7b8794;
-      margin-bottom: 4px;
-    }
-
-    #contact-part-text {
-      font-weight: 600;
-      color: var(--navy);
-    }
+    [dir="rtl"] .selected-part-summary { text-align: right; }
+    .summary-label { display: block; font-size: 0.85rem; color: #7b8794; margin-bottom: 4px; }
+    #contact-part-text { font-weight: 600; color: var(--navy); }
 
     .contact-cards {
       display: grid;
@@ -813,9 +474,7 @@
       text-align: left;
     }
 
-    [dir="rtl"] .contact-cards {
-      text-align: right;
-    }
+    [dir="rtl"] .contact-cards { text-align: right; }
 
     .contact-card {
       background: var(--light-gray);
@@ -826,10 +485,7 @@
       flex-direction: column;
     }
 
-    .contact-card h3 {
-      color: var(--navy);
-      margin-bottom: 10px;
-    }
+    .contact-card h3 { color: var(--navy); margin-bottom: 10px; }
 
     .contact-number {
       font-size: 1.2rem;
@@ -851,32 +507,12 @@
       margin-bottom: 10px;
     }
 
-    .contact-action:hover {
-      background: #1a6fd8;
-    }
-
-    .whatsapp-btn {
-      background: #25D366;
-    }
-
-    .whatsapp-btn:hover {
-      background: #1ebe5a;
-    }
-
-    .contact-card .copy-btn {
-      margin-top: 6px;
-      align-self: flex-start;
-    }
-
-    .contact-card p {
-      margin-bottom: 8px;
-    }
-
-    .contact-note {
-      font-size: 0.85rem;
-      color: #7b8794;
-      margin-top: 10px;
-    }
+    .contact-action:hover { background: #1a6fd8; }
+    .whatsapp-btn { background: #25D366; }
+    .whatsapp-btn:hover { background: #1ebe5a; }
+    .contact-card .copy-btn { margin-top: 6px; align-self: flex-start; }
+    .contact-card p { margin-bottom: 8px; }
+    .contact-note { font-size: 0.85rem; color: #7b8794; margin-top: 10px; }
 
     .contact-actions {
       display: flex;
@@ -897,12 +533,8 @@
       transition: all 0.3s;
     }
 
-    .secondary-btn:hover {
-      background: var(--blue-accent);
-      color: white;
-    }
+    .secondary-btn:hover { background: var(--blue-accent); color: white; }
 
-    /* Copy button styles (reused in spare parts + contact) */
     .copy-btn {
       display: inline-block;
       margin-top: 12px;
@@ -918,105 +550,33 @@
       transition: all 0.3s;
     }
 
-    .copy-btn:hover {
-      background: var(--blue-accent);
-      color: var(--white);
-    }
+    .copy-btn:hover { background: var(--blue-accent); color: var(--white); }
+
+    [dir="rtl"] { text-align: right; }
+    [dir="rtl"] .hero { flex-direction: row-reverse; }
+    [dir="rtl"] .steps { direction: rtl; }
+    [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 20px; }
+    [dir="rtl"] .logo img { margin-right: 0; margin-left: 10px; }
+    [dir="rtl"] .status-icon { margin-right: 0; margin-left: 15px; }
 
     @media (max-width: 768px) {
-      .parts-filter {
-        grid-template-columns: 1fr 1fr;
-      }
+      .parts-filter { grid-template-columns: 1fr 1fr; }
+      .spare-parts, .direct-contact { padding: 60px 20px; }
+      .parts-grid { grid-template-columns: 1fr; }
+      .contact-cards { grid-template-columns: 1fr; }
 
-      .spare-parts,
-      .direct-contact {
-        padding: 60px 20px;
-      }
-
-      .parts-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .contact-cards {
-        grid-template-columns: 1fr;
-      }
+      .hero { padding: 60px 20px; text-align: center; }
+      .hero-text { margin-bottom: 30px; }
+      .nav-links { gap: 15px; flex-direction: column; }
+      .steps { flex-direction: column; align-items: center; }
+      .step { max-width: 100%; }
+      .airtable-form-container { padding: 40px 10px; }
+      .language-switcher { margin-left: 0; margin-top: 15px; }
+      [dir="rtl"] .language-switcher { margin-right: 0; }
     }
 
     @media (max-width: 480px) {
-      .parts-filter {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* RTL Support for Arabic */
-    [dir="rtl"] {
-      text-align: right;
-    }
-
-    [dir="rtl"] .hero {
-      flex-direction: row-reverse;
-    }
-
-    [dir="rtl"] .steps {
-      direction: rtl;
-    }
-
-    [dir="rtl"] .language-switcher {
-      margin-left: 0;
-      margin-right: 20px;
-    }
-
-    [dir="rtl"] .logo img {
-      margin-right: 0;
-      margin-left: 10px;
-    }
-
-    [dir="rtl"] .status-icon {
-      margin-right: 0;
-      margin-left: 15px;
-    }
-
-    /* Responsive Styles */
-    @media (max-width: 768px) {
-      .hero {
-        padding: 60px 20px;
-        text-align: center;
-      }
-
-      .hero-text {
-        margin-bottom: 30px;
-      }
-
-      .nav-links {
-        gap: 15px;
-        flex-direction: column;
-      }
-
-      .form-container {
-        padding: 25px;
-      }
-
-      .steps {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .step {
-        max-width: 100%;
-      }
-
-      .airtable-form-container {
-        padding: 40px 10px;
-      }
-
-      .language-switcher {
-        margin-left: 0;
-        margin-top: 15px;
-      }
-
-      [dir="rtl"] .language-switcher {
-        margin-right: 0;
-      }
+      .parts-filter { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1103,9 +663,7 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       CAR SPARE PARTS FINDER
-       ============================================================ -->
+  <!-- CAR SPARE PARTS FINDER -->
   <section class="spare-parts" id="spare-parts">
     <div class="parts-container">
       <h2 class="section-title"
@@ -1122,54 +680,30 @@
 
       <div class="parts-filter">
         <div class="filter-group">
-          <label for="car-make"
-                 data-en="1. Make"
-                 data-ku="١. براند"
-                 data-ar="١. الماركة">1. Make</label>
+          <label for="car-make" data-en="1. Make" data-ku="١. براند" data-ar="١. الماركة">1. Make</label>
           <select id="car-make" class="form-control">
-            <option value=""
-                    data-en="Select Make"
-                    data-ku="براند هەڵبژێرە"
-                    data-ar="اختر الماركة">Select Make</option>
+            <option value="" data-en="Select Make" data-ku="براند هەڵبژێرە" data-ar="اختر الماركة">Select Make</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label for="car-year"
-                 data-en="2. Year"
-                 data-ku="٢. ساڵ"
-                 data-ar="٢. السنة">2. Year</label>
+          <label for="car-year" data-en="2. Year" data-ku="٢. ساڵ" data-ar="٢. السنة">2. Year</label>
           <select id="car-year" class="form-control" disabled>
-            <option value=""
-                    data-en="Select Year"
-                    data-ku="ساڵ هەڵبژێرە"
-                    data-ar="اختر السنة">Select Year</option>
+            <option value="" data-en="Select Year" data-ku="ساڵ هەڵبژێرە" data-ar="اختر السنة">Select Year</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label for="car-model"
-                 data-en="3. Model"
-                 data-ku="٣. مۆدێل"
-                 data-ar="٣. الموديل">3. Model</label>
+          <label for="car-model" data-en="3. Model" data-ku="٣. مۆدێل" data-ar="٣. الموديل">3. Model</label>
           <select id="car-model" class="form-control" disabled>
-            <option value=""
-                    data-en="Select Model"
-                    data-ku="مۆدێل هەڵبژێرە"
-                    data-ar="اختر الموديل">Select Model</option>
+            <option value="" data-en="Select Model" data-ku="مۆدێل هەڵبژێرە" data-ar="اختر الموديل">Select Model</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label for="car-trim"
-                 data-en="4. Trim"
-                 data-ku="٤. جۆر"
-                 data-ar="٤. الفئة">4. Trim</label>
+          <label for="car-trim" data-en="4. Trim" data-ku="٤. جۆر" data-ar="٤. الفئة">4. Trim</label>
           <select id="car-trim" class="form-control" disabled>
-            <option value=""
-                    data-en="Select Trim"
-                    data-ku="جۆر هەڵبژێرە"
-                    data-ar="اختر الفئة">Select Trim</option>
+            <option value="" data-en="Select Trim" data-ku="جۆر هەڵبژێرە" data-ar="اختر الفئة">Select Trim</option>
           </select>
         </div>
       </div>
@@ -1192,9 +726,7 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       DIRECT CONTACT SECTION (shown after clicking "Order This Part")
-       ============================================================ -->
+  <!-- DIRECT CONTACT SECTION -->
   <section class="direct-contact" id="direct-contact" hidden>
     <div class="contact-container">
       <h2 class="section-title"
@@ -1240,24 +772,16 @@
         <article class="contact-card">
           <h3>WeChat</h3>
           <p>
-            <strong data-en="ID:"
-                    data-ku="ناسنامە:"
-                    data-ar="المعرف:">ID:</strong>
+            <strong data-en="ID:" data-ku="ناسنامە:" data-ar="المعرف:">ID:</strong>
             <span id="wechat-id">aryan_abdulla</span>
             <button type="button" class="copy-btn" data-copy="aryan_abdulla"
-                    data-en="Copy ID"
-                    data-ku="ناسنامە کۆپی بکە"
-                    data-ar="نسخ المعرف">Copy ID</button>
+                    data-en="Copy ID" data-ku="ناسنامە کۆپی بکە" data-ar="نسخ المعرف">Copy ID</button>
           </p>
           <p>
-            <strong data-en="Phone:"
-                    data-ku="تەلەفۆن:"
-                    data-ar="الهاتف:">Phone:</strong>
+            <strong data-en="Phone:" data-ku="تەلەفۆن:" data-ar="الهاتف:">Phone:</strong>
             <span id="wechat-phone">+86 197 3160 6906</span>
             <button type="button" class="copy-btn" data-copy="+8619731606906"
-                    data-en="Copy phone"
-                    data-ku="تەلەفۆن کۆپی بکە"
-                    data-ar="نسخ الهاتف">Copy phone</button>
+                    data-en="Copy phone" data-ku="تەلەفۆن کۆپی بکە" data-ar="نسخ الهاتف">Copy phone</button>
           </p>
           <p class="contact-note"
              data-en="Add us on WeChat using the ID or phone number."
@@ -1274,9 +798,7 @@
                 data-ku="یان فۆرمی داواکاری پڕ بکەرەوە"
                 data-ar="أو املأ نموذج الطلب">Or fill the order form</button>
         <button type="button" class="secondary-btn" id="close-contact-btn"
-                data-en="Close"
-                data-ku="داخستن"
-                data-ar="إغلاق">Close</button>
+                data-en="Close" data-ku="داخستن" data-ar="إغلاق">Close</button>
       </div>
     </div>
   </section>
@@ -1298,10 +820,7 @@
   </section>
 
   <section class="payments">
-    <h2 class="section-title"
-        data-en="We Accept"
-        data-ku="چۆنیەتی پارەدان"
-        data-ar="نقبل">We Accept</h2>
+    <h2 class="section-title" data-en="We Accept" data-ku="چۆنیەتی پارەدان" data-ar="نقبل">We Accept</h2>
     <div class="payment-methods">
       <img src="images/FIB-logo.png" alt="FIB">
       <img src="images/fastpay-logo.png" alt="FastPay">
@@ -1324,15 +843,12 @@
     <p>&copy; 2025 Shippera. All rights reserved.</p>
   </footer>
 
+  <script src="config.js"></script>
   <script>
-    /* ============================================================
-       1) LANGUAGE SWITCHING
-       ============================================================ */
     let currentLang = 'en';
 
     function applyLanguage(lang) {
       currentLang = lang;
-
       document.querySelectorAll('[data-en], [data-ku], [data-ar]').forEach(function (element) {
         if (element.dataset[lang]) {
           if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
@@ -1342,59 +858,37 @@
           }
         }
       });
-
       document.documentElement.lang = lang;
       document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
     }
 
     document.addEventListener('DOMContentLoaded', function () {
       const languageBtns = document.querySelectorAll('.language-btn');
-
       const savedLang = localStorage.getItem('shipperaLang') || 'en';
       applyLanguage(savedLang);
 
       languageBtns.forEach(function (btn) {
-        if (btn.dataset.lang === savedLang) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+        if (btn.dataset.lang === savedLang) btn.classList.add('active');
+        else btn.classList.remove('active');
       });
 
       languageBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           const lang = this.dataset.lang;
           applyLanguage(lang);
-
           languageBtns.forEach(function (b) { b.classList.remove('active'); });
           this.classList.add('active');
-
           localStorage.setItem('shipperaLang', lang);
         });
       });
     });
 
-    /* ============================================================
-       2) GOOGLE SHEETS INTEGRATION SETUP (unchanged)
-       ============================================================ */
     const scriptURL = 'https://script.google.com/macros/s/AKfycbxPdqle6-RAHhxWlQ_RvkRHlUfOIcVSvQ4K9hlfSDzPCb8GkhgSgyCvRYXqoNsyIoeA/exec';
 
-    function generateOrderId() {
-      const now = new Date();
-      const datePart = now.toISOString().slice(0,10).replace(/-/g, '');
-      const randomPart = Math.floor(100 + Math.random() * 900);
-      return `SHIP-${datePart}-${randomPart}`;
-    }
-
-    /* ============================================================
-       3) COPY TO CLIPBOARD HELPER
-       ============================================================ */
     function showCopied(btn) {
       btn.textContent = (currentLang === 'ar') ? 'تم النسخ' :
                         (currentLang === 'ku') ? 'کۆپی کرا' : 'Copied!';
-      setTimeout(function () {
-        applyLanguage(currentLang);
-      }, 1800);
+      setTimeout(function () { applyLanguage(currentLang); }, 1800);
     }
 
     function fallbackCopy(text, btn) {
@@ -1404,10 +898,7 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showCopied(btn);
-      } catch (e) {}
+      try { document.execCommand('copy'); showCopied(btn); } catch (e) {}
       document.body.removeChild(ta);
     }
 
@@ -1421,105 +912,19 @@
       }
     }
 
-    /* ============================================================
-       4) CAR SPARE PARTS — HEADLIGHTS
-       ============================================================
-       >>> THIS IS THE ONLY PLACE YOU NEED TO EDIT <<<
-
-       To add a new headlight, copy one of the blocks below and
-       change the values. The dropdowns build themselves automatically.
-
-       make      : brand, e.g. "Toyota"
-       year      : model year, e.g. "2020"
-       model     : model name, e.g. "Camry"
-       trim      : trim level, e.g. "LE"
-       name      : the part name shown on the card
-       price     : the price shown on the card
-       condition : small badge text, e.g. "New", "Used", "OEM"
-       image     : path to the photo, e.g. "images/parts/camry-le.jpg"
-                   (if the file is missing, a placeholder is shown)
-       ============================================================ */
-
-    const HEADLIGHTS = [
-      {
-        make: 'Toyota',
-        year: '2020',
-        model: 'Camry',
-        trim: 'LE',
-        name: 'Right Headlight Assembly (Passenger Side)',
-        price: '$180',
-        condition: 'New - OEM',
-        image: 'images/parts/toyota-camry-2020-le-right.jpg'
-      },
-      {
-        make: 'Toyota',
-        year: '2020',
-        model: 'Camry',
-        trim: 'LE',
-        name: 'Left Headlight Assembly (Driver Side)',
-        price: '$180',
-        condition: 'New - OEM',
-        image: 'images/parts/toyota-camry-2020-le-left.jpg'
-      },
-      {
-        make: 'Toyota',
-        year: '2019',
-        model: 'Corolla',
-        trim: 'SE',
-        name: 'Headlight Assembly Set (Left + Right)',
-        price: '$290',
-        condition: 'New',
-        image: 'images/parts/toyota-corolla-2019-se.jpg'
-      },
-      {
-        make: 'Nissan',
-        year: '2021',
-        model: 'Altima',
-        trim: 'SV',
-        name: 'Left Headlight Assembly',
-        price: '$210',
-        condition: 'New - OEM',
-        image: 'images/parts/nissan-altima-2021-sv-left.jpg'
-      },
-      {
-        make: 'Kia',
-        year: '2022',
-        model: 'Sportage',
-        trim: 'EX',
-        name: 'Headlight Assembly (Right)',
-        price: '$240',
-        condition: 'New',
-        image: 'images/parts/kia-sportage-2022-ex-right.jpg'
-      },
-      {
-        make: 'Hyundai',
-        year: '2020',
-        model: 'Elantra',
-        trim: 'SE',
-        name: 'Right Headlight Assembly',
-        price: '$165',
-        condition: 'New',
-        image: 'images/parts/hyundai-elantra-2020-se-right.jpg'
-      }
-    ];
-
-    /* ---------- Translation helpers for placeholders ---------- */
-    const PLACEHOLDERS = {
-      make:  { en: 'Select Make',  ku: 'براند هەڵبژێرە',  ar: 'اختر الماركة' },
-      year:  { en: 'Select Year',  ku: 'ساڵ هەڵبژێرە',    ar: 'اختر السنة' },
-      model: { en: 'Select Model', ku: 'مۆدێل هەڵبژێرە',  ar: 'اختر الموديل' },
-      trim:  { en: 'Select Trim',  ku: 'جۆر هەڵبژێرە',    ar: 'اختر الفئة' }
+    /* AIRTABLE CONFIG */
+    const cfg = window.SHIPPERA_CONFIG || {};
+    const DEFAULT_FIELDS = {
+      make: 'Make', year: 'Year', model: 'Model', trim: 'Trim',
+      name: 'Name', price: 'Price', condition: 'Condition', image: 'Image URL'
     };
+    const F = Object.assign({}, DEFAULT_FIELDS, cfg.fields || {});
+    const API_ROOT = 'https://api.airtable.com/v0';
+    const ALLOW_DEMO = cfg.useDemoData === true;
 
-    /* ---------- Placeholder image (inline SVG, no file needed) ---------- */
-    const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260">' +
-      '<rect width="100%" height="100%" fill="#f4f5f7"/>' +
-      '<circle cx="200" cy="120" r="42" fill="none" stroke="#c9d1d9" stroke-width="6"/>' +
-      '<path d="M120 150 Q200 90 280 150" fill="none" stroke="#c9d1d9" stroke-width="6"/>' +
-      '<text x="50%" y="215" font-family="Poppins, Arial, sans-serif" font-size="15" fill="#9aa5b1" text-anchor="middle">Headlight</text>' +
-      '</svg>'
-    );
+    function isAirtableConfigured() {
+      return !!(cfg.baseId && cfg.tableName && cfg.readToken);
+    }
 
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -1527,7 +932,111 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function imageValue(val) {
+      if (Array.isArray(val) && val.length) {
+        const first = val[0];
+        if (first && typeof first === 'object' && first.url) return String(first.url).trim();
+      }
+      if (typeof val === 'string') return val.trim();
+      return '';
+    }
+
+    function recordToPart(rec) {
+      const f = rec.fields || {};
+      function get(key) { return f[F[key]]; }
+      return {
+        id: rec.id,
+        make: String(get('make') ?? '').trim(),
+        year: String(get('year') ?? '').trim(),
+        model: String(get('model') ?? '').trim(),
+        trim: String(get('trim') ?? '').trim(),
+        name: String(get('name') ?? '').trim(),
+        price: String(get('price') ?? '').trim(),
+        condition: String(get('condition') ?? '').trim(),
+        image: imageValue(get('image'))
+      };
+    }
+
+    async function fetchAllPartsFromAirtable() {
+      let records = [];
+      let offset;
+      let guard = 0;
+
+      do {
+        let url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
+                  encodeURIComponent(cfg.tableName) + '?pageSize=100';
+        if (offset) url += '&offset=' + encodeURIComponent(offset);
+
+        const res = await fetch(url, {
+          headers: { Authorization: 'Bearer ' + cfg.readToken }
+        });
+
+        if (!res.ok) {
+          let msg = 'Failed to load parts (' + res.status + ')';
+          try {
+            const data = await res.json();
+            if (data && data.error && data.error.message) msg = data.error.message;
+          } catch (e) {}
+          if (res.status === 401 || res.status === 403) {
+            msg = 'Airtable read token is invalid or does not have access.';
+          }
+          if (res.status === 404) {
+            msg = 'Airtable table not found. Check tableName in config.js.';
+          }
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        records = records.concat(data.records || []);
+        offset = data.offset;
+        guard++;
+      } while (offset && guard < 50);
+
+      return records.map(recordToPart).filter(function (p) {
+        return p.make && p.year && p.model && p.trim && p.name;
+      });
+    }
+
+    const DEMO_HEADLIGHTS = [
+      {
+        make: 'Toyota', year: '2020', model: 'Camry', trim: 'LE',
+        name: 'Right Headlight Assembly (Passenger Side)',
+        price: '$180', condition: 'New - OEM',
+        image: 'images/parts/toyota-camry-2020-le-right.jpg'
+      },
+      {
+        make: 'Toyota', year: '2020', model: 'Camry', trim: 'LE',
+        name: 'Left Headlight Assembly (Driver Side)',
+        price: '$180', condition: 'New - OEM',
+        image: 'images/parts/toyota-camry-2020-le-left.jpg'
+      },
+      {
+        make: 'Toyota', year: '2019', model: 'Corolla', trim: 'SE',
+        name: 'Headlight Assembly Set (Left + Right)',
+        price: '$290', condition: 'New',
+        image: 'images/parts/toyota-corolla-2019-se.jpg'
+      },
+      {
+        make: 'Nissan', year: '2021', model: 'Altima', trim: 'SV',
+        name: 'Left Headlight Assembly',
+        price: '$210', condition: 'New - OEM',
+        image: 'images/parts/nissan-altima-2021-sv-left.jpg'
+      },
+      {
+        make: 'Kia', year: '2022', model: 'Sportage', trim: 'EX',
+        name: 'Headlight Assembly (Right)',
+        price: '$240', condition: 'New',
+        image: 'images/parts/kia-sportage-2022-ex-right.jpg'
+      },
+      {
+        make: 'Hyundai', year: '2020', model: 'Elantra', trim: 'SE',
+        name: 'Right Headlight Assembly',
+        price: '$165', condition: 'New',
+        image: 'images/parts/hyundai-elantra-2020-se-right.jpg'
+      }
+    ];
+
+    function initPartsSection() {
       const makeSel  = document.getElementById('car-make');
       const yearSel  = document.getElementById('car-year');
       const modelSel = document.getElementById('car-model');
@@ -1535,6 +1044,26 @@
       const results  = document.getElementById('parts-results');
 
       if (!makeSel || !yearSel || !modelSel || !trimSel || !results) return;
+
+      let allParts = [];
+      let loadInFlight = false;
+      let selectedPartText = '';
+
+      const PLACEHOLDERS = {
+        make:  { en: 'Select Make',  ku: 'براند هەڵبژێرە',  ar: 'اختر الماركة' },
+        year:  { en: 'Select Year',  ku: 'ساڵ هەڵبژێرە',    ar: 'اختر السنة' },
+        model: { en: 'Select Model', ku: 'مۆدێل هەڵبژێرە',  ar: 'اختر الموديل' },
+        trim:  { en: 'Select Trim',  ku: 'جۆر هەڵبژێرە',    ar: 'اختر الفئة' }
+      };
+
+      const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260">' +
+        '<rect width="100%" height="100%" fill="#f4f5f7"/>' +
+        '<circle cx="200" cy="120" r="42" fill="none" stroke="#c9d1d9" stroke-width="6"/>' +
+        '<path d="M120 150 Q200 90 280 150" fill="none" stroke="#c9d1d9" stroke-width="6"/>' +
+        '<text x="50%" y="215" font-family="Poppins, Arial, sans-serif" font-size="15" fill="#9aa5b1" text-anchor="middle">Headlight</text>' +
+        '</svg>'
+      );
 
       const HINT_HTML =
         '<p class="parts-hint" ' +
@@ -1545,12 +1074,11 @@
 
       const EMPTY_HTML =
         '<p class="parts-empty" ' +
-        'data-en="No parts available for this selection yet. Contact us and we will source it for you." ' +
-        'data-ku="هیچ پارچەیەک بۆ ئەم هەڵبژاردنە بەردەست نییە. پەیوەندیمان پێوە بکە و ئێمە بۆت دەیهێنین." ' +
-        'data-ar="لا توجد قطع متاحة لهذا الاختيار حالياً. تواصل معنا وسنوفره لك.">' +
-        'No parts available for this selection yet. Contact us and we will source it for you.</p>';
+        'data-en="No spare parts available yet. Contact us on WhatsApp and we will help you." ' +
+        'data-ku="هیچ پارچەیەکی یەدەگ هێشتا بەردەست نییە. لە واتساپ پەیوەندیمان پێوە بکە و ئێمە یارمەتیت دەدەین." ' +
+        'data-ar="لا توجد قطع غيار متاحة بعد. تواصل معنا على واتساب وسنساعدك.">' +
+        'No spare parts available yet. Contact us on WhatsApp and we will help you.</p>';
 
-      /* -------- Helpers -------- */
       function setPlaceholder(select, key) {
         select.innerHTML = '';
         const opt = document.createElement('option');
@@ -1572,20 +1100,85 @@
         });
       }
 
-      function showHint() {
-        results.innerHTML = HINT_HTML;
+      function resetFilters() {
+        setPlaceholder(makeSel, 'make');
+        setPlaceholder(yearSel, 'year');
+        setPlaceholder(modelSel, 'model');
+        setPlaceholder(trimSel, 'trim');
+        makeSel.disabled = true;
+        yearSel.disabled = true;
+        modelSel.disabled = true;
+        trimSel.disabled = true;
+      }
+
+      function populateMakes() {
+        if (!allParts.length) return;
+        const makes = uniqueValues(allParts.map(function (p) { return p.make; })).sort();
+        makes.forEach(function (make) {
+          makeSel.appendChild(new Option(make, make));
+        });
+        makeSel.disabled = false;
+      }
+
+      function showHint() { results.innerHTML = HINT_HTML; applyLanguage(currentLang); }
+      function showEmpty() { results.innerHTML = EMPTY_HTML; applyLanguage(currentLang); }
+
+      function renderLoading() {
+        results.innerHTML =
+          '<div class="parts-loading">' +
+            '<span class="spinner spinner-dark"></span>' +
+            '<span data-en="Loading available headlights..." ' +
+                  'data-ku="چرای پێشەوە بەردەستەکان بار دەکرێن..." ' +
+                  'data-ar="جارٍ تحميل المصابيح الأمامية المتاحة...">' +
+              'Loading available headlights...' +
+            '</span>' +
+          '</div>';
         applyLanguage(currentLang);
       }
 
-      /* -------- Render the matching headlights -------- */
+      function renderError() {
+        results.innerHTML =
+          '<div class="parts-error">' +
+            '<p data-en="We could not load the spare parts right now. Please try again or contact us on WhatsApp." ' +
+               'data-ku="ئێمە نەتوانیم پارچەکانی یەدەگ بار بکەین. تکایە دووبارە هەوڵبدە یان لە واتساپ پەیوەندیمان پێوە بکە." ' +
+               'data-ar="تعذر تحميل قطع الغيار حالياً. حاول مرة أخرى أو تواصل معنا على واتساب.">' +
+              'We could not load the spare parts right now. Please try again or contact us on WhatsApp.' +
+            '</p>' +
+            '<button type="button" class="secondary-btn" id="retry-parts-btn" ' +
+              'data-en="Try again" data-ku="دووبارە هەوڵبدە" data-ar="حاول مرة أخرى">Try again</button>' +
+          '</div>';
+        applyLanguage(currentLang);
+        const retry = document.getElementById('retry-parts-btn');
+        if (retry) retry.addEventListener('click', function () { loadParts(); });
+      }
+
+      function selectPart(part) {
+        const partText =
+          part.make + ' ' + part.year + ' ' + part.model + ' ' + part.trim +
+          ' — ' + part.name + (part.price ? ' — ' + part.price : '');
+
+        selectedPartText = partText;
+
+        const textEl = document.getElementById('contact-part-text');
+        if (textEl) textEl.textContent = partText;
+
+        const waNumber = '9647505367299';
+        const message = 'Hello Shippera, I would like to order: ' + partText;
+        const waLink = document.getElementById('whatsapp-order-link');
+        if (waLink) {
+          waLink.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(message);
+        }
+
+        const contactSection = document.getElementById('direct-contact');
+        if (contactSection) {
+          contactSection.hidden = false;
+          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
       function renderParts(parts) {
         results.innerHTML = '';
-
-        if (!parts.length) {
-          results.innerHTML = EMPTY_HTML;
-          applyLanguage(currentLang);
-          return;
-        }
+        if (!parts.length) { showEmpty(); return; }
 
         const grid = document.createElement('div');
         grid.className = 'parts-grid';
@@ -1593,7 +1186,6 @@
         parts.forEach(function (part) {
           const card = document.createElement('div');
           card.className = 'part-card';
-
           const imageSrc = part.image ? part.image : PLACEHOLDER_IMG;
 
           card.innerHTML =
@@ -1614,9 +1206,7 @@
             '</div>';
 
           const img = card.querySelector('img');
-          img.addEventListener('error', function () {
-            img.src = PLACEHOLDER_IMG;
-          }, { once: true });
+          img.addEventListener('error', function () { img.src = PLACEHOLDER_IMG; }, { once: true });
 
           card.querySelector('.order-part-btn').addEventListener('click', function () {
             selectPart(part);
@@ -1629,54 +1219,8 @@
         applyLanguage(currentLang);
       }
 
-      /* -------- Selected part state -------- */
-      let selectedPartText = '';
-
-      function updateWhatsAppLink(partText) {
-        const waNumber = '9647505367299';
-        const message = 'Hello Shippera, I would like to order: ' + partText;
-        const link = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(message);
-        const waLink = document.getElementById('whatsapp-order-link');
-        if (waLink) waLink.href = link;
-      }
-
-      /* -------- Send the chosen part to the contact section -------- */
-      function selectPart(part) {
-        const partText =
-          part.make + ' ' + part.year + ' ' + part.model + ' ' + part.trim +
-          ' — ' + part.name + (part.price ? ' — ' + part.price : '');
-
-        selectedPartText = partText;
-
-        const textEl = document.getElementById('contact-part-text');
-        if (textEl) textEl.textContent = partText;
-
-        updateWhatsAppLink(partText);
-
-        const contactSection = document.getElementById('direct-contact');
-        if (contactSection) {
-          contactSection.hidden = false;
-          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-
-      /* -------- Build the "Make" list -------- */
-      setPlaceholder(makeSel, 'make');
-      makeSel.disabled = false;
-      setPlaceholder(yearSel, 'year');   yearSel.disabled = true;
-      setPlaceholder(modelSel, 'model'); modelSel.disabled = true;
-      setPlaceholder(trimSel, 'trim');   trimSel.disabled = true;
-
-      uniqueValues(HEADLIGHTS.map(function (p) { return p.make; }))
-        .sort()
-        .forEach(function (make) {
-          makeSel.appendChild(new Option(make, make));
-        });
-
-      /* -------- Make -> Year -------- */
       makeSel.addEventListener('change', function () {
         const make = makeSel.value;
-
         setPlaceholder(yearSel, 'year');
         setPlaceholder(modelSel, 'model');
         setPlaceholder(trimSel, 'trim');
@@ -1686,22 +1230,19 @@
 
         if (make) {
           const years = uniqueValues(
-            HEADLIGHTS.filter(function (p) { return String(p.make) === make; })
-                      .map(function (p) { return p.year; })
+            allParts.filter(function (p) { return String(p.make) === make; })
+                    .map(function (p) { return p.year; })
           );
           sortYearsDesc(years).forEach(function (year) {
             yearSel.appendChild(new Option(year, year));
           });
         }
-
         showHint();
       });
 
-      /* -------- Year -> Model -------- */
       yearSel.addEventListener('change', function () {
         const make = makeSel.value;
         const year = yearSel.value;
-
         setPlaceholder(modelSel, 'model');
         setPlaceholder(trimSel, 'trim');
         modelSel.disabled = !year;
@@ -1709,58 +1250,44 @@
 
         if (make && year) {
           const models = uniqueValues(
-            HEADLIGHTS.filter(function (p) {
+            allParts.filter(function (p) {
               return String(p.make) === make && String(p.year) === year;
             }).map(function (p) { return p.model; })
           ).sort();
-
-          models.forEach(function (model) {
-            modelSel.appendChild(new Option(model, model));
-          });
+          models.forEach(function (model) { modelSel.appendChild(new Option(model, model)); });
         }
-
         showHint();
       });
 
-      /* -------- Model -> Trim -------- */
       modelSel.addEventListener('change', function () {
         const make = makeSel.value;
         const year = yearSel.value;
         const model = modelSel.value;
-
         setPlaceholder(trimSel, 'trim');
         trimSel.disabled = !model;
 
         if (make && year && model) {
           const trims = uniqueValues(
-            HEADLIGHTS.filter(function (p) {
+            allParts.filter(function (p) {
               return String(p.make) === make &&
                      String(p.year) === year &&
                      String(p.model) === model;
             }).map(function (p) { return p.trim; })
           ).sort();
-
-          trims.forEach(function (trim) {
-            trimSel.appendChild(new Option(trim, trim));
-          });
+          trims.forEach(function (trim) { trimSel.appendChild(new Option(trim, trim)); });
         }
-
         showHint();
       });
 
-      /* -------- Trim -> Show Headlights -------- */
       trimSel.addEventListener('change', function () {
         const make  = makeSel.value;
         const year  = yearSel.value;
         const model = modelSel.value;
         const trim  = trimSel.value;
 
-        if (!make || !year || !model || !trim) {
-          showHint();
-          return;
-        }
+        if (!make || !year || !model || !trim) { showHint(); return; }
 
-        const matches = HEADLIGHTS.filter(function (p) {
+        const matches = allParts.filter(function (p) {
           return String(p.make) === make &&
                  String(p.year) === year &&
                  String(p.model) === model &&
@@ -1770,13 +1297,38 @@
         renderParts(matches);
       });
 
-      /* -------- Copy / close buttons -------- */
+      async function loadParts() {
+        if (loadInFlight) return;
+        loadInFlight = true;
+        resetFilters();
+        renderLoading();
+
+        try {
+          if (!isAirtableConfigured()) {
+            allParts = ALLOW_DEMO ? DEMO_HEADLIGHTS.slice() : [];
+          } else {
+            allParts = await fetchAllPartsFromAirtable();
+          }
+
+          resetFilters();
+          populateMakes();
+
+          if (allParts.length) showHint();
+          else showEmpty();
+        } catch (err) {
+          console.error('Airtable load error:', err);
+          allParts = [];
+          resetFilters();
+          renderError();
+        } finally {
+          loadInFlight = false;
+        }
+      }
+
       const copyPartBtn = document.getElementById('copy-part-details-btn');
       if (copyPartBtn) {
         copyPartBtn.addEventListener('click', function () {
-          if (selectedPartText) {
-            copyToClipboard(selectedPartText, copyPartBtn);
-          }
+          if (selectedPartText) copyToClipboard(selectedPartText, copyPartBtn);
         });
       }
 
@@ -1796,14 +1348,19 @@
         });
       }
 
-      /* -------- Generic copy buttons in contact section -------- */
       document.querySelectorAll('.copy-btn[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           copyToClipboard(btn.dataset.copy, btn);
         });
       });
+
+      resetFilters();
+      loadParts();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initPartsSection();
     });
   </script>
-
 </body>
 </html>
