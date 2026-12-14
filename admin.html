@@ -94,7 +94,6 @@
     .btn.danger:hover { background: #ffe5e5; }
 
     .btn.tiny { padding: 5px 10px; font-size: 0.78rem; }
-
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     main {
@@ -117,13 +116,7 @@
     }
 
     .login-card { max-width: 440px; width: 100%; }
-
-    .login-card h1 {
-      color: var(--navy);
-      font-size: 1.5rem;
-      margin-bottom: 10px;
-    }
-
+    .login-card h1 { color: var(--navy); font-size: 1.5rem; margin-bottom: 10px; }
     .muted { color: #7b8794; font-size: 0.9rem; }
 
     label {
@@ -270,6 +263,71 @@
       background: #fff5f5;
       color: var(--error-red);
       border: 1px solid #f5c2c0;
+    }
+
+    /* IMAGE PASTE / UPLOAD */
+    .image-dropzone {
+      border: 2px dashed #cfd6de;
+      border-radius: 10px;
+      background: #f8fafc;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .image-dropzone:hover,
+    .image-dropzone:focus,
+    .image-dropzone.dragover {
+      border-color: var(--blue-accent);
+      background: #eef6ff;
+      outline: none;
+    }
+
+    .image-empty {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #7b8794;
+      font-size: 0.86rem;
+    }
+
+    .image-empty strong { color: var(--navy); font-size: 0.92rem; }
+
+    .image-preview-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .image-preview-wrap img {
+      max-width: 100%;
+      max-height: 190px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid #e5e9ef;
+    }
+
+    .image-preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .image-url-row { margin-top: 8px; }
+    .small-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #7b8794;
+      margin: 0 0 5px;
     }
 
     .head-tools {
@@ -488,8 +546,27 @@
               </div>
             </div>
 
-            <label for="f-image">Image URL</label>
-            <input id="f-image" placeholder="images/parts/example.jpg or https://..." />
+            <!-- IMAGE PASTE / UPLOAD -->
+            <label>Part Image</label>
+            <div id="image-dropzone" class="image-dropzone" tabindex="0" role="button">
+              <div id="image-empty" class="image-empty">
+                <strong>Paste image (Ctrl+V)</strong>
+                <span>or click to choose a file, or drag &amp; drop</span>
+              </div>
+              <div id="image-preview-wrap" class="image-preview-wrap" hidden>
+                <img id="image-preview" alt="Part preview" />
+                <div class="image-preview-actions">
+                  <button type="button" id="change-image-btn" class="btn tiny ghost">Change</button>
+                  <button type="button" id="remove-image-btn" class="btn tiny danger">Remove</button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="image-file-input" accept="image/*" hidden />
+
+            <div class="image-url-row">
+              <label for="f-image" class="small-label">Or paste an image URL</label>
+              <input id="f-image" placeholder="https://..." />
+            </div>
 
             <div class="form-actions">
               <button type="submit" id="save-btn" class="btn primary">Add Part</button>
@@ -566,6 +643,10 @@
     let tableLoading = false;
     let toastTimer = null;
 
+    /* Image state */
+    let currentImageValue = '';
+    let imageProcessing = false;
+
     /* ---------- DOM ---------- */
     const loginView = document.getElementById('login-view');
     const adminView = document.getElementById('admin-view');
@@ -594,6 +675,16 @@
     const statYears = document.getElementById('stat-years');
 
     const toastEl = document.getElementById('toast');
+
+    /* Image DOM */
+    const imageDropzone = document.getElementById('image-dropzone');
+    const imageEmpty = document.getElementById('image-empty');
+    const imagePreviewWrap = document.getElementById('image-preview-wrap');
+    const imagePreview = document.getElementById('image-preview');
+    const imageFileInput = document.getElementById('image-file-input');
+    const changeImageBtn = document.getElementById('change-image-btn');
+    const removeImageBtn = document.getElementById('remove-image-btn');
+    const fImageInput = document.getElementById('f-image');
 
     /* ---------- HELPERS ---------- */
     function escapeHtml(value) {
@@ -658,6 +749,86 @@
       formMsg.hidden = false;
     }
 
+    /* ---------- IMAGE PASTE / COMPRESS ---------- */
+    function setImagePreview(src) {
+      currentImageValue = src || '';
+      if (!src) {
+        imageEmpty.hidden = false;
+        imagePreviewWrap.hidden = true;
+        imagePreview.removeAttribute('src');
+        return;
+      }
+      imageEmpty.hidden = true;
+      imagePreviewWrap.hidden = false;
+      imagePreview.src = src;
+    }
+
+    function compressImageFile(file) {
+      return new Promise(function (resolve, reject) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+          reject(new Error('Please paste or choose an image file.'));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error('Could not read image.')); };
+        reader.onload = function () {
+          const img = new Image();
+          img.onerror = function () { reject(new Error('Invalid image file.')); };
+          img.onload = function () {
+            const attempts = [
+              { max: 520, q: 0.68 },
+              { max: 460, q: 0.62 },
+              { max: 420, q: 0.55 },
+              { max: 380, q: 0.50 },
+              { max: 320, q: 0.45 }
+            ];
+
+            let best = '';
+            for (let i = 0; i < attempts.length; i++) {
+              const a = attempts[i];
+              const scale = Math.min(1, a.max / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+
+              // White background for transparent PNGs
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              const dataUrl = canvas.toDataURL('image/jpeg', a.q);
+              best = dataUrl;
+              if (dataUrl.length <= 85000) break;
+            }
+            resolve(best);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageFile(file) {
+      if (!file || imageProcessing) return;
+      imageProcessing = true;
+
+      try {
+        const dataUrl = await compressImageFile(file);
+        setImagePreview(dataUrl);
+        fImageInput.value = '';
+        showFormMsg('');
+      } catch (err) {
+        showFormMsg(err.message || 'Could not process image.', 'error');
+      } finally {
+        imageProcessing = false;
+      }
+    }
+
     /* ---------- AIRTABLE REQUEST ---------- */
     async function requestAirtable(url, options, authToken) {
       const opts = options || {};
@@ -687,7 +858,6 @@
         if (res.status === 422) {
           msg = msg + ' Check that your Airtable field names match config.js.';
         }
-
         throw new Error(msg);
       }
 
@@ -787,6 +957,8 @@
       editBadge.hidden = true;
       saveBtn.textContent = 'Add Part';
       cancelEditBtn.hidden = true;
+      fImageInput.value = '';
+      setImagePreview('');
       showFormMsg('');
     }
 
@@ -914,7 +1086,7 @@
         name: document.getElementById('f-name').value.trim(),
         price: document.getElementById('f-price').value.trim(),
         condition: document.getElementById('f-condition').value.trim(),
-        image: document.getElementById('f-image').value.trim()
+        image: (fImageInput.value.trim() || currentImageValue || '').trim()
       };
     }
 
@@ -931,7 +1103,14 @@
       document.getElementById('f-name').value = part.name;
       document.getElementById('f-price').value = part.price;
       document.getElementById('f-condition').value = part.condition;
-      document.getElementById('f-image').value = part.image;
+
+      if (part.image && part.image.indexOf('data:') === 0) {
+        fImageInput.value = '';
+        setImagePreview(part.image);
+      } else {
+        fImageInput.value = part.image || '';
+        setImagePreview(part.image || '');
+      }
 
       formTitle.textContent = 'Edit Part';
       editBadge.hidden = false;
@@ -1003,6 +1182,76 @@
       showLoginView();
       setLoginError('');
     }
+
+    /* ---------- IMAGE EVENTS ---------- */
+    imageDropzone.addEventListener('click', function (e) {
+      if (e.target === changeImageBtn || e.target === removeImageBtn) return;
+      imageFileInput.click();
+    });
+
+    imageDropzone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        imageFileInput.click();
+      }
+    });
+
+    changeImageBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      imageFileInput.click();
+    });
+
+    removeImageBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      fImageInput.value = '';
+      setImagePreview('');
+    });
+
+    imageFileInput.addEventListener('change', function () {
+      const file = imageFileInput.files && imageFileInput.files[0];
+      if (file) handleImageFile(file);
+      imageFileInput.value = '';
+    });
+
+    imageDropzone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      imageDropzone.classList.add('dragover');
+    });
+
+    imageDropzone.addEventListener('dragleave', function () {
+      imageDropzone.classList.remove('dragover');
+    });
+
+    imageDropzone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      imageDropzone.classList.remove('dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleImageFile(file);
+    });
+
+    // Paste image anywhere in admin view
+    document.addEventListener('paste', function (e) {
+      if (adminView.hidden) return;
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          const file = items[i].getAsFile();
+          if (file) {
+            e.preventDefault();
+            handleImageFile(file);
+            return;
+          }
+        }
+      }
+    });
+
+    // URL input updates preview
+    fImageInput.addEventListener('input', function () {
+      setImagePreview(fImageInput.value.trim());
+    });
 
     /* ---------- EVENT LISTENERS ---------- */
     loginForm.addEventListener('submit', function (e) {
