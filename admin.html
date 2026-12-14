@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shippera Admin — Spare Parts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1e2a38;
+      --steel: #3e4c59;
+      --cargo-brown: #a97444;
+      --light-gray: #f4f4f4;
+      --white: #ffffff;
+      --blue-accent: #2f80ed;
+      --error-red: #c0392b;
+      --success-green: #1e8e4e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--light-gray);
+      color: var(--steel);
+      line-height: 1.5;
+    }
+
+    .admin-header {
+      background: var(--navy);
+      color: white;
+      padding: 14px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.15rem;
+    }
+
+    .brand img { height: 34px; }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      padding: 9px 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: white;
+    }
+
+    .btn.primary { background: var(--blue-accent); color: white; }
+    .btn.primary:hover { background: #1a6fd8; }
+
+    .btn.ghost { background: transparent; border-color: #cfd6de; color: var(--steel); }
+    .btn.ghost:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+
+    .admin-header .btn.ghost {
+      border-color: rgba(255,255,255,0.35);
+      color: white;
+    }
+    .admin-header .btn.ghost:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .btn.danger { background: #fff0f0; border-color: #f3b8b8; color: var(--error-red); }
+    .btn.danger:hover { background: #ffe5e5; }
+
+    .btn.tiny { padding: 5px 10px; font-size: 0.78rem; }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    main {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      padding: 25px;
+    }
+
+    .login-wrap {
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+
+    .login-card { max-width: 440px; width: 100%; }
+
+    .login-card h1 {
+      color: var(--navy);
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .muted { color: #7b8794; font-size: 0.9rem; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 0.88rem;
+      margin: 14px 0 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    input:not([type]) {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #d9dee4;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border 0.2s, box-shadow 0.2s;
+      background: white;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
+    }
+
+    .login-card .btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px;
+    }
+
+    .error {
+      color: var(--error-red);
+      background: #fff5f5;
+      border: 1px solid #f5c2c0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-top: 14px;
+    }
+
+    .help {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: #7b8794;
+      line-height: 1.55;
+      border-top: 1px solid #eee;
+      padding-top: 14px;
+    }
+
+    .help a { color: var(--blue-accent); font-weight: 600; text-decoration: none; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-card span {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .stat-card small {
+      color: #7b8794;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-head h2 { font-size: 1.15rem; color: var(--navy); }
+
+    .badge {
+      background: #eaf3ff;
+      color: var(--blue-accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+
+    .msg.success {
+      background: #edfbf3;
+      color: var(--success-green);
+      border: 1px solid #b8e6c9;
+    }
+
+    .msg.error {
+      background: #fff5f5;
+      color: var(--error-red);
+      border: 1px solid #f5c2c0;
+    }
+
+    .head-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #search-input { width: 220px; max-width: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 8px;
+      color: #7b8794;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid #eef1f4;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f0f2f5;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .thumb {
+      width: 52px;
+      height: 42px;
+      border-radius: 6px;
+      background: #f4f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .vehicle-cell strong {
+      display: block;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .vehicle-cell small { color: #7b8794; }
+
+    .price-cell {
+      font-weight: 600;
+      color: var(--cargo-brown);
+      white-space: nowrap;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+      display: flex;
+      gap: 6px;
+    }
+
+    .loading-row {
+      text-align: center;
+      color: #7b8794;
+      padding: 30px;
+    }
+
+    .empty-table {
+      text-align: center;
+      padding: 35px 10px;
+      color: #8a94a0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--navy);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--error-red); }
+    .toast.success { background: var(--success-green); }
+
+    @media (max-width: 1000px) {
+      .admin-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .admin-header { flex-wrap: wrap; }
+      .card-head { flex-wrap: wrap; }
+      #search-input { width: 100%; }
+      .toast { left: 15px; right: 15px; bottom: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <a href="index.html" class="brand">
+      <img src="images/shippera.png" alt="Shippera" />
+      Shippera Admin
+    </a>
+    <div class="header-actions">
+      <a href="index.html" class="btn ghost">View Website</a>
+      <button type="button" id="logout-btn" class="btn ghost" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOGIN -->
+    <section id="login-view" class="login-wrap">
+      <div class="card login-card">
+        <h1>Admin Sign In</h1>
+        <p class="muted">
+          Enter your Airtable Personal Access Token to manage spare parts.
+          Your token is stored only in this browser tab and is never saved to the website files.
+        </p>
+
+        <form id="login-form" autocomplete="off">
+          <label for="token-input">Airtable Personal Access Token</label>
+          <input type="password" id="token-input" placeholder="patXXXXXXXXXXXXXX" required />
+          <button type="submit" id="login-btn" class="btn primary">Sign in</button>
+        </form>
+
+        <p id="login-error" class="error" hidden></p>
+
+        <div class="help">
+          Need a token? Create one at
+          <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a>
+          with:
+          <br />• Scopes: <strong>data.records:read</strong>, <strong>data.records:write</strong>, <strong>data.records:delete</strong>
+          <br />• Access: your Shippera base
+          <br /><br />
+          The table must exist with the field names configured in <strong>config.js</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="admin-view" hidden>
+      <div class="stats-row">
+        <div class="stat-card"><span id="stat-count">0</span><small>Total Parts</small></div>
+        <div class="stat-card"><span id="stat-makes">0</span><small>Makes</small></div>
+        <div class="stat-card"><span id="stat-models">0</span><small>Models</small></div>
+        <div class="stat-card"><span id="stat-years">0</span><small>Years</small></div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- ADD / EDIT FORM -->
+        <section class="card form-card">
+          <div class="card-head">
+            <h2 id="form-title">Add New Part</h2>
+            <span id="edit-badge" class="badge" hidden>Editing</span>
+          </div>
+
+          <form id="part-form" autocomplete="off">
+            <div class="grid-2">
+              <div>
+                <label for="f-make">Make</label>
+                <input id="f-make" list="makes-list" placeholder="Toyota" required />
+              </div>
+              <div>
+                <label for="f-year">Year</label>
+                <input id="f-year" list="years-list" placeholder="2020" required />
+              </div>
+              <div>
+                <label for="f-model">Model</label>
+                <input id="f-model" list="models-list" placeholder="Camry" required />
+              </div>
+              <div>
+                <label for="f-trim">Trim</label>
+                <input id="f-trim" list="trims-list" placeholder="LE" required />
+              </div>
+            </div>
+
+            <label for="f-name">Part Name</label>
+            <input id="f-name" placeholder="Right Headlight Assembly (Passenger Side)" required />
+
+            <div class="grid-2">
+              <div>
+                <label for="f-price">Price</label>
+                <input id="f-price" placeholder="$180" />
+              </div>
+              <div>
+                <label for="f-condition">Condition</label>
+                <input id="f-condition" placeholder="New - OEM" />
+              </div>
+            </div>
+
+            <label for="f-image">Image URL</label>
+            <input id="f-image" placeholder="images/parts/example.jpg or https://..." />
+
+            <div class="form-actions">
+              <button type="submit" id="save-btn" class="btn primary">Add Part</button>
+              <button type="button" id="cancel-edit-btn" class="btn ghost" hidden>Cancel</button>
+              <button type="button" id="reset-btn" class="btn ghost">Reset</button>
+            </div>
+
+            <p id="form-msg" class="msg" hidden></p>
+          </form>
+
+          <datalist id="makes-list"></datalist>
+          <datalist id="years-list"></datalist>
+          <datalist id="models-list"></datalist>
+          <datalist id="trims-list"></datalist>
+        </section>
+
+        <!-- PARTS TABLE -->
+        <section class="card table-card">
+          <div class="card-head">
+            <h2>Existing Parts</h2>
+            <div class="head-tools">
+              <input type="search" id="search-input" placeholder="Search parts..." />
+              <button type="button" id="refresh-btn" class="btn ghost tiny">Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Vehicle</th>
+                  <th>Part</th>
+                  <th>Price</th>
+                  <th>Condition</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="parts-tbody"></tbody>
+            </table>
+          </div>
+
+          <p id="empty-table" class="empty-table" hidden>
+            No parts yet. Add your first headlight using the form.
+          </p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script>
+    const cfg = window.SHIPPERA_CONFIG || {};
+    const F = Object.assign({
+      make: 'Make',
+      year: 'Year',
+      model: 'Model',
+      trim: 'Trim',
+      name: 'Name',
+      price: 'Price',
+      condition: 'Condition',
+      image: 'Image URL'
+    }, cfg.fields || {});
+
+    const API_ROOT = 'https://api.airtable.com/v0';
+    const TOKEN_KEY = 'shippera_admin_pat';
+
+    let token = sessionStorage.getItem(TOKEN_KEY) || '';
+    let parts = [];
+    let editingId = null;
+    let busy = false;
+    let tableLoading = false;
+    let toastTimer = null;
+
+    /* ---------- DOM ---------- */
+    const loginView = document.getElementById('login-view');
+    const adminView = document.getElementById('admin-view');
+    const loginForm = document.getElementById('login-form');
+    const tokenInput = document.getElementById('token-input');
+    const loginBtn = document.getElementById('login-btn');
+    const loginError = document.getElementById('login-error');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    const partForm = document.getElementById('part-form');
+    const formTitle = document.getElementById('form-title');
+    const editBadge = document.getElementById('edit-badge');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const formMsg = document.getElementById('form-msg');
+
+    const tbody = document.getElementById('parts-tbody');
+    const emptyTable = document.getElementById('empty-table');
+    const searchInput = document.getElementById('search-input');
+    const refreshBtn = document.getElementById('refresh-btn');
+
+    const statCount = document.getElementById('stat-count');
+    const statMakes = document.getElementById('stat-makes');
+    const statModels = document.getElementById('stat-models');
+    const statYears = document.getElementById('stat-years');
+
+    const toastEl = document.getElementById('toast');
+
+    /* ---------- HELPERS ---------- */
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function uniqueValues(list) {
+      return Array.from(new Set(list.map(function (v) { return String(v); })));
+    }
+
+    function sortYearsDesc(years) {
+      return years.slice().sort(function (a, b) {
+        return b.localeCompare(a, undefined, { numeric: true });
+      });
+    }
+
+    function imageValue(val) {
+      if (Array.isArray(val) && val.length) {
+        const first = val[0];
+        if (first && typeof first === 'object' && first.url) return String(first.url).trim();
+      }
+      if (typeof val === 'string') return val.trim();
+      return '';
+    }
+
+    function configReady() {
+      return !!(cfg.baseId && cfg.tableName);
+    }
+
+    function apiUrl(recordId) {
+      const base = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
+                   encodeURIComponent(cfg.tableName);
+      return recordId ? base + '/' + encodeURIComponent(recordId) : base;
+    }
+
+    function toast(message, type) {
+      toastEl.textContent = message;
+      toastEl.className = 'toast show' + (type ? ' ' + type : '');
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.className = 'toast';
+        toastEl.hidden = true;
+      }, 3000);
+    }
+
+    function setLoginError(msg) {
+      loginError.textContent = msg || '';
+      loginError.hidden = !msg;
+    }
+
+    function showFormMsg(msg, type) {
+      if (!msg) {
+        formMsg.hidden = true;
+        formMsg.textContent = '';
+        return;
+      }
+      formMsg.textContent = msg;
+      formMsg.className = 'msg ' + (type || 'error');
+      formMsg.hidden = false;
+    }
+
+    /* ---------- AIRTABLE REQUEST ---------- */
+    async function requestAirtable(url, options, authToken) {
+      const opts = options || {};
+      const auth = authToken || token;
+
+      const headers = { Authorization: 'Bearer ' + auth };
+      if (opts.body) headers['Content-Type'] = 'application/json';
+      if (opts.headers) Object.assign(headers, opts.headers);
+
+      const res = await fetch(url, Object.assign({}, opts, { headers: headers }));
+
+      if (!res.ok) {
+        let msg = 'Request failed (' + res.status + ')';
+        try {
+          const data = await res.json();
+          if (data && data.error) {
+            msg = data.error.message || data.error.type || msg;
+          }
+        } catch (e) {}
+
+        if (res.status === 401 || res.status === 403) {
+          msg = 'Invalid token or insufficient permissions.';
+        }
+        if (res.status === 404) {
+          msg = 'Base or table not found. Check config.js and the table name.';
+        }
+        if (res.status === 422) {
+          msg = msg + ' Check that your Airtable field names match config.js.';
+        }
+
+        throw new Error(msg);
+      }
+
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function validateToken(t) {
+      if (!configReady()) {
+        throw new Error('config.js is missing baseId or tableName.');
+      }
+      await requestAirtable(apiUrl() + '?maxRecords=1', {}, t);
+    }
+
+    function recordToPart(rec) {
+      const f = rec.fields || {};
+      function get(key) { return f[F[key]]; }
+      return {
+        id: rec.id,
+        make: String(get('make') ?? '').trim(),
+        year: String(get('year') ?? '').trim(),
+        model: String(get('model') ?? '').trim(),
+        trim: String(get('trim') ?? '').trim(),
+        name: String(get('name') ?? '').trim(),
+        price: String(get('price') ?? '').trim(),
+        condition: String(get('condition') ?? '').trim(),
+        image: imageValue(get('image'))
+      };
+    }
+
+    function partToFields(part) {
+      const f = {};
+      f[F.make] = part.make;
+      f[F.year] = part.year;
+      f[F.model] = part.model;
+      f[F.trim] = part.trim;
+      f[F.name] = part.name;
+      f[F.price] = part.price || '';
+      f[F.condition] = part.condition || '';
+      f[F.image] = part.image || '';
+      return f;
+    }
+
+    async function fetchAllParts() {
+      let records = [];
+      let offset;
+      let guard = 0;
+
+      do {
+        let url = apiUrl() + '?pageSize=100';
+        if (offset) url += '&offset=' + encodeURIComponent(offset);
+
+        const data = await requestAirtable(url);
+        records = records.concat(data.records || []);
+        offset = data.offset;
+        guard++;
+      } while (offset && guard < 50);
+
+      return records.map(recordToPart);
+    }
+
+    async function createPart(part) {
+      return requestAirtable(apiUrl(), {
+        method: 'POST',
+        body: JSON.stringify({ fields: partToFields(part), typecast: true })
+      });
+    }
+
+    async function updatePart(id, part) {
+      return requestAirtable(apiUrl(id), {
+        method: 'PATCH',
+        body: JSON.stringify({ fields: partToFields(part), typecast: true })
+      });
+    }
+
+    async function deletePartRecord(id) {
+      return requestAirtable(apiUrl(id), { method: 'DELETE' });
+    }
+
+    /* ---------- VIEWS ---------- */
+    function showAdminView() {
+      loginView.hidden = true;
+      adminView.hidden = false;
+      logoutBtn.hidden = false;
+    }
+
+    function showLoginView() {
+      loginView.hidden = false;
+      adminView.hidden = true;
+      logoutBtn.hidden = true;
+    }
+
+    function resetFormState() {
+      partForm.reset();
+      editingId = null;
+      formTitle.textContent = 'Add New Part';
+      editBadge.hidden = true;
+      saveBtn.textContent = 'Add Part';
+      cancelEditBtn.hidden = true;
+      showFormMsg('');
+    }
+
+    function setBusy(isBusy) {
+      busy = isBusy;
+      saveBtn.disabled = isBusy;
+      if (isBusy) {
+        saveBtn.textContent = 'Saving…';
+      } else {
+        saveBtn.textContent = editingId ? 'Save Changes' : 'Add Part';
+      }
+    }
+
+    function setDatalist(id, values) {
+      const dl = document.getElementById(id);
+      dl.innerHTML = values.map(function (v) {
+        return '<option value="' + escapeHtml(v) + '"></option>';
+      }).join('');
+    }
+
+    function updateDatalists() {
+      const makes = uniqueValues(parts.map(function (p) { return p.make; })).sort();
+      const years = sortYearsDesc(uniqueValues(parts.map(function (p) { return p.year; })));
+      const models = uniqueValues(parts.map(function (p) { return p.model; })).sort();
+      const trims = uniqueValues(parts.map(function (p) { return p.trim; })).sort();
+
+      setDatalist('makes-list', makes);
+      setDatalist('years-list', years);
+      setDatalist('models-list', models);
+      setDatalist('trims-list', trims);
+    }
+
+    function updateStats() {
+      statCount.textContent = parts.length;
+      statMakes.textContent = uniqueValues(parts.map(function (p) { return p.make; })).length;
+      statModels.textContent = uniqueValues(parts.map(function (p) { return p.model; })).length;
+      statYears.textContent = uniqueValues(parts.map(function (p) { return p.year; })).length;
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+
+      const filtered = !q ? parts : parts.filter(function (p) {
+        return [p.make, p.year, p.model, p.trim, p.name, p.price, p.condition]
+          .join(' ')
+          .toLowerCase()
+          .indexOf(q) !== -1;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        emptyTable.textContent = parts.length
+          ? 'No parts match your search.'
+          : 'No parts yet. Add your first headlight using the form.';
+        emptyTable.hidden = false;
+        return;
+      }
+
+      emptyTable.hidden = true;
+
+      tbody.innerHTML = filtered.map(function (p) {
+        const imgHtml = p.image
+          ? '<img class="row-img" src="' + escapeHtml(p.image) + '" alt="" />'
+          : '';
+
+        return '<tr>' +
+          '<td><div class="thumb">' + imgHtml + '</div></td>' +
+          '<td class="vehicle-cell"><strong>' +
+            escapeHtml(p.make) + ' ' + escapeHtml(p.year) +
+          '</strong><small>' +
+            escapeHtml(p.model) + ' · ' + escapeHtml(p.trim) +
+          '</small></td>' +
+          '<td>' + escapeHtml(p.name) + '</td>' +
+          '<td class="price-cell">' + escapeHtml(p.price || '—') + '</td>' +
+          '<td>' + escapeHtml(p.condition || '—') + '</td>' +
+          '<td class="actions-cell">' +
+            '<button type="button" class="btn tiny ghost" data-action="edit" data-id="' +
+              escapeHtml(p.id) + '">Edit</button>' +
+            '<button type="button" class="btn tiny danger" data-action="delete" data-id="' +
+              escapeHtml(p.id) + '">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      tbody.querySelectorAll('.row-img').forEach(function (img) {
+        img.addEventListener('error', function () {
+          this.parentElement.textContent = '—';
+          this.parentElement.style.color = '#b0b7bf';
+        }, { once: true });
+      });
+    }
+
+    async function loadParts() {
+      if (tableLoading) return;
+      tableLoading = true;
+      refreshBtn.disabled = true;
+
+      tbody.innerHTML = '<tr><td colspan="6" class="loading-row">Loading parts…</td></tr>';
+      emptyTable.hidden = true;
+
+      try {
+        const fetched = await fetchAllParts();
+        parts = fetched;
+        renderTable();
+        updateStats();
+        updateDatalists();
+      } catch (err) {
+        tbody.innerHTML =
+          '<tr><td colspan="6" class="loading-row">Could not load parts: ' +
+          escapeHtml(err.message) + '</td></tr>';
+        toast('Could not load parts: ' + err.message, 'error');
+        emptyTable.hidden = true;
+      } finally {
+        tableLoading = false;
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function getFormPart() {
+      return {
+        make: document.getElementById('f-make').value.trim(),
+        year: document.getElementById('f-year').value.trim(),
+        model: document.getElementById('f-model').value.trim(),
+        trim: document.getElementById('f-trim').value.trim(),
+        name: document.getElementById('f-name').value.trim(),
+        price: document.getElementById('f-price').value.trim(),
+        condition: document.getElementById('f-condition').value.trim(),
+        image: document.getElementById('f-image').value.trim()
+      };
+    }
+
+    function startEdit(id) {
+      const part = parts.find(function (p) { return p.id === id; });
+      if (!part) return;
+
+      editingId = id;
+
+      document.getElementById('f-make').value = part.make;
+      document.getElementById('f-year').value = part.year;
+      document.getElementById('f-model').value = part.model;
+      document.getElementById('f-trim').value = part.trim;
+      document.getElementById('f-name').value = part.name;
+      document.getElementById('f-price').value = part.price;
+      document.getElementById('f-condition').value = part.condition;
+      document.getElementById('f-image').value = part.image;
+
+      formTitle.textContent = 'Edit Part';
+      editBadge.hidden = false;
+      saveBtn.textContent = 'Save Changes';
+      cancelEditBtn.hidden = false;
+      showFormMsg('');
+
+      document.querySelector('.form-card').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+
+    async function handleDelete(id) {
+      const part = parts.find(function (p) { return p.id === id; });
+      const label = part
+        ? (part.make + ' ' + part.year + ' ' + part.model + ' — ' + part.name)
+        : 'this part';
+
+      if (!confirm('Delete ' + label + '?')) return;
+
+      try {
+        await deletePartRecord(id);
+        toast('Part deleted.', 'success');
+        if (editingId === id) resetFormState();
+        await loadParts();
+      } catch (err) {
+        toast('Delete failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ---------- LOGIN / SESSION ---------- */
+    async function startSessionWithToken(t) {
+      setLoginError('');
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in…';
+
+      try {
+        await validateToken(t);
+        token = t;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        tokenInput.value = '';
+        showAdminView();
+        await loadParts();
+      } catch (err) {
+        token = '';
+        sessionStorage.removeItem(TOKEN_KEY);
+        showLoginView();
+        setLoginError(err.message);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign in';
+      }
+    }
+
+    function logout() {
+      token = '';
+      sessionStorage.removeItem(TOKEN_KEY);
+      parts = [];
+      editingId = null;
+
+      tbody.innerHTML = '';
+      emptyTable.hidden = true;
+      searchInput.value = '';
+
+      updateStats();
+      updateDatalists();
+      resetFormState();
+      showLoginView();
+      setLoginError('');
+    }
+
+    /* ---------- EVENT LISTENERS ---------- */
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const t = tokenInput.value.trim();
+      if (!t) {
+        setLoginError('Please paste your Airtable token.');
+        return;
+      }
+      startSessionWithToken(t);
+    });
+
+    logoutBtn.addEventListener('click', logout);
+
+    partForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (busy) return;
+
+      const part = getFormPart();
+
+      if (!part.make || !part.year || !part.model || !part.trim || !part.name) {
+        showFormMsg('Make, Year, Model, Trim and Part Name are required.', 'error');
+        return;
+      }
+
+      setBusy(true);
+      showFormMsg('');
+
+      try {
+        if (editingId) {
+          await updatePart(editingId, part);
+          toast('Part updated.', 'success');
+        } else {
+          await createPart(part);
+          toast('Part added.', 'success');
+        }
+
+        resetFormState();
+        await loadParts();
+      } catch (err) {
+        showFormMsg(err.message, 'error');
+        toast('Save failed: ' + err.message, 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', resetFormState);
+    resetBtn.addEventListener('click', resetFormState);
+
+    tbody.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit') {
+        startEdit(id);
+      } else if (btn.dataset.action === 'delete') {
+        handleDelete(id);
+      }
+    });
+
+    searchInput.addEventListener('input', renderTable);
+    refreshBtn.addEventListener('click', loadParts);
+
+    /* ---------- INITIAL SESSION CHECK ---------- */
+    if (token) {
+      startSessionWithToken(token);
+    } else {
+      showLoginView();
+    }
+  </script>
+
+</body>
+</html>
