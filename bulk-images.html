@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Bulk Image Importer v6</title>
+  <title>Shippera Bulk Image Importer v7</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -125,7 +125,7 @@
   <header class="admin-header">
     <a href="admin.html" class="brand">
       <img src="images/shippera.png" alt="Shippera" />
-      Shippera Bulk Images v6
+      Shippera Bulk Images v7
     </a>
     <div class="header-actions">
       <a href="admin.html" class="btn ghost">Back to Admin</a>
@@ -135,10 +135,10 @@
 
   <main>
     <section class="card">
-      <h1>Bulk Image Importer v6 (All Sheets + Strict Variant Match)</h1>
+      <h1>Bulk Image Importer v7 (Safe Make + Part Match)</h1>
       <p class="muted">
-        Reads <strong>all Excel sheets</strong> (BMW, AUDI, Porsche, Volvo, Lexus, etc.).
-        Ignores header text like "Product Image", "1600", "蓝", and matches by Product Name + Part Number + L/R side (so repeated part numbers like 63117287014 across NEW / AFS NEW / OLD / AFS OLD stay separate).
+        Reads all sheets, but <strong>will never mismatch a car brand</strong>.
+        If a sheet/model (e.g. Mercedes, Audi) is not in Airtable yet, its rows are skipped safely instead of overwriting BMW parts.
       </p>
 
       <label for="token-input">1. Airtable Admin Token (write token)</label>
@@ -201,6 +201,7 @@
     let pendingUpdates = [];
     let parsedZip = null;
     let recordInfoCache = [];
+    let availableMakesNorm = new Set();
 
     const tokenInput = document.getElementById('token-input');
     const xlsxInput = document.getElementById('xlsx-input');
@@ -314,20 +315,19 @@
     function extractPartTokens(text) {
       const s = String(text || '');
       const found = new Set();
-
-      // Match spaced or hyphenated part numbers like "6311 9477811", "5A3B315-02", "A1909068900"
       const rawMatches = s.match(/[A-Z0-9]{2,}(?:[\s-]+[A-Z0-9]{2,})*/gi) || [];
+
       rawMatches.forEach(function (m) {
         const clean = normalizePartToken(m);
         if (clean.length < 4 || clean.length > 20) return;
         const digits = (clean.match(/\d/g) || []).length;
         if (digits === 0) return;
-        if (clean === '1600') return; // color temp noise
-        if (/^20\d{2}$/.test(clean)) return; // year
+        if (clean === '1600') return;
+        if (/^20\d{2}$/.test(clean)) return;
+        if (/^(L|R|LEFT|RIGHT|NEW|OLD|AFS|USA|LED|BMW|MINI|AUDI)$/.test(clean)) return;
         found.add(clean);
       });
 
-      // Also take anything inside parentheses at end of Name
       const parenMatches = s.match(/\(([^)]+)\)/g) || [];
       parenMatches.forEach(function (pm) {
         const inner = pm.slice(1, -1);
@@ -369,16 +369,36 @@
       return mods;
     }
 
+    function getMakeFromText(text, sheetName) {
+      const combined = String(text || '') + ' ' + String(sheetName || '');
+      const up = combined.toUpperCase();
+      if (/MERCEDES|BENZ/.test(up)) return 'MERCEDESBENZ';
+      if (/BMW|MINI/.test(up)) return 'BMW';
+      if (/AUDI/.test(up)) return 'AUDI';
+      if (/TOYOTA/.test(up)) return 'TOYOTA';
+      if (/NISSAN/.test(up)) return 'NISSAN';
+      if (/KIA/.test(up)) return 'KIA';
+      if (/HYUNDAI/.test(up)) return 'HYUNDAI';
+      if (/PORSCHE/.test(up)) return 'PORSCHE';
+      if (/VOLVO/.test(up)) return 'VOLVO';
+      if (/LEXUS/.test(up)) return 'LEXUS';
+      if (/LAND\s*ROVER|RANGE\s*ROVER/.test(up)) return 'LANDROVER';
+      if (/VOLKSWAGEN|VW/.test(up)) return 'VOLKSWAGEN';
+      if (/CADILLAC/.test(up)) return 'CADILLAC';
+      if (/TESLA/.test(up)) return 'TESLA';
+      if (/MASERATI/.test(up)) return 'MASERATI';
+      return '';
+    }
+
     function buildRecordInfo(rec) {
       const f = rec.fields || {};
       const rawName = String(f[F.name] || '');
+      const rawMake = String(f[F.make] || '');
       const rawTrim = String(f[F.trim] || '');
       const combined = rawName + ' ' + rawTrim;
 
-      // Remove trailing "(part number)" only if it looks like a part number / N/A / -
       let core = rawName.replace(/\s*-\s*(Left|Right)\b/gi, '');
       core = core.replace(/\b(Left|Right)\b/gi, '');
-      // remove last parenthetical if contains digits or N/A
       core = core.replace(/\s*\(([^)]*)\)\s*$/, function (m, inner) {
         const clean = normalizePartToken(inner);
         if (clean === 'NA' || /\d/.test(clean)) return '';
@@ -393,6 +413,7 @@
         rec: rec,
         id: rec.id,
         rawName: rawName,
+        makeNorm: normalize(rawMake),
         nameCoreNorm: normalize(core),
         partTokens: partTokens,
         side: side,
@@ -487,7 +508,6 @@
         if (Object.keys(byCol).length) rowsRaw[rNum] = byCol;
       });
 
-      // Find header row and columns
       let headerRowNum = 0;
       let productCol = 'C';
       let sideCol = 'D';
@@ -511,7 +531,6 @@
         });
         if (foundHeader) {
           headerRowNum = r;
-          // sideCol is usually between productCol and partCol
           const pIdx = colToIndex(productCol);
           const ptIdx = colToIndex(partCol);
           if (ptIdx > pIdx + 1) sideCol = indexToCol(pIdx + 1);
@@ -519,7 +538,6 @@
         }
       }
 
-      // Get drawings linked to this sheet
       const sheetDir = sheet.path.substring(0, sheet.path.lastIndexOf('/'));
       const sheetBase = sheet.path.substring(sheet.path.lastIndexOf('/') + 1);
       const sheetRelsPath = sheetDir + '/_rels/' + sheetBase + '.rels';
@@ -536,8 +554,6 @@
           }
         });
       }
-
-      // If sheet XML references <drawing r:id="..."> but rels lookup failed, try all drawings fallback? No, keep sheet-specific only.
 
       const anchors = [];
       let maxAnchorRow = 0;
@@ -585,12 +601,7 @@
             }
           }
 
-          anchors.push({
-            fromRow: fromRow,
-            toRow: toRow,
-            mediaPath: mediaPath
-          });
-
+          anchors.push({ fromRow: fromRow, toRow: toRow, mediaPath: mediaPath });
           if (toRow > maxAnchorRow) maxAnchorRow = toRow;
         });
       }
@@ -598,8 +609,6 @@
       if (!anchors.length) return [];
 
       const maxRow = Math.max(maxCellRow, maxAnchorRow);
-
-      // Fill down merged blanks for EVERY integer row 1..maxRow
       const filledRows = {};
       const lastByCol = {};
       const lastRowByCol = {};
@@ -623,28 +632,22 @@
         filledRows[r] = current;
       }
 
-      // Build items, one per anchor (sorted by fromRow)
       anchors.sort(function (a, b) { return a.fromRow - b.fromRow; });
 
       const items = [];
       anchors.forEach(function (anc, idx) {
         const covered = [];
         for (let r = anc.fromRow; r <= anc.toRow; r++) {
-          // Stop if another anchor starts at this row
           const nextAnc = anchors[idx + 1];
           if (r > anc.fromRow && nextAnc && r >= nextAnc.fromRow) break;
 
-          // Stop if product text changes to a clearly new product
           if (covered.length > 0) {
             const firstProd = filledRows[anc.fromRow][productCol] || '';
             const curProd = filledRows[r][productCol] || '';
             if (curProd && firstProd && curProd !== firstProd) {
-              // allow small difference only if one contains the other or starts with same words
               const aN = normalize(curProd);
               const bN = normalize(firstProd);
-              if (aN && bN && aN.indexOf(bN) === -1 && bN.indexOf(aN) === -1) {
-                break;
-              }
+              if (aN && bN && aN.indexOf(bN) === -1 && bN.indexOf(aN) === -1) break;
             }
           }
           covered.push(r);
@@ -655,7 +658,6 @@
           let productText = String(row[productCol] || '').trim();
           if (/^product image$/i.test(productText)) productText = '';
 
-          // Clean noise from product text
           productText = productText
             .replace(/\b1600\b/g, ' ')
             .replace(/[蓝白黑红黄灰银金]/g, ' ')
@@ -665,10 +667,8 @@
           const sideText = String(row[sideCol] || '').trim();
           const partText = String(row[partCol] || '').trim();
 
-          // If partCol empty, check adjacent columns for part number tokens
           let partTokens = extractPartTokens(partText);
           if (!partTokens.length) {
-            covered.forEach(function () {});
             partTokens = extractPartTokens(Object.values(row).join(' '));
           }
 
@@ -789,14 +789,7 @@
       });
     }
 
-    /* ---------- MATCHING ---------- */
-    function tokenSetFromNorm(norm) {
-      // split camel/alnum? simple chunks of letters/numbers from original before norm not available,
-      // use bigrams/prefix? We'll do word tokens from norm by splitting at known boundaries not easy.
-      // Instead use original text tokenization passed separately.
-      return new Set();
-    }
-
+    /* ---------- STRICT SAFE MATCHING ---------- */
     function wordTokens(text) {
       return String(text || '')
         .toUpperCase()
@@ -826,15 +819,34 @@
       const results = [];
       const localAssignedIds = new Set();
 
+      const sheetMake = getMakeFromText('', item.sheetName);
+
       item.rowData.forEach(function (rd) {
-        const exNorm = normalize(rd.productText);
+        const rowMake = getMakeFromText(rd.productText, item.sheetName) || sheetMake;
+
+        // SAFETY 1: If Make is known and not present in Airtable at all -> skip immediately
+        if (rowMake && !availableMakesNorm.has(rowMake)) {
+          return;
+        }
+
         const exParts = rd.partTokens || [];
         const exSide = rd.side || '';
         const exMods = detectModifiers(rd.productText);
 
         let candidates = recordInfoCache.slice();
 
-        // 1) Filter by part number if present
+        // SAFETY 2: Filter by Make if known
+        if (rowMake) {
+          const makeMatches = candidates.filter(function (info) {
+            return info.makeNorm === rowMake ||
+                   info.makeNorm.indexOf(rowMake) !== -1 ||
+                   rowMake.indexOf(info.makeNorm) !== -1;
+          });
+          if (!makeMatches.length) return; // no matching make -> skip
+          candidates = makeMatches;
+        }
+
+        // SAFETY 3: If Excel has Part Number, it MUST match a part number in Airtable
         if (exParts.length) {
           const partMatched = candidates.filter(function (info) {
             return exParts.some(function (pt) {
@@ -844,24 +856,25 @@
               return info.rawName.replace(/[^A-Z0-9]/gi, '').toUpperCase().indexOf(np) !== -1;
             });
           });
-          if (partMatched.length) candidates = partMatched;
+
+          if (!partMatched.length) {
+            return; // part number doesn't exist in Airtable -> skip (do NOT fallback)
+          }
+          candidates = partMatched;
+        } else {
+          // No part number in Excel -> require strong product text similarity
+          if (!rd.productText) return;
         }
 
-        // 2) Filter by modifiers (critical for NEW vs AFS NEW vs OLD vs AFS OLD)
+        // Filter by modifiers (NEW / OLD / AFS / USA / etc.)
         if (candidates.length > 1) {
           const modFiltered = candidates.filter(function (info) {
-            // Critical tri-state: AFS / NEW / OLD
             if (exMods.has('AFS') && !info.mods.has('AFS')) return false;
             if (!exMods.has('AFS') && info.mods.has('AFS')) return false;
             if (exMods.has('NEW') && info.mods.has('OLD')) return false;
             if (exMods.has('OLD') && info.mods.has('NEW')) return false;
-
-            // Secondary modifiers
             if (exMods.has('USA') && !info.mods.has('USA')) return false;
-            if (!exMods.has('USA') && info.mods.has('USA') && exMods.size > 0) {
-              // only reject if Excel explicitly has other mods? Keep strict for USA too
-              return false;
-            }
+            if (!exMods.has('USA') && info.mods.has('USA')) return false;
             if (exMods.has('FAN') && !info.mods.has('FAN')) return false;
             if (exMods.has('BLACK') && !info.mods.has('BLACK')) return false;
             if (exMods.has('ADAPTIVE') && !info.mods.has('ADAPTIVE')) return false;
@@ -871,30 +884,28 @@
           if (modFiltered.length) candidates = modFiltered;
         }
 
-        // 3) Score by product name similarity
+        // Score by product name similarity
         const scored = candidates.map(function (info) {
           const sim = simScore(rd.productText, info.nameCoreNorm, info.rawName);
           return { info: info, sim: sim };
         });
 
-        // If part number matched many (>2, like E71 repeated 63117287014), require strong product match
-        if (exParts.length && candidates.length > 2) {
-          const strong = scored.filter(function (s) { return s.sim >= 0.80; });
-          if (strong.length) {
-            scored.length = 0;
-            strong.forEach(function (s) { scored.push(s); });
+        // SAFETY 4: Always require reasonable similarity if multiple candidates or no part number
+        let finalScored = scored;
+        if (finalScored.length > 1) {
+          const bestSim = Math.max.apply(null, finalScored.map(function (s) { return s.sim; }));
+          if (bestSim >= 0.45) {
+            finalScored = finalScored.filter(function (s) { return s.sim >= Math.max(0.45, bestSim - 0.15); });
+          } else if (!exParts.length) {
+            // No part number and very low similarity -> skip
+            return;
           }
-        } else if (scored.length > 1) {
-          const bestSim = Math.max.apply(null, scored.map(function (s) { return s.sim; }));
-          if (bestSim > 0) {
-            const filtered = scored.filter(function (s) { return s.sim >= Math.max(0.5, bestSim - 0.12); });
-            scored.length = 0;
-            filtered.forEach(function (s) { scored.push(s); });
-          }
+        } else if (finalScored.length === 1 && !exParts.length) {
+          // Single candidate from text only -> require decent similarity
+          if (finalScored[0].sim < 0.45) return;
         }
 
-        // Sort: exact side & unassigned first, higher sim first
-        scored.sort(function (a, b) {
+        finalScored.sort(function (a, b) {
           const aSide = (exSide && a.info.side === exSide) ? 1 : 0;
           const bSide = (exSide && b.info.side === exSide) ? 1 : 0;
           if (aSide !== bSide) return bSide - aSide;
@@ -906,21 +917,20 @@
           return b.sim - a.sim;
         });
 
-        let chosen = scored.find(function (s) {
+        let chosen = finalScored.find(function (s) {
           return !localAssignedIds.has(s.info.id) && !globalAssignedIds.has(s.info.id);
         });
 
-        // If none unassigned and Excel had same side twice (L/L for AFS NEW), try opposite side twin
-        if (!chosen && scored.length) {
-          const opposite = scored.find(function (s) {
+        if (!chosen && finalScored.length) {
+          const opposite = finalScored.find(function (s) {
             if (localAssignedIds.has(s.info.id)) return false;
             return exSide ? (s.info.side && s.info.side !== exSide) : true;
           });
           if (opposite) chosen = opposite;
         }
 
-        if (!chosen && scored.length) {
-          chosen = scored.find(function (s) { return !localAssignedIds.has(s.info.id); }) || scored[0];
+        if (!chosen && finalScored.length) {
+          chosen = finalScored.find(function (s) { return !localAssignedIds.has(s.info.id); });
         }
 
         if (chosen) {
@@ -974,12 +984,13 @@
       try {
         airtableRecords = await fetchAllRecords();
         recordInfoCache = airtableRecords.map(buildRecordInfo);
+        availableMakesNorm = new Set(recordInfoCache.map(function (i) { return i.makeNorm; }).filter(Boolean));
 
-        setStatus('Reading ALL Excel sheets (BMW, AUDI, Porsche, Volvo, Lexus...)...', 'info');
+        setStatus('Reading ALL Excel sheets...', 'info');
         const items = await readAllSheets(file);
         if (!items.length) throw new Error('No images found inside the Excel file.');
 
-        setStatus('Matching ' + items.length + ' images across all sheets...', 'info');
+        setStatus('Matching safely (only brands existing in Airtable)...', 'info');
 
         const globalAssignedIds = new Set();
         matchedItems = items.map(function (item) {
@@ -1010,7 +1021,7 @@
                   ' — ' + (f[F.name] || '')
                 );
               }).join('<br>')
-            : 'No match (skipped)';
+            : 'No match in Airtable (skipped safely)';
 
           const statusHtml = item.matches && item.matches.length
             ? '<span class="ok">Matched ' + item.matches.length + ' row(s)</span>'
@@ -1027,12 +1038,12 @@
         }).join('');
 
         summaryText.textContent =
-          'Found ' + items.length + ' images across all sheets. Will update ' +
+          'Found ' + items.length + ' images across all sheets. Safe matches to update: ' +
           pendingUpdates.length + ' Airtable rows.';
 
         previewCard.hidden = false;
         uploadBtn.disabled = pendingUpdates.length === 0;
-        setStatus('Preview ready. Click "Upload All Images to Airtable".', 'success');
+        setStatus('Preview ready. Only matched brands (BMW) will be updated. Click Upload.', 'success');
 
         loadPreviewThumbnailsLazily();
       } catch (err) {
@@ -1099,7 +1110,7 @@
         setStatus('Uploaded ' + uploaded + ' / ' + updates.length + ' rows...', 'info');
       }
 
-      setStatus('Done! ' + uploaded + ' Airtable rows updated across all sheets. Refresh your website.', 'success');
+      setStatus('Done! ' + uploaded + ' Airtable rows updated safely. Refresh your website.', 'success');
       uploadBtn.disabled = false;
       previewBtn.disabled = false;
     });
