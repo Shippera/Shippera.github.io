@@ -959,13 +959,66 @@
       return 'headlights';
     }
 
+    /* Expand year ranges like "2016-2020" -> ["2016","2017","2018","2019","2020"] */
+    function expandYearRange(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return [];
+
+      const cleaned = s.replace(/[–—~]/g, '-')
+                       .replace(/\s+to\s+/i, '-')
+                       .replace(/\s+/g, '');
+
+      // Handle "2019+" or "2019-UP"
+      const upMatch = cleaned.match(/^(\d{2,4})(?:-?UP|\+)$/i);
+      if (upMatch) {
+        let start = parseInt(upMatch[1], 10);
+        if (start < 100) start += 2000;
+        const end = Math.max(start, new Date().getFullYear() + 1);
+        const out = [];
+        for (let y = start; y <= end; y++) out.push(String(y));
+        return out;
+      }
+
+      // Handle comma separated
+      if (cleaned.indexOf(',') !== -1) {
+        return cleaned.split(',').map(function (x) { return x.trim(); })
+                      .filter(function (x) { return /^\d{4}$/.test(x); });
+      }
+
+      // Handle range "2016-2020" or "11-14"
+      const parts = cleaned.split('-').filter(Boolean);
+      if (parts.length === 2 && /^\d{2,4}$/.test(parts[0]) && /^\d{2,4}$/.test(parts[1])) {
+        let start = parseInt(parts[0], 10);
+        let end = parseInt(parts[1], 10);
+        if (start < 100) start += 2000;
+        if (end < 100) end += 2000;
+        if (start <= end && end - start <= 40) {
+          const out = [];
+          for (let y = start; y <= end; y++) out.push(String(y));
+          return out;
+        }
+      }
+
+      // Single 4-digit year
+      if (/^\d{4}$/.test(s)) return [s];
+
+      return [s];
+    }
+
+    function getPartYears(part) {
+      if (Array.isArray(part.yearsList) && part.yearsList.length) return part.yearsList;
+      return expandYearRange(part.year);
+    }
+
     function recordToPart(rec) {
       const f = rec.fields || {};
       function get(key) { return f[F[key]]; }
+      const yearRaw = String(get('year') ?? '').trim();
       return {
         id: rec.id,
         make: String(get('make') ?? '').trim(),
-        year: String(get('year') ?? '').trim(),
+        year: yearRaw,
+        yearsList: expandYearRange(yearRaw),
         model: String(get('model') ?? '').trim(),
         trim: String(get('trim') ?? '').trim(),
         category: normalizeCategory(get('category')),
@@ -1284,7 +1337,7 @@
         if (make) {
           const years = uniqueValues(
             allParts.filter(function (p) { return String(p.make) === make; })
-                    .map(function (p) { return p.year; })
+                    .reduce(function (acc, p) { return acc.concat(getPartYears(p)); }, [])
           );
           sortYearsDesc(years).forEach(function (year) {
             yearSel.appendChild(new Option(year, year));
@@ -1305,7 +1358,8 @@
         if (make && year) {
           const models = uniqueValues(
             allParts.filter(function (p) {
-              return String(p.make) === make && String(p.year) === year;
+              return String(p.make) === make &&
+                     getPartYears(p).indexOf(year) !== -1;
             }).map(function (p) { return p.model; })
           ).sort();
           models.forEach(function (model) { modelSel.appendChild(new Option(model, model)); });
@@ -1314,8 +1368,8 @@
       });
 
       modelSel.addEventListener('change', function () {
-        const make = makeSel.value;
-        const year = yearSel.value;
+        const make  = makeSel.value;
+        const year  = yearSel.value;
         const model = modelSel.value;
         setPlaceholder(trimSel, 'trim');
         resetCategorySelect();
@@ -1325,7 +1379,7 @@
           const trims = uniqueValues(
             allParts.filter(function (p) {
               return String(p.make) === make &&
-                     String(p.year) === year &&
+                     getPartYears(p).indexOf(year) !== -1 &&
                      String(p.model) === model;
             }).map(function (p) { return p.trim; })
           ).sort();
@@ -1365,7 +1419,7 @@
 
         const matches = allParts.filter(function (p) {
           return String(p.make) === make &&
-                 String(p.year) === year &&
+                 getPartYears(p).indexOf(year) !== -1 &&
                  String(p.model) === model &&
                  String(p.trim) === trim &&
                  normalizeCategory(p.category) === cat;
@@ -1386,6 +1440,11 @@
           } else {
             allParts = await fetchAllPartsFromAirtable();
           }
+
+          // Ensure demo parts also have yearsList
+          allParts.forEach(function (p) {
+            if (!Array.isArray(p.yearsList)) p.yearsList = expandYearRange(p.year);
+          });
 
           resetFilters();
           populateMakes();
