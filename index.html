@@ -106,6 +106,9 @@
       font-weight: 600;
       display: inline-block;
       transition: background 0.3s;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .cta-button:hover { background: #1a6fd8; }
@@ -179,6 +182,8 @@
       font-family: 'Poppins', sans-serif;
       font-size: 15px;
       transition: all 0.3s;
+      background: var(--white);
+      color: var(--steel);
     }
 
     .form-control:focus {
@@ -284,9 +289,80 @@
 
     .parts-subtitle {
       max-width: 680px;
-      margin: 0 auto 40px;
+      margin: 0 auto 30px;
       color: #667;
       font-size: 1rem;
+    }
+
+    /* PART NUMBER SEARCH */
+    .part-search-box {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      background: #f8fafc;
+      border: 1px solid #e4eaf1;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    [dir="rtl"] .part-search-box { text-align: right; }
+
+    .part-search-label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .part-search-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .part-search-row .form-control {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .part-search-btn {
+      padding: 12px 24px;
+      white-space: nowrap;
+    }
+
+    .part-search-clear {
+      padding: 12px 18px;
+      white-space: nowrap;
+    }
+
+    .part-search-status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #667;
+    }
+
+    .parts-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      max-width: 760px;
+      margin: 0 auto 30px;
+      color: #9aa5b1;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .parts-divider::before,
+    .parts-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e8edf3;
     }
 
     .parts-filter {
@@ -587,6 +663,8 @@
 
     @media (max-width: 480px) {
       .parts-filter { grid-template-columns: 1fr; }
+      .part-search-row { flex-direction: column; }
+      .part-search-btn, .part-search-clear { width: 100%; }
     }
   </style>
 </head>
@@ -682,11 +760,43 @@
           data-ar="قطع غيار السيارات">Car Spare Parts</h2>
 
       <p class="parts-subtitle"
-         data-en="Find the right part for your car. Choose your make, year, model, trim and part type to see what's available."
-         data-ku="پارچەی گونجاو بۆ ئۆتۆمبێلەکەت بدۆزەرەوە. براند، ساڵ، مۆدێل، جۆر و جۆری پارچە هەڵبژێرە."
-         data-ar="اعثر على القطعة المناسبة لسيارتك. اختر الماركة والسنة والموديل والفئة ونوع القطعة.">
-        Find the right part for your car. Choose your make, year, model, trim and part type to see what's available.
+         data-en="Search by part number or choose your car's make, year, model, trim and part type to see what's available."
+         data-ku="بە ژمارەی پارچە بگەڕێ یان براند، ساڵ، مۆدێل، جۆر و جۆری پارچەی ئۆتۆمبێلەکەت هەڵبژێرە."
+         data-ar="ابحث برقم القطعة أو اختر الماركة والسنة والموديل والفئة ونوع القطعة لمعرفة المتاح.">
+        Search by part number or choose your car's make, year, model, trim and part type to see what's available.
       </p>
+
+      <!-- SEARCH BY PART NUMBER -->
+      <div class="part-search-box">
+        <label class="part-search-label" for="part-number-input"
+               data-en="Search by Part Number"
+               data-ku="گەڕان بە ژمارەی پارچە"
+               data-ar="البحث برقم القطعة">Search by Part Number</label>
+        <div class="part-search-row">
+          <input type="text"
+                 id="part-number-input"
+                 class="form-control"
+                 placeholder="Enter part number (e.g. 63118496161)"
+                 data-en="Enter part number (e.g. 63118496161)"
+                 data-ku="ژمارەی پارچە بنووسە (بۆ نموونە 63118496161)"
+                 data-ar="أدخل رقم القطعة (مثال 63118496161)" />
+          <button type="button" id="part-search-btn" class="cta-button part-search-btn"
+                  data-en="Search"
+                  data-ku="گەڕان"
+                  data-ar="بحث">Search</button>
+          <button type="button" id="part-clear-btn" class="secondary-btn part-search-clear" hidden
+                  data-en="Clear"
+                  data-ku="سڕینەوە"
+                  data-ar="مسح">Clear</button>
+        </div>
+        <p id="part-search-status" class="part-search-status" hidden></p>
+      </div>
+
+      <div class="parts-divider">
+        <span data-en="OR choose your car"
+              data-ku="یان ئۆتۆمبێلەکەت هەڵبژێرە"
+              data-ar="أو اختر سيارتك">OR choose your car</span>
+      </div>
 
       <div class="parts-filter">
         <div class="filter-group">
@@ -950,6 +1060,10 @@
       });
     }
 
+    function normalizePartQuery(str) {
+      return String(str || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+    }
+
     function imageValue(val) {
       if (Array.isArray(val) && val.length) {
         const first = val[0];
@@ -1016,6 +1130,7 @@
       const f = rec.fields || {};
       function get(key) { return f[F[key]]; }
       const yearRaw = String(get('year') ?? '').trim();
+      const nameRaw = String(get('name') ?? '').trim();
       return {
         id: rec.id,
         make: String(get('make') ?? '').trim(),
@@ -1024,7 +1139,8 @@
         model: String(get('model') ?? '').trim(),
         trim: String(get('trim') ?? '').trim(),
         category: normalizeCategory(get('category')),
-        name: String(get('name') ?? '').trim(),
+        name: nameRaw,
+        searchNorm: normalizePartQuery(nameRaw),
         price: String(get('price') ?? '').trim(),
         condition: String(get('condition') ?? '').trim(),
         image: ''
@@ -1072,7 +1188,7 @@
       });
     }
 
-    /* Fetch single record WITHOUT fields[] filter (fixes empty image bug) */
+    /* Fetch single record WITHOUT fields[] filter */
     async function fetchPartImageOnly(recordId) {
       const url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
                   encodeURIComponent(cfg.tableName) + '/' + encodeURIComponent(recordId);
@@ -1092,6 +1208,7 @@
         make: 'Toyota', year: '2020', yearsList: ['2020'], model: 'Camry', trim: 'LE',
         category: 'headlights',
         name: 'Right Headlight Assembly (Passenger Side)',
+        searchNorm: 'RIGHTHEADLIGHTASSEMBLYPASSENGERSIDE',
         price: '$180', condition: 'New - OEM',
         image: ''
       }
@@ -1105,11 +1222,17 @@
       const categorySel = document.getElementById('car-category');
       const results     = document.getElementById('parts-results');
 
+      const partSearchInput  = document.getElementById('part-number-input');
+      const partSearchBtn    = document.getElementById('part-search-btn');
+      const partClearBtn     = document.getElementById('part-clear-btn');
+      const partSearchStatus = document.getElementById('part-search-status');
+
       if (!makeSel || !yearSel || !modelSel || !trimSel || !categorySel || !results) return;
 
       let allParts = [];
       let loadInFlight = false;
       let selectedPartText = '';
+      let partSearchActive = false;
       const imageCache = {};
       const imageQueue = [];
       let queueRunning = false;
@@ -1191,6 +1314,13 @@
         'data-ar="لا توجد قطع متاحة لهذا الاختيار بعد. تواصل معنا على واتساب وسنساعدك.">' +
         'No parts available for this selection yet. Contact us on WhatsApp and we will help you.</p>';
 
+      const NO_SEARCH_MATCH_HTML =
+        '<p class="parts-empty" ' +
+        'data-en="No parts found for that part number. Please check the number or contact us on WhatsApp." ' +
+        'data-ku="هیچ پارچەیەک بەو ژمارەیە نەدۆزرایەوە. تکایە ژمارەکە بپشکنە یان لە واتساپ پەیوەندیمان پێوە بکە." ' +
+        'data-ar="لم يتم العثور على قطع بهذا الرقم. يرجى التحقق من الرقم أو التواصل معنا على واتساب.">' +
+        'No parts found for that part number. Please check the number or contact us on WhatsApp.</p>';
+
       function setPlaceholder(select, key) {
         select.innerHTML = '';
         const opt = document.createElement('option');
@@ -1259,6 +1389,7 @@
       function showHint() { results.innerHTML = HINT_HTML; applyLanguage(currentLang); }
       function showSelectCategoryHint() { results.innerHTML = SELECT_CATEGORY_HINT; applyLanguage(currentLang); }
       function showEmpty() { results.innerHTML = EMPTY_HTML; applyLanguage(currentLang); }
+      function showNoSearchMatch() { results.innerHTML = NO_SEARCH_MATCH_HTML; applyLanguage(currentLang); }
 
       function renderLoading() {
         results.innerHTML =
@@ -1381,7 +1512,110 @@
         applyLanguage(currentLang);
       }
 
+      /* ---------- PART NUMBER SEARCH LOGIC ---------- */
+      function setSearchStatus(text) {
+        if (!partSearchStatus) return;
+        if (!text) {
+          partSearchStatus.hidden = true;
+          partSearchStatus.textContent = '';
+          return;
+        }
+        partSearchStatus.textContent = text;
+        partSearchStatus.hidden = false;
+      }
+
+      function clearSearchState(clearInput) {
+        partSearchActive = false;
+        if (clearInput && partSearchInput) partSearchInput.value = '';
+        if (partClearBtn) partClearBtn.hidden = true;
+        setSearchStatus('');
+      }
+
+      function runPartNumberSearch() {
+        if (!partSearchInput) return;
+        const raw = partSearchInput.value.trim();
+        const nq = normalizePartQuery(raw);
+
+        if (!raw || nq.length < 3) {
+          setSearchStatus(
+            currentLang === 'ar' ? 'أدخل 3 أحرف أو أرقام على الأقل للبحث.' :
+            currentLang === 'ku' ? 'تکایە لانیکەم ٣ پیت یان ژمارە بنووسە.' :
+            'Please enter at least 3 characters or digits to search.'
+          );
+          return;
+        }
+
+        if (!allParts.length) {
+          setSearchStatus(
+            currentLang === 'ar' ? 'القطع لا تزال قيد التحميل...' :
+            currentLang === 'ku' ? 'پارچەکان هێشتا بار دەکرێن...' :
+            'Parts are still loading, please wait a moment...'
+          );
+          return;
+        }
+
+        // Clear dropdown selection visually so results reflect search only
+        resetFilters();
+        populateMakes();
+
+        partSearchActive = true;
+        if (partClearBtn) partClearBtn.hidden = false;
+
+        const matches = allParts.filter(function (p) {
+          const target = p.searchNorm || normalizePartQuery(p.name);
+          return target.indexOf(nq) !== -1;
+        });
+
+        if (!matches.length) {
+          showNoSearchMatch();
+          setSearchStatus(
+            currentLang === 'ar' ? 'لم يتم العثور على نتائج لـ "' + raw + '"' :
+            currentLang === 'ku' ? 'هیچ ئەنجامێک بۆ "' + raw + '" نەدۆزرایەوە' :
+            'No results found for "' + raw + '"'
+          );
+          return;
+        }
+
+        renderParts(matches);
+
+        setSearchStatus(
+          currentLang === 'ar' ? 'تم العثور على ' + matches.length + ' قطعة لـ "' + raw + '"' :
+          currentLang === 'ku' ? matches.length + ' پارچە بۆ "' + raw + '" دۆزرایەوە' :
+          'Found ' + matches.length + ' part(s) for "' + raw + '"'
+        );
+      }
+
+      if (partSearchBtn) {
+        partSearchBtn.addEventListener('click', runPartNumberSearch);
+      }
+
+      if (partSearchInput) {
+        partSearchInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            runPartNumberSearch();
+          }
+        });
+      }
+
+      if (partClearBtn) {
+        partClearBtn.addEventListener('click', function () {
+          clearSearchState(true);
+          resetFilters();
+          populateMakes();
+          showHint();
+        });
+      }
+
+      /* Clear part-number search when the user switches back to dropdown filters */
+      function onDropdownInteraction() {
+        if (partSearchActive || (partSearchInput && partSearchInput.value.trim())) {
+          clearSearchState(true);
+        }
+      }
+
       makeSel.addEventListener('change', function () {
+        onDropdownInteraction();
         const make = makeSel.value;
         setPlaceholder(yearSel, 'year');
         setPlaceholder(modelSel, 'model');
@@ -1404,6 +1638,7 @@
       });
 
       yearSel.addEventListener('change', function () {
+        onDropdownInteraction();
         const make = makeSel.value;
         const year = yearSel.value;
         setPlaceholder(modelSel, 'model');
@@ -1425,6 +1660,7 @@
       });
 
       modelSel.addEventListener('change', function () {
+        onDropdownInteraction();
         const make  = makeSel.value;
         const year  = yearSel.value;
         const model = modelSel.value;
@@ -1446,6 +1682,7 @@
       });
 
       trimSel.addEventListener('change', function () {
+        onDropdownInteraction();
         const make  = makeSel.value;
         const year  = yearSel.value;
         const model = modelSel.value;
@@ -1463,6 +1700,7 @@
       });
 
       categorySel.addEventListener('change', function () {
+        onDropdownInteraction();
         const make  = makeSel.value;
         const year  = yearSel.value;
         const model = modelSel.value;
@@ -1504,7 +1742,11 @@
           } catch (e) {}
 
           if (cached && cached.length) {
-            allParts = cached;
+            allParts = cached.map(function (p) {
+              return Object.assign({}, p, {
+                searchNorm: p.searchNorm || normalizePartQuery(p.name)
+              });
+            });
           } else if (!isAirtableConfigured()) {
             allParts = ALLOW_DEMO ? DEMO_HEADLIGHTS.slice() : [];
           } else {
