@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Bulk Image Importer v5</title>
+  <title>Shippera Bulk Image Importer v6</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -70,7 +70,7 @@
     .admin-header .btn.ghost { border-color: rgba(255,255,255,0.35); color: white; }
     .admin-header .btn.ghost:hover { background: rgba(255,255,255,0.1); color: white; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    main { max-width: 1200px; margin: 0 auto; padding: 30px 20px 60px; }
+    main { max-width: 1250px; margin: 0 auto; padding: 30px 20px 60px; }
     .card {
       background: white;
       border-radius: 12px;
@@ -100,8 +100,8 @@
     .msg.error { background: #fff5f5; color: var(--error-red); border: 1px solid #f5c2c0; }
     .msg.success { background: #edfbf3; color: var(--success-green); border: 1px solid #b8e6c9; }
     .msg.info { background: #eef6ff; color: #1a5fb4; border: 1px solid #c5ddfa; }
-    .table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid #eef1f4; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 760px; }
+    .table-wrap { overflow-x: auto; max-height: 560px; overflow-y: auto; border: 1px solid #eef1f4; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 820px; }
     th {
       position: sticky; top: 0; background: #f8fafc; text-align: left;
       padding: 10px 8px; color: #7b8794; font-size: 0.75rem; text-transform: uppercase;
@@ -112,6 +112,10 @@
     .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .ok { color: var(--success-green); font-weight: 600; }
     .skip { color: #b07d00; font-weight: 600; }
+    .sheet-tag {
+      display: inline-block; background: #eef6ff; color: #1a5fb4;
+      font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin-right: 4px;
+    }
     .progress-wrap { height: 10px; background: #eef1f4; border-radius: 6px; overflow: hidden; margin-top: 12px; }
     .progress-bar { height: 100%; width: 0%; background: var(--blue-accent); transition: width 0.2s; }
   </style>
@@ -121,7 +125,7 @@
   <header class="admin-header">
     <a href="admin.html" class="brand">
       <img src="images/shippera.png" alt="Shippera" />
-      Shippera Bulk Images v5
+      Shippera Bulk Images v6
     </a>
     <div class="header-actions">
       <a href="admin.html" class="btn ghost">Back to Admin</a>
@@ -131,9 +135,10 @@
 
   <main>
     <section class="card">
-      <h1>Bulk Image Importer v5 (Product + Part Match)</h1>
+      <h1>Bulk Image Importer v6 (All Sheets + Strict Variant Match)</h1>
       <p class="muted">
-        No 2-row cap. Matches by Product Name + Part Number + L/R side, so repeated part numbers like 63117287014 across NEW / AFS NEW / OLD / AFS OLD stay separate.
+        Reads <strong>all Excel sheets</strong> (BMW, AUDI, Porsche, Volvo, Lexus, etc.).
+        Ignores header text like "Product Image", "1600", "蓝", and matches by Product Name + Part Number + L/R side (so repeated part numbers like 63117287014 across NEW / AFS NEW / OLD / AFS OLD stay separate).
       </p>
 
       <label for="token-input">1. Airtable Admin Token (write token)</label>
@@ -160,6 +165,7 @@
         <table>
           <thead>
             <tr>
+              <th>Sheet</th>
               <th>Excel Rows</th>
               <th>Image</th>
               <th>Excel Text</th>
@@ -188,7 +194,6 @@
 
     const API_ROOT = 'https://api.airtable.com/v0';
     const TOKEN_KEY = 'shippera_admin_pat';
-    const MAX_EXCEL_ROWS = 5000;
 
     let token = sessionStorage.getItem(TOKEN_KEY) || '';
     let airtableRecords = [];
@@ -269,6 +274,13 @@
       return stack.join('/');
     }
 
+    function resolveRelative(baseDir, target) {
+      let t = String(target || '').replace(/\\/g, '/').trim();
+      if (!t) return '';
+      if (t.startsWith('/')) return normalizeZipPath(t.slice(1));
+      return normalizeZipPath(baseDir + '/' + t);
+    }
+
     function parseXml(xmlText) {
       return new DOMParser().parseFromString(xmlText, 'application/xml');
     }
@@ -278,91 +290,180 @@
       return m ? m[0] : '';
     }
 
-    function stripSideAndParens(name) {
-      return String(name || '')
-        .replace(/-\s*(left|right|l|r)\b/gi, '')
-        .replace(/\([^)]*\)/g, '')
-        .replace(/\b(left|right)\b/gi, '')
-        .trim();
+    function colToIndex(col) {
+      let n = 0;
+      for (let i = 0; i < col.length; i++) n = n * 26 + (col.charCodeAt(i) - 64);
+      return n;
     }
 
-    function detectSide(str) {
+    function indexToCol(idx) {
+      let s = '';
+      let n = idx;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function normalizePartToken(tok) {
+      return String(tok || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    }
+
+    function extractPartTokens(text) {
+      const s = String(text || '');
+      const found = new Set();
+
+      // Match spaced or hyphenated part numbers like "6311 9477811", "5A3B315-02", "A1909068900"
+      const rawMatches = s.match(/[A-Z0-9]{2,}(?:[\s-]+[A-Z0-9]{2,})*/gi) || [];
+      rawMatches.forEach(function (m) {
+        const clean = normalizePartToken(m);
+        if (clean.length < 4 || clean.length > 20) return;
+        const digits = (clean.match(/\d/g) || []).length;
+        if (digits === 0) return;
+        if (clean === '1600') return; // color temp noise
+        if (/^20\d{2}$/.test(clean)) return; // year
+        found.add(clean);
+      });
+
+      // Also take anything inside parentheses at end of Name
+      const parenMatches = s.match(/\(([^)]+)\)/g) || [];
+      parenMatches.forEach(function (pm) {
+        const inner = pm.slice(1, -1);
+        const clean = normalizePartToken(inner);
+        if (clean.length >= 4 && clean.length <= 20 && /\d/.test(clean) && clean !== '1600') {
+          found.add(clean);
+        }
+      });
+
+      return Array.from(found);
+    }
+
+    function parseSide(str) {
       const s = String(str || '').trim().toLowerCase();
-      if (s === 'l' || /\bleft\b/.test(s) || /-\s*l\b/.test(s)) return 'L';
-      if (s === 'r' || /\bright\b/.test(s) || /-\s*r\b/.test(s)) return 'R';
+      if (s === 'l' || s === 'left' || s === 'driver' || s === 'driver side') return 'L';
+      if (s === 'r' || s === 'right' || s === 'passenger' || s === 'passenger side') return 'R';
+      if (/\bleft\b/.test(s)) return 'L';
+      if (/\bright\b/.test(s)) return 'R';
       return '';
     }
 
-    const IGNORE_PART_WORDS = [
-      'BMW','MINI','HEADLIGHT','HEADLIGHTS','ASSEMBLY','SERIES','LASER','LED',
-      'XENON','ADAPTIVE','COUPE','GRAN','SPORT','TOURING','SEDAN','BLACK',
-      'WHITE','SILVER','USA','EURO','EU','LEFT','RIGHT','DRIVER','PASSENGER',
-      'XDRIVE','XDRIVE30I','XDRIVE40I','M340I','FULL','LIGHT','LAMP','LAMPS',
-      'LIGHTS','FACELIFT','LCI','OEM','NEW','USED','WITH','FAN','BLUE',
-      'CONDUCTOR','CRYSTAL','PREMIUM','MODULE','STEERING','ASSIST','SHADOW',
-      'LINE','ORIGINAL','FRONT','SIDE','DUAL','LHD','RHD','COPILOT','F22',
-      'F23','F30','F31','F32','F33','F36','F80','F82','G20','G21','G22',
-      'G23','G26','G80','G82','G30','G31','F90','G01','G02','F98','G05',
-      'G06','G07','F15','F16','E70','E71','F48','F49','F25','F26','F39',
-      'F52','F20','F21','F54','F55','F56','F57','F60','I01','I15','I20',
-      'TYPE','TYPE1','TYPE2','BLACK','USA','AFS','OLD','NEW'
-    ];
-
-    function extractPartNumberTokens(text) {
-      const raw = String(text || '').match(/[A-Z0-9]{5,}/gi) || [];
-      return raw.filter(function (tok) {
-        const up = tok.toUpperCase();
-        if (IGNORE_PART_WORDS.indexOf(up) !== -1) return false;
-        if (/^20\d{2}$/.test(up)) return false;
-        if (/^(M|XDRIVE|F|G|E|I)\d+[A-Z]*$/i.test(up)) return false;
-        const digits = (up.match(/\d/g) || []).length;
-        if (digits >= 5) return true;
-        if (up.length >= 6 && digits >= 2) return true;
-        return false;
-      });
+    function detectModifiers(text) {
+      const s = String(text || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ');
+      const mods = new Set();
+      if (/\bAFS\b/.test(s)) mods.add('AFS');
+      if (/\bNEW\b/.test(s)) mods.add('NEW');
+      if (/\bOLD\b/.test(s)) mods.add('OLD');
+      if (/\bUSA\b/.test(s)) mods.add('USA');
+      if (/\bBLACK\b/.test(s)) mods.add('BLACK');
+      if (/\bFAN\b|\bWITH\s*FAN\b/.test(s)) mods.add('FAN');
+      if (/\bADAPTIVE\b/.test(s)) mods.add('ADAPTIVE');
+      if (/\bLASER\b/.test(s)) mods.add('LASER');
+      if (/\bSHADOW\b/.test(s)) mods.add('SHADOW');
+      if (/\bCRYSTAL\b/.test(s)) mods.add('CRYSTAL');
+      if (/\bCONDUCTOR\b/.test(s)) mods.add('CONDUCTOR');
+      if (/\bBLUE\b/.test(s)) mods.add('BLUE');
+      if (/\bSILVER\b/.test(s)) mods.add('SILVER');
+      if (/\bCHROME\b/.test(s)) mods.add('CHROME');
+      return mods;
     }
 
     function buildRecordInfo(rec) {
       const f = rec.fields || {};
       const rawName = String(f[F.name] || '');
+      const rawTrim = String(f[F.trim] || '');
+      const combined = rawName + ' ' + rawTrim;
+
+      // Remove trailing "(part number)" only if it looks like a part number / N/A / -
+      let core = rawName.replace(/\s*-\s*(Left|Right)\b/gi, '');
+      core = core.replace(/\b(Left|Right)\b/gi, '');
+      // remove last parenthetical if contains digits or N/A
+      core = core.replace(/\s*\(([^)]*)\)\s*$/, function (m, inner) {
+        const clean = normalizePartToken(inner);
+        if (clean === 'NA' || /\d/.test(clean)) return '';
+        return m;
+      });
+      core = core.replace(/\s+/g, ' ').trim();
+
+      const side = parseSide(rawName);
+      const partTokens = extractPartTokens(rawName);
+
       return {
         rec: rec,
         id: rec.id,
         rawName: rawName,
-        nameNorm: normalize(rawName),
-        baseNorm: normalize(stripSideAndParens(rawName)),
-        partTokens: extractPartNumberTokens(rawName),
-        side: detectSide(rawName)
+        nameCoreNorm: normalize(core),
+        partTokens: partTokens,
+        side: side,
+        mods: detectModifiers(combined)
       };
     }
 
-    async function readXlsxStructure(file) {
-      const zip = await JSZip.loadAsync(file);
-      parsedZip = zip;
+    /* ---------- WORKBOOK + SHEETS ---------- */
+    async function getWorkbookSheets(zip) {
+      const sheets = [];
+      const wbFile = zip.file('xl/workbook.xml');
+      const wbRelsFile = zip.file('xl/_rels/workbook.xml.rels');
 
-      let sharedStrings = [];
-      const ssFile = zip.file('xl/sharedStrings.xml');
-      if (ssFile) {
-        const xml = parseXml(await ssFile.async('text'));
-        xml.querySelectorAll('si').forEach(function (si) {
-          const parts = [];
-          si.querySelectorAll('t').forEach(function (t) { parts.push(t.textContent); });
-          sharedStrings.push(parts.join(''));
+      const relMap = {};
+      if (wbRelsFile) {
+        const relsXml = parseXml(await wbRelsFile.async('text'));
+        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+          relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
         });
       }
 
-      const sheetPaths = Object.keys(zip.files).filter(function (p) {
-        return /^xl\/worksheets\/sheet\d+\.xml$/.test(p);
-      }).sort();
-      if (!sheetPaths.length) throw new Error('No worksheet found inside the Excel file.');
+      if (wbFile) {
+        const wbXml = parseXml(await wbFile.async('text'));
+        wbXml.querySelectorAll('sheets > sheet').forEach(function (sheetEl) {
+          const name = sheetEl.getAttribute('name') || 'Sheet';
+          const rid = sheetEl.getAttribute('r:id') || sheetEl.getAttribute('id');
+          const target = relMap[rid];
+          if (target) {
+            const path = resolveRelative('xl', target);
+            if (zip.file(path)) sheets.push({ name: name, path: path });
+          }
+        });
+      }
 
-      const sheetPath = sheetPaths[0];
-      const sheetXml = parseXml(await zip.file(sheetPath).async('text'));
+      if (!sheets.length) {
+        const paths = Object.keys(zip.files).filter(function (p) {
+          return /^xl\/worksheets\/sheet\d+\.xml$/.test(p);
+        }).sort();
+        paths.forEach(function (p, idx) {
+          sheets.push({ name: 'Sheet' + (idx + 1), path: p });
+        });
+      }
 
-      const rows = {};
+      return sheets;
+    }
+
+    async function readSharedStrings(zip) {
+      const out = [];
+      const ssFile = zip.file('xl/sharedStrings.xml');
+      if (!ssFile) return out;
+      const xml = parseXml(await ssFile.async('text'));
+      xml.querySelectorAll('si').forEach(function (si) {
+        const parts = [];
+        si.querySelectorAll('t').forEach(function (t) { parts.push(t.textContent); });
+        out.push(parts.join(''));
+      });
+      return out;
+    }
+
+    async function readSheetItems(zip, sheet, sharedStrings) {
+      const sheetFile = zip.file(sheet.path);
+      if (!sheetFile) return [];
+
+      const sheetXml = parseXml(await sheetFile.async('text'));
+      const rowsRaw = {};
+      let maxCellRow = 0;
+
       sheetXml.querySelectorAll('sheetData > row').forEach(function (rowEl) {
         const rNum = parseInt(rowEl.getAttribute('r'), 10);
-        if (!rNum || rNum > MAX_EXCEL_ROWS) return;
+        if (!rNum || rNum > 10000) return;
+        if (rNum > maxCellRow) maxCellRow = rNum;
         const byCol = {};
         rowEl.querySelectorAll('c').forEach(function (cEl) {
           const ref = cEl.getAttribute('r');
@@ -380,41 +481,78 @@
             const vEl = cEl.querySelector('v');
             val = vEl ? vEl.textContent : '';
           }
-          byCol[col] = String(val).trim();
+          const trimmed = String(val).trim();
+          if (trimmed) byCol[col] = trimmed;
         });
-        if (Object.keys(byCol).length) rows[rNum] = byCol;
+        if (Object.keys(byCol).length) rowsRaw[rNum] = byCol;
       });
 
-      // Fill down merged blanks (keep window reasonably small)
-      const rowNums = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
-      let lastByCol = {};
-      let prevR = 0;
-      rowNums.forEach(function (r) {
-        if (r - prevR > 8) lastByCol = {};
-        const current = rows[r] || {};
-        Object.keys(lastByCol).forEach(function (col) {
-          if (!current[col]) current[col] = lastByCol[col];
-        });
-        Object.keys(current).forEach(function (col) {
-          if (current[col]) lastByCol[col] = current[col];
-        });
-        rows[r] = current;
-        prevR = r;
-      });
+      // Find header row and columns
+      let headerRowNum = 0;
+      let productCol = 'C';
+      let sideCol = 'D';
+      let partCol = 'E';
 
-      const drawingPaths = Object.keys(zip.files).filter(function (p) {
-        return /^xl\/drawings\/drawing\d+\.xml$/.test(p);
-      }).sort();
+      const rowKeys = Object.keys(rowsRaw).map(Number).sort(function (a, b) { return a - b; }).slice(0, 10);
+      for (let i = 0; i < rowKeys.length; i++) {
+        const r = rowKeys[i];
+        const row = rowsRaw[r] || {};
+        let foundHeader = false;
+        Object.keys(row).forEach(function (col) {
+          const val = String(row[col] || '').toLowerCase();
+          if (/product\s*name|part\s*name/.test(val)) {
+            productCol = col;
+            foundHeader = true;
+          }
+          if (/part\s*(number|no|#)|oem\s*number/.test(val)) {
+            partCol = col;
+            foundHeader = true;
+          }
+        });
+        if (foundHeader) {
+          headerRowNum = r;
+          // sideCol is usually between productCol and partCol
+          const pIdx = colToIndex(productCol);
+          const ptIdx = colToIndex(partCol);
+          if (ptIdx > pIdx + 1) sideCol = indexToCol(pIdx + 1);
+          break;
+        }
+      }
 
-      const rowToMedia = {};
+      // Get drawings linked to this sheet
+      const sheetDir = sheet.path.substring(0, sheet.path.lastIndexOf('/'));
+      const sheetBase = sheet.path.substring(sheet.path.lastIndexOf('/') + 1);
+      const sheetRelsPath = sheetDir + '/_rels/' + sheetBase + '.rels';
+
+      const drawingPaths = [];
+      const sheetRelsFile = zip.file(sheetRelsPath);
+      if (sheetRelsFile) {
+        const relsXml = parseXml(await sheetRelsFile.async('text'));
+        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+          const target = rel.getAttribute('Target') || '';
+          if (target.toLowerCase().indexOf('drawing') !== -1) {
+            const p = resolveRelative(sheetDir, target);
+            if (zip.file(p) && drawingPaths.indexOf(p) === -1) drawingPaths.push(p);
+          }
+        });
+      }
+
+      // If sheet XML references <drawing r:id="..."> but rels lookup failed, try all drawings fallback? No, keep sheet-specific only.
+
+      const anchors = [];
+      let maxAnchorRow = 0;
+
       for (let d = 0; d < drawingPaths.length; d++) {
         const drawingPath = drawingPaths[d];
         const drawingFile = zip.file(drawingPath);
         if (!drawingFile) continue;
 
         const drawingXml = parseXml(await drawingFile.async('text'));
-        const relsPath = drawingPath.replace(/([^/]+)$/, '_rels/$1.rels');
-        const relsFile = zip.file(relsPath);
+        const drawingDir = drawingPath.substring(0, drawingPath.lastIndexOf('/'));
+        const drawingBase = drawingPath.substring(drawingPath.lastIndexOf('/') + 1);
+        const drawingRelsPath = drawingDir + '/_rels/' + drawingBase + '.rels';
+        const relsFile = zip.file(drawingRelsPath);
+
         const relMap = {};
         if (relsFile) {
           const relsXml = parseXml(await relsFile.async('text'));
@@ -423,95 +561,155 @@
           });
         }
 
-        drawingXml.querySelectorAll('twoCellAnchor, oneCellAnchor, absoluteAnchor').forEach(function (anchor) {
-          const blip = anchor.querySelector('blip');
+        drawingXml.querySelectorAll('twoCellAnchor, oneCellAnchor, absoluteAnchor').forEach(function (anchorEl) {
+          const blip = anchorEl.querySelector('blip');
           if (!blip) return;
-
           const embedId = blip.getAttribute('r:embed') || blip.getAttribute('embed');
           const target = relMap[embedId];
           if (!target) return;
 
-          let mediaPath = target.replace(/^\//, '');
-          if (!mediaPath.startsWith('xl/')) {
-            if (mediaPath.startsWith('../')) mediaPath = 'xl/' + mediaPath.slice(3);
-            else if (mediaPath.startsWith('media/')) mediaPath = 'xl/' + mediaPath;
-            else mediaPath = 'xl/drawings/' + mediaPath;
-          }
-          mediaPath = normalizeZipPath(mediaPath);
+          const mediaPath = resolveRelative(drawingDir, target);
           if (!zip.file(mediaPath)) return;
 
-          const fromRowEl = anchor.querySelector('from > row');
+          const fromRowEl = anchorEl.querySelector('from > row');
           if (!fromRowEl) return;
           const fromRow = parseInt(fromRowEl.textContent, 10) + 1;
-          if (!fromRow || fromRow > MAX_EXCEL_ROWS) return;
+          if (!fromRow || fromRow > 10000) return;
 
-          let toRow = fromRow + 1;
-          const toRowEl = anchor.querySelector('to > row');
+          let toRow = fromRow;
+          const toRowEl = anchorEl.querySelector('to > row');
           if (toRowEl) {
             const parsedTo = parseInt(toRowEl.textContent, 10) + 1;
             if (!isNaN(parsedTo) && parsedTo >= fromRow) {
-              toRow = Math.min(parsedTo, fromRow + 20); // allow multi-row blocks, just prevent 1M loop
+              toRow = Math.min(parsedTo, fromRow + 8);
             }
           }
 
-          for (let r = fromRow; r <= toRow; r++) {
-            if (!rowToMedia[r]) rowToMedia[r] = mediaPath;
-          }
+          anchors.push({
+            fromRow: fromRow,
+            toRow: toRow,
+            mediaPath: mediaPath
+          });
+
+          if (toRow > maxAnchorRow) maxAnchorRow = toRow;
         });
       }
 
-      // Group rows by media path and trim off next block if anchor was slightly too tall
-      const mediaToRows = {};
-      Object.keys(rowToMedia).forEach(function (rStr) {
-        const r = parseInt(rStr, 10);
-        const mp = rowToMedia[r];
-        if (!mediaToRows[mp]) mediaToRows[mp] = [];
-        mediaToRows[mp].push(r);
-      });
+      if (!anchors.length) return [];
+
+      const maxRow = Math.max(maxCellRow, maxAnchorRow);
+
+      // Fill down merged blanks for EVERY integer row 1..maxRow
+      const filledRows = {};
+      const lastByCol = {};
+      const lastRowByCol = {};
+
+      for (let r = 1; r <= maxRow; r++) {
+        const current = Object.assign({}, rowsRaw[r] || {});
+        if (r > headerRowNum) {
+          Object.keys(lastByCol).forEach(function (col) {
+            if (!current[col] && lastByCol[col] && (r - lastRowByCol[col]) <= 25) {
+              current[col] = lastByCol[col];
+            }
+          });
+          Object.keys(current).forEach(function (col) {
+            const val = current[col];
+            if (val && !/^product image$/i.test(val) && !/^product name$/i.test(val) && !/^part number$/i.test(val)) {
+              lastByCol[col] = val;
+              lastRowByCol[col] = r;
+            }
+          });
+        }
+        filledRows[r] = current;
+      }
+
+      // Build items, one per anchor (sorted by fromRow)
+      anchors.sort(function (a, b) { return a.fromRow - b.fromRow; });
 
       const items = [];
-      Object.keys(mediaToRows).forEach(function (mediaPath) {
-        let coveredRows = mediaToRows[mediaPath].sort(function (a, b) { return a - b; });
+      anchors.forEach(function (anc, idx) {
+        const covered = [];
+        for (let r = anc.fromRow; r <= anc.toRow; r++) {
+          // Stop if another anchor starts at this row
+          const nextAnc = anchors[idx + 1];
+          if (r > anc.fromRow && nextAnc && r >= nextAnc.fromRow) break;
 
-        // Determine main product text from first non-empty row in this anchor
-        function getRowText(r) {
-          return Object.values(rows[r] || {}).filter(Boolean).join(' | ');
-        }
-
-        let baseText = '';
-        for (let i = 0; i < coveredRows.length; i++) {
-          const t = getRowText(coveredRows[i]);
-          if (t) { baseText = t; break; }
-        }
-
-        // Trim rows that belong to a different product name
-        if (coveredRows.length > 2) {
-          const firstTextNorm = normalize(baseText);
-          const trimmed = [coveredRows[0]];
-          for (let i = 1; i < coveredRows.length; i++) {
-            const tNorm = normalize(getRowText(coveredRows[i]));
-            // If completely different long text, stop
-            if (tNorm && firstTextNorm && tNorm !== firstTextNorm) {
-              const commonPrefix = firstTextNorm.slice(0, 10);
-              if (tNorm.indexOf(commonPrefix) === -1) break;
+          // Stop if product text changes to a clearly new product
+          if (covered.length > 0) {
+            const firstProd = filledRows[anc.fromRow][productCol] || '';
+            const curProd = filledRows[r][productCol] || '';
+            if (curProd && firstProd && curProd !== firstProd) {
+              // allow small difference only if one contains the other or starts with same words
+              const aN = normalize(curProd);
+              const bN = normalize(firstProd);
+              if (aN && bN && aN.indexOf(bN) === -1 && bN.indexOf(aN) === -1) {
+                break;
+              }
             }
-            trimmed.push(coveredRows[i]);
           }
-          coveredRows = trimmed;
+          covered.push(r);
         }
 
-        const rowTexts = coveredRows.map(getRowText);
+        const rowData = covered.map(function (r) {
+          const row = filledRows[r] || {};
+          let productText = String(row[productCol] || '').trim();
+          if (/^product image$/i.test(productText)) productText = '';
+
+          // Clean noise from product text
+          productText = productText
+            .replace(/\b1600\b/g, ' ')
+            .replace(/[蓝白黑红黄灰银金]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const sideText = String(row[sideCol] || '').trim();
+          const partText = String(row[partCol] || '').trim();
+
+          // If partCol empty, check adjacent columns for part number tokens
+          let partTokens = extractPartTokens(partText);
+          if (!partTokens.length) {
+            covered.forEach(function () {});
+            partTokens = extractPartTokens(Object.values(row).join(' '));
+          }
+
+          return {
+            row: r,
+            productText: productText,
+            side: parseSide(sideText) || parseSide(productText),
+            partText: partText,
+            partTokens: partTokens
+          };
+        });
+
         items.push({
-          excelRows: coveredRows,
-          mediaPath: mediaPath,
-          rowTexts: rowTexts,
-          rowText: rowTexts.join(' /// ')
+          sheetName: sheet.name,
+          excelRows: covered,
+          mediaPath: anc.mediaPath,
+          rowData: rowData,
+          rowText: rowData.map(function (rd) {
+            return [rd.productText, rd.side, rd.partTokens.join(' ')].filter(Boolean).join(' | ');
+          }).join(' /// ')
         });
       });
 
       return items;
     }
 
+    async function readAllSheets(file) {
+      const zip = await JSZip.loadAsync(file);
+      parsedZip = zip;
+      const sharedStrings = await readSharedStrings(zip);
+      const sheets = await getWorkbookSheets(zip);
+
+      const allItems = [];
+      for (let i = 0; i < sheets.length; i++) {
+        const items = await readSheetItems(zip, sheets[i], sharedStrings);
+        items.forEach(function (it) { allItems.push(it); });
+      }
+      return allItems;
+    }
+
+    /* ---------- IMAGE EXTRACT + COMPRESS ---------- */
     async function getCompressedImageForMediaPath(mediaPath) {
       if (!parsedZip) throw new Error('Excel file not loaded');
       const mediaFile = parsedZip.file(mediaPath);
@@ -522,7 +720,6 @@
       const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
                    ext === 'webp' ? 'image/webp' : 'image/png';
       const dataUrlOriginal = 'data:' + mime + ';base64,' + base64;
-
       return await compressDataUrl(dataUrlOriginal);
     }
 
@@ -592,95 +789,147 @@
       });
     }
 
-    function parseExcelRowText(rowText) {
-      const parts = String(rowText || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
-      let side = '';
-      const partTokens = [];
-      const productWords = [];
-
-      parts.forEach(function (p) {
-        if (/^(L|R|LEFT|RIGHT)$/i.test(p)) {
-          side = detectSide(p);
-        } else {
-          const toks = extractPartNumberTokens(p);
-          if (toks.length) {
-            toks.forEach(function (t) { partTokens.push(t); });
-          } else {
-            productWords.push(p);
-          }
-        }
-      });
-
-      return {
-        side: side,
-        partTokens: partTokens,
-        productNorm: normalize(productWords.join(' '))
-      };
+    /* ---------- MATCHING ---------- */
+    function tokenSetFromNorm(norm) {
+      // split camel/alnum? simple chunks of letters/numbers from original before norm not available,
+      // use bigrams/prefix? We'll do word tokens from norm by splitting at known boundaries not easy.
+      // Instead use original text tokenization passed separately.
+      return new Set();
     }
 
-    function matchItemToRecords(item, assignedIds) {
+    function wordTokens(text) {
+      return String(text || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, ' ')
+        .split(/\s+/)
+        .filter(function (t) { return t.length >= 2; });
+    }
+
+    function simScore(exText, recNorm, recRawName) {
+      const exNorm = normalize(exText);
+      if (!exNorm) return 0;
+
+      if (exNorm === recNorm) return 1.0;
+      if (recNorm && (exNorm.indexOf(recNorm) !== -1 || recNorm.indexOf(exNorm) !== -1)) return 0.92;
+
+      const exTokens = wordTokens(exText);
+      const recTokens = wordTokens(recRawName);
+      if (!exTokens.length || !recTokens.length) return 0;
+
+      const recSet = new Set(recTokens);
+      let common = 0;
+      exTokens.forEach(function (t) { if (recSet.has(t)) common++; });
+      return common / Math.max(exTokens.length, recTokens.length);
+    }
+
+    function matchItemRecords(item, globalAssignedIds) {
       const results = [];
-      const localAssigned = new Set();
+      const localAssignedIds = new Set();
 
-      item.rowTexts.forEach(function (rt) {
-        const ex = parseExcelRowText(rt);
-        if (!ex.productNorm && !ex.partTokens.length) return;
+      item.rowData.forEach(function (rd) {
+        const exNorm = normalize(rd.productText);
+        const exParts = rd.partTokens || [];
+        const exSide = rd.side || '';
+        const exMods = detectModifiers(rd.productText);
 
-        let candidates = recordInfoCache.filter(function (info) {
-          // 1) Product text match (strict)
-          let productOk = false;
-          if (ex.productNorm && ex.productNorm.length >= 6) {
-            if (info.baseNorm.indexOf(ex.productNorm) !== -1 ||
-                ex.productNorm.indexOf(info.baseNorm) !== -1) {
-              productOk = true;
-            }
-          }
+        let candidates = recordInfoCache.slice();
 
-          // 2) Part number match
-          let partOk = false;
-          if (ex.partTokens.length) {
-            partOk = ex.partTokens.some(function (t) {
-              const nt = normalize(t);
-              return info.nameNorm.indexOf(nt) !== -1;
+        // 1) Filter by part number if present
+        if (exParts.length) {
+          const partMatched = candidates.filter(function (info) {
+            return exParts.some(function (pt) {
+              const np = normalizePartToken(pt);
+              if (!np) return false;
+              if (info.partTokens.indexOf(np) !== -1) return true;
+              return info.rawName.replace(/[^A-Z0-9]/gi, '').toUpperCase().indexOf(np) !== -1;
             });
-          }
-
-          // Require both if both exist; or whichever exists
-          if (ex.productNorm && ex.partTokens.length) {
-            return productOk && partOk;
-          }
-          if (ex.productNorm) return productOk;
-          if (ex.partTokens.length) return partOk;
-          return false;
-        });
-
-        // If strict product+part found nothing (e.g. typo in part number), fallback to product + side
-        if (!candidates.length && ex.productNorm) {
-          candidates = recordInfoCache.filter(function (info) {
-            return (info.baseNorm.indexOf(ex.productNorm) !== -1 ||
-                    ex.productNorm.indexOf(info.baseNorm) !== -1);
           });
+          if (partMatched.length) candidates = partMatched;
         }
 
-        // Prefer side match
-        if (ex.side) {
-          const sideMatches = candidates.filter(function (info) { return info.side === ex.side; });
-          if (sideMatches.length) candidates = sideMatches;
+        // 2) Filter by modifiers (critical for NEW vs AFS NEW vs OLD vs AFS OLD)
+        if (candidates.length > 1) {
+          const modFiltered = candidates.filter(function (info) {
+            // Critical tri-state: AFS / NEW / OLD
+            if (exMods.has('AFS') && !info.mods.has('AFS')) return false;
+            if (!exMods.has('AFS') && info.mods.has('AFS')) return false;
+            if (exMods.has('NEW') && info.mods.has('OLD')) return false;
+            if (exMods.has('OLD') && info.mods.has('NEW')) return false;
+
+            // Secondary modifiers
+            if (exMods.has('USA') && !info.mods.has('USA')) return false;
+            if (!exMods.has('USA') && info.mods.has('USA') && exMods.size > 0) {
+              // only reject if Excel explicitly has other mods? Keep strict for USA too
+              return false;
+            }
+            if (exMods.has('FAN') && !info.mods.has('FAN')) return false;
+            if (exMods.has('BLACK') && !info.mods.has('BLACK')) return false;
+            if (exMods.has('ADAPTIVE') && !info.mods.has('ADAPTIVE')) return false;
+            if (exMods.has('LASER') && !info.mods.has('LASER')) return false;
+            return true;
+          });
+          if (modFiltered.length) candidates = modFiltered;
         }
 
-        // Prefer not already assigned
-        let chosen = candidates.find(function (info) {
-          return !assignedIds.has(info.id) && !localAssigned.has(info.id);
+        // 3) Score by product name similarity
+        const scored = candidates.map(function (info) {
+          const sim = simScore(rd.productText, info.nameCoreNorm, info.rawName);
+          return { info: info, sim: sim };
         });
-        if (!chosen) {
-          chosen = candidates.find(function (info) { return !localAssigned.has(info.id); });
+
+        // If part number matched many (>2, like E71 repeated 63117287014), require strong product match
+        if (exParts.length && candidates.length > 2) {
+          const strong = scored.filter(function (s) { return s.sim >= 0.80; });
+          if (strong.length) {
+            scored.length = 0;
+            strong.forEach(function (s) { scored.push(s); });
+          }
+        } else if (scored.length > 1) {
+          const bestSim = Math.max.apply(null, scored.map(function (s) { return s.sim; }));
+          if (bestSim > 0) {
+            const filtered = scored.filter(function (s) { return s.sim >= Math.max(0.5, bestSim - 0.12); });
+            scored.length = 0;
+            filtered.forEach(function (s) { scored.push(s); });
+          }
         }
-        if (!chosen) chosen = candidates[0];
+
+        // Sort: exact side & unassigned first, higher sim first
+        scored.sort(function (a, b) {
+          const aSide = (exSide && a.info.side === exSide) ? 1 : 0;
+          const bSide = (exSide && b.info.side === exSide) ? 1 : 0;
+          if (aSide !== bSide) return bSide - aSide;
+
+          const aFree = (!localAssignedIds.has(a.info.id) && !globalAssignedIds.has(a.info.id)) ? 1 : 0;
+          const bFree = (!localAssignedIds.has(b.info.id) && !globalAssignedIds.has(b.info.id)) ? 1 : 0;
+          if (aFree !== bFree) return bFree - aFree;
+
+          return b.sim - a.sim;
+        });
+
+        let chosen = scored.find(function (s) {
+          return !localAssignedIds.has(s.info.id) && !globalAssignedIds.has(s.info.id);
+        });
+
+        // If none unassigned and Excel had same side twice (L/L for AFS NEW), try opposite side twin
+        if (!chosen && scored.length) {
+          const opposite = scored.find(function (s) {
+            if (localAssignedIds.has(s.info.id)) return false;
+            return exSide ? (s.info.side && s.info.side !== exSide) : true;
+          });
+          if (opposite) chosen = opposite;
+        }
+
+        if (!chosen && scored.length) {
+          chosen = scored.find(function (s) { return !localAssignedIds.has(s.info.id); }) || scored[0];
+        }
 
         if (chosen) {
-          localAssigned.add(chosen.id);
-          if (!results.some(function (r) { return r.record.id === chosen.id; })) {
-            results.push({ record: chosen.rec, reason: ex.partTokens.length ? 'product+part' : 'product' });
+          localAssignedIds.add(chosen.info.id);
+          if (!results.some(function (r) { return r.record.id === chosen.info.id; })) {
+            results.push({
+              record: chosen.info.rec,
+              reason: (exParts.length ? 'part' : 'name') + (exSide ? '+' + exSide : '')
+            });
           }
         }
       });
@@ -697,7 +946,7 @@
           const thumb = await makeSmallThumbnail(item.mediaPath);
           if (thumb) holder.innerHTML = '<img src="' + thumb + '" alt="" />';
         } catch (e) {}
-        if (i % 5 === 0) await new Promise(function (r) { setTimeout(r, 15); });
+        if (i % 6 === 0) await new Promise(function (r) { setTimeout(r, 12); });
       }
     }
 
@@ -726,16 +975,16 @@
         airtableRecords = await fetchAllRecords();
         recordInfoCache = airtableRecords.map(buildRecordInfo);
 
-        setStatus('Reading Excel structure...', 'info');
-        const items = await readXlsxStructure(file);
+        setStatus('Reading ALL Excel sheets (BMW, AUDI, Porsche, Volvo, Lexus...)...', 'info');
+        const items = await readAllSheets(file);
         if (!items.length) throw new Error('No images found inside the Excel file.');
 
-        setStatus('Matching ' + items.length + ' images...', 'info');
+        setStatus('Matching ' + items.length + ' images across all sheets...', 'info');
 
-        const assignedIds = new Set();
+        const globalAssignedIds = new Set();
         matchedItems = items.map(function (item) {
-          item.matches = matchItemToRecords(item, assignedIds);
-          item.matches.forEach(function (m) { assignedIds.add(m.record.id); });
+          item.matches = matchItemRecords(item, globalAssignedIds);
+          item.matches.forEach(function (m) { globalAssignedIds.add(m.record.id); });
           return item;
         });
 
@@ -744,32 +993,6 @@
           (item.matches || []).forEach(function (m) {
             if (!recordToMediaPath[m.record.id]) {
               recordToMediaPath[m.record.id] = item.mediaPath;
-            }
-          });
-        });
-
-        // Twin fill: exact L/R pair only (same make/year/model/trim/category/baseName)
-        const byBase = {};
-        recordInfoCache.forEach(function (info) {
-          const f = info.rec.fields || {};
-          const key = normalize(
-            (f[F.make] || '') + '|' + (f[F.year] || '') + '|' + (f[F.model] || '') + '|' +
-            (f[F.trim] || '') + '|' + (f[F.category] || '') + '|' + info.baseNorm
-          );
-          if (!byBase[key]) byBase[key] = [];
-          byBase[key].push(info);
-        });
-
-        let twinCount = 0;
-        Object.keys(byBase).forEach(function (key) {
-          const group = byBase[key];
-          if (group.length !== 2) return;
-          const withImg = group.find(function (info) { return recordToMediaPath[info.id]; });
-          if (!withImg) return;
-          group.forEach(function (info) {
-            if (!recordToMediaPath[info.id]) {
-              recordToMediaPath[info.id] = recordToMediaPath[withImg.id];
-              twinCount++;
             }
           });
         });
@@ -794,17 +1017,18 @@
             : '<span class="skip">Skipped</span>';
 
           return '<tr>' +
+            '<td><span class="sheet-tag">' + escapeHtml(item.sheetName) + '</span></td>' +
             '<td>' + item.excelRows.join(', ') + '</td>' +
             '<td><div class="thumb" id="thumb-' + idx + '">loading...</div></td>' +
-            '<td>' + escapeHtml(item.rowText.slice(0, 140)) + '</td>' +
+            '<td>' + escapeHtml(item.rowText.slice(0, 150)) + '</td>' +
             '<td>' + labels + '</td>' +
             '<td>' + statusHtml + '</td>' +
           '</tr>';
         }).join('');
 
         summaryText.textContent =
-          'Found ' + items.length + ' images in Excel. Will update ' + pendingUpdates.length +
-          ' Airtable rows' + (twinCount ? ' (' + twinCount + ' L/R twins filled)' : '') + '.';
+          'Found ' + items.length + ' images across all sheets. Will update ' +
+          pendingUpdates.length + ' Airtable rows.';
 
         previewCard.hidden = false;
         uploadBtn.disabled = pendingUpdates.length === 0;
@@ -875,7 +1099,7 @@
         setStatus('Uploaded ' + uploaded + ' / ' + updates.length + ' rows...', 'info');
       }
 
-      setStatus('Done! ' + uploaded + ' Airtable rows updated with correct images. Refresh your website.', 'success');
+      setStatus('Done! ' + uploaded + ' Airtable rows updated across all sheets. Refresh your website.', 'success');
       uploadBtn.disabled = false;
       previewBtn.disabled = false;
     });
