@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shippera Bulk Image Importer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --navy: #1e2a38;
+      --steel: #3e4c59;
+      --cargo-brown: #a97444;
+      --light-gray: #f4f4f4;
+      --white: #ffffff;
+      --blue-accent: #2f80ed;
+      --error-red: #c0392b;
+      --success-green: #1e8e4e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--light-gray);
+      color: var(--steel);
+      line-height: 1.5;
+    }
+    .admin-header {
+      background: var(--navy);
+      color: white;
+      padding: 14px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.15rem;
+    }
+    .brand img { height: 34px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      padding: 9px 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: white;
+    }
+    .btn.primary { background: var(--blue-accent); color: white; }
+    .btn.primary:hover { background: #1a6fd8; }
+    .btn.ghost { background: transparent; border-color: #cfd6de; color: var(--steel); }
+    .btn.ghost:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .admin-header .btn.ghost { border-color: rgba(255,255,255,0.35); color: white; }
+    .admin-header .btn.ghost:hover { background: rgba(255,255,255,0.1); color: white; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    main { max-width: 1200px; margin: 0 auto; padding: 30px 20px 60px; }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    h1 { color: var(--navy); font-size: 1.5rem; margin-bottom: 8px; }
+    h2 { color: var(--navy); font-size: 1.15rem; margin-bottom: 12px; }
+    .muted { color: #7b8794; font-size: 0.9rem; margin-bottom: 14px; }
+    label { display: block; font-weight: 600; color: var(--navy); font-size: 0.88rem; margin: 12px 0 6px; }
+    input[type="password"], input[type="file"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #d9dee4;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+    .msg.error { background: #fff5f5; color: var(--error-red); border: 1px solid #f5c2c0; }
+    .msg.success { background: #edfbf3; color: var(--success-green); border: 1px solid #b8e6c9; }
+    .msg.info { background: #eef6ff; color: #1a5fb4; border: 1px solid #c5ddfa; }
+    .table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid #eef1f4; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 760px; }
+    th {
+      position: sticky; top: 0; background: #f8fafc; text-align: left;
+      padding: 10px 8px; color: #7b8794; font-size: 0.75rem; text-transform: uppercase;
+      border-bottom: 2px solid #eef1f4; z-index: 2;
+    }
+    td { padding: 8px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
+    .thumb { width: 64px; height: 48px; background: #f4f5f7; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .ok { color: var(--success-green); font-weight: 600; }
+    .skip { color: #b07d00; font-weight: 600; }
+    .err { color: var(--error-red); font-weight: 600; }
+    .progress-wrap { height: 10px; background: #eef1f4; border-radius: 6px; overflow: hidden; margin-top: 12px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--blue-accent); transition: width 0.2s; }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <a href="admin.html" class="brand">
+      <img src="images/shippera.png" alt="Shippera" />
+      Shippera Bulk Images
+    </a>
+    <div class="header-actions">
+      <a href="admin.html" class="btn ghost">Back to Admin</a>
+      <a href="index.html" class="btn ghost">View Website</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Bulk Image Importer (Excel → Airtable)</h1>
+      <p class="muted">
+        Upload the Excel <strong>.xlsx</strong> file with your product pictures.
+        The tool extracts each image, matches it to the right Airtable row, compresses it, and updates the <strong>Image URL</strong> column automatically.
+      </p>
+
+      <label for="token-input">1. Airtable Admin Token (same write token you use in Admin)</label>
+      <input type="password" id="token-input" placeholder="patXXXXXXXXXXXXXX" />
+
+      <label for="xlsx-input">2. Choose your Excel file (.xlsx)</label>
+      <input type="file" id="xlsx-input" accept=".xlsx" />
+
+      <div class="row">
+        <button type="button" id="preview-btn" class="btn primary" disabled>Read Excel & Match Parts</button>
+        <button type="button" id="upload-btn" class="btn primary" disabled>Upload All Images to Airtable</button>
+      </div>
+
+      <div id="status-msg" class="msg info" hidden></div>
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="card" id="preview-card" hidden>
+      <h2>Matched Preview</h2>
+      <p class="muted" id="summary-text"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Excel Row</th>
+              <th>Image</th>
+              <th>Excel Text</th>
+              <th>Matched Airtable Part</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const cfg = window.SHIPPERA_CONFIG || {};
+    const F = Object.assign({
+      name: 'Name',
+      image: 'Image URL'
+    }, cfg.fields || {});
+    const API_ROOT = 'https://api.airtable.com/v0';
+    const TOKEN_KEY = 'shippera_admin_pat';
+
+    let token = sessionStorage.getItem(TOKEN_KEY) || '';
+    let airtableRecords = [];
+    let matchedItems = [];
+
+    const tokenInput = document.getElementById('token-input');
+    const xlsxInput = document.getElementById('xlsx-input');
+    const previewBtn = document.getElementById('preview-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const statusMsg = document.getElementById('status-msg');
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressBar = document.getElementById('progress-bar');
+    const previewCard = document.getElementById('preview-card');
+    const previewTbody = document.getElementById('preview-tbody');
+    const summaryText = document.getElementById('summary-text');
+
+    tokenInput.value = token;
+
+    function setStatus(msg, type) {
+      statusMsg.hidden = !msg;
+      statusMsg.textContent = msg || '';
+      statusMsg.className = 'msg ' + (type || 'info');
+    }
+
+    function normalize(str) {
+      return String(str || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function apiUrl() {
+      return API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' + encodeURIComponent(cfg.tableName);
+    }
+
+    async function airtableRequest(url, options) {
+      const headers = { Authorization: 'Bearer ' + token };
+      if (options && options.body) headers['Content-Type'] = 'application/json';
+      const res = await fetch(url, Object.assign({}, options, { headers }));
+      if (!res.ok) {
+        let m = 'Airtable error ' + res.status;
+        try {
+          const d = await res.json();
+          if (d && d.error && d.error.message) m = d.error.message;
+        } catch (e) {}
+        throw new Error(m);
+      }
+      return res.json();
+    }
+
+    async function fetchAllRecords() {
+      let out = [];
+      let offset;
+      do {
+        let url = apiUrl() + '?pageSize=100';
+        if (offset) url += '&offset=' + encodeURIComponent(offset);
+        const data = await airtableRequest(url);
+        out = out.concat(data.records || []);
+        offset = data.offset;
+      } while (offset);
+      return out;
+    }
+
+    /* ---------- PARSE XLSX IN BROWSER ---------- */
+    function parseXml(xmlText) {
+      return new DOMParser().parseFromString(xmlText, 'application/xml');
+    }
+
+    function getColLetter(cellRef) {
+      const m = String(cellRef || '').match(/^[A-Z]+/);
+      return m ? m[0] : '';
+    }
+
+    async function readXlsxFile(file) {
+      const zip = await JSZip.loadAsync(file);
+
+      // 1) Shared strings
+      let sharedStrings = [];
+      const ssFile = zip.file('xl/sharedStrings.xml');
+      if (ssFile) {
+        const xml = parseXml(await ssFile.async('text'));
+        xml.querySelectorAll('si').forEach(function (si) {
+          const parts = [];
+          si.querySelectorAll('t').forEach(function (t) { parts.push(t.textContent); });
+          sharedStrings.push(parts.join(''));
+        });
+      }
+
+      // 2) First worksheet
+      const sheetPaths = Object.keys(zip.files).filter(function (p) {
+        return /^xl\/worksheets\/sheet\d+\.xml$/.test(p);
+      }).sort();
+
+      if (!sheetPaths.length) throw new Error('No worksheet found inside the Excel file.');
+
+      const sheetPath = sheetPaths[0];
+      const sheetXml = parseXml(await zip.file(sheetPath).async('text'));
+
+      // Map Excel row number -> array of cell texts
+      const rows = {};
+      sheetXml.querySelectorAll('sheetData > row').forEach(function (rowEl) {
+        const rNum = parseInt(rowEl.getAttribute('r'), 10);
+        const cells = [];
+        rowEl.querySelectorAll('c').forEach(function (cEl) {
+          const ref = cEl.getAttribute('r');
+          const col = getColLetter(ref);
+          const t = cEl.getAttribute('t');
+          let val = '';
+          if (t === 's') {
+            const vEl = cEl.querySelector('v');
+            const idx = vEl ? parseInt(vEl.textContent, 10) : -1;
+            val = sharedStrings[idx] || '';
+          } else if (t === 'inlineStr') {
+            const tEl = cEl.querySelector('t');
+            val = tEl ? tEl.textContent : '';
+          } else {
+            const vEl = cEl.querySelector('v');
+            val = vEl ? vEl.textContent : '';
+          }
+          cells.push({ col: col, value: String(val).trim() });
+        });
+        rows[rNum] = cells;
+      });
+
+      // Fill down merged-cell blanks
+      const maxRow = Math.max.apply(null, Object.keys(rows).map(Number));
+      let lastByCol = {};
+      for (let r = 1; r <= maxRow; r++) {
+        const cells = rows[r] || [];
+        const byCol = {};
+        cells.forEach(function (c) {
+          if (c.value) {
+            byCol[c.col] = c.value;
+            lastByCol[c.col] = c.value;
+          } else if (lastByCol[c.col]) {
+            byCol[c.col] = lastByCol[c.col];
+          }
+        });
+        Object.keys(lastByCol).forEach(function (col) {
+          if (!byCol[col]) byCol[col] = lastByCol[col];
+        });
+        rows[r] = byCol;
+      }
+
+      // 3) Drawing relationships -> media files
+      const sheetDir = sheetPath.substring(0, sheetPath.lastIndexOf('/'));
+      const sheetBase = sheetPath.substring(sheetPath.lastIndexOf('/') + 1);
+      const sheetRelsPath = sheetDir + '/_rels/' + sheetBase + '.rels';
+
+      let drawingPath = 'xl/drawings/drawing1.xml';
+      const sheetRelsFile = zip.file(sheetRelsPath);
+      if (sheetRelsFile) {
+        const relsXml = parseXml(await sheetRelsFile.async('text'));
+        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+          const target = rel.getAttribute('Target') || '';
+          if (target.indexOf('drawing') !== -1) {
+            drawingPath = target.replace(/^\.\.\//, 'xl/').replace(/^\//, '');
+          }
+        });
+      }
+
+      const drawingFile = zip.file(drawingPath) || zip.file('xl/drawings/drawing1.xml');
+      if (!drawingFile) throw new Error('No images/drawing found inside this Excel file.');
+
+      const drawingXml = parseXml(await drawingFile.async('text'));
+      const drawingRelsPath = drawingPath.replace(/([^/]+)$/, '_rels/$1.rels');
+      const drawingRelsFile = zip.file(drawingRelsPath);
+
+      const relMap = {};
+      if (drawingRelsFile) {
+        const relsXml = parseXml(await drawingRelsFile.async('text'));
+        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+          relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
+        });
+      }
+
+      // Map Excel row -> media path
+      const rowToMediaPath = {};
+      drawingXml.querySelectorAll('twoCellAnchor, oneCellAnchor').forEach(function (anchor) {
+        const rowEl = anchor.querySelector('from > row');
+        const blip = anchor.querySelector('blip');
+        if (!rowEl || !blip) return;
+        const xdrRow = parseInt(rowEl.textContent, 10); // 0-based
+        const excelRow = xdrRow + 1; // 1-based Excel row
+        const embedId = blip.getAttribute('r:embed') || blip.getAttribute('embed');
+        const target = relMap[embedId];
+        if (target) {
+          const mediaPath = 'xl/drawings/' + target.replace(/^\.\.\//, '../');
+          const normalizedPath = mediaPath.replace('xl/drawings/../', 'xl/');
+          rowToMediaPath[excelRow] = normalizedPath;
+        }
+      });
+
+      // Extract image blobs & preview URLs
+      const items = [];
+      const rowNumbers = Object.keys(rowToMediaPath).map(Number).sort(function (a, b) { return a - b; });
+
+      for (let i = 0; i < rowNumbers.length; i++) {
+        const excelRow = rowNumbers[i];
+        const mediaPath = rowToMediaPath[excelRow];
+        const mediaFile = zip.file(mediaPath);
+        if (!mediaFile) continue;
+
+        const base64 = await mediaFile.async('base64');
+        const ext = (mediaPath.split('.').pop() || 'png').toLowerCase();
+        const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
+                     ext === 'webp' ? 'image/webp' : 'image/png';
+        const dataUrlOriginal = 'data:' + mime + ';base64,' + base64;
+
+        const rowCells = rows[excelRow] || {};
+        const textParts = Object.values(rowCells).filter(Boolean);
+        const rowText = textParts.join(' | ');
+
+        items.push({
+          excelRow: excelRow,
+          mediaPath: mediaPath,
+          dataUrlOriginal: dataUrlOriginal,
+          rowText: rowText
+        });
+      }
+
+      return items;
+    }
+
+    /* ---------- COMPRESS IMAGE ---------- */
+    function compressDataUrl(dataUrl) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('Could not load image')); };
+        img.onload = function () {
+          const attempts = [
+            { max: 520, q: 0.68 },
+            { max: 460, q: 0.62 },
+            { max: 420, q: 0.55 },
+            { max: 380, q: 0.50 },
+            { max: 320, q: 0.45 }
+          ];
+          let best = '';
+          for (let i = 0; i < attempts.length; i++) {
+            const a = attempts[i];
+            const scale = Math.min(1, a.max / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const out = canvas.toDataURL('image/jpeg', a.q);
+            best = out;
+            if (out.length <= 75000) break;
+          }
+          resolve(best);
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    /* ---------- MATCHING ---------- */
+    function extractNumberTokens(text) {
+      return (String(text || '').match(/[A-Z0-9]{5,}/gi) || []);
+    }
+
+    function findMatchForRow(item, records) {
+      const rowNorm = normalize(item.rowText);
+
+      // 1) Part number match (tokens in Excel row that appear in Airtable Name)
+      const tokens = extractNumberTokens(item.rowText);
+      for (let i = 0; i < records.length; i++) {
+        const rec = records[i];
+        const nameNorm = normalize(rec.fields[F.name] || '');
+        if (!nameNorm) continue;
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = normalize(tokens[t]);
+          if (tok.length >= 5 && nameNorm.indexOf(tok) !== -1) {
+            return { record: rec, reason: 'part-number' };
+          }
+        }
+      }
+
+      // 2) Full row text inside Airtable name/vehicle
+      for (let i = 0; i < records.length; i++) {
+        const rec = records[i];
+        const f = rec.fields || {};
+        const combined = normalize(
+          (f[F.name] || '') + ' ' +
+          (f['Make'] || '') + ' ' +
+          (f['Year'] || '') + ' ' +
+          (f['Model'] || '') + ' ' +
+          (f['Trim'] || '')
+        );
+        if (rowNorm && combined.indexOf(rowNorm) !== -1) {
+          return { record: rec, reason: 'name-match' };
+        }
+      }
+
+      return null;
+    }
+
+    /* ---------- UI EVENTS ---------- */
+    tokenInput.addEventListener('input', function () {
+      previewBtn.disabled = !(tokenInput.value.trim() && xlsxInput.files[0]);
+    });
+    xlsxInput.addEventListener('change', function () {
+      previewBtn.disabled = !(tokenInput.value.trim() && xlsxInput.files[0]);
+    });
+
+    previewBtn.addEventListener('click', async function () {
+      const t = tokenInput.value.trim();
+      const file = xlsxInput.files[0];
+      if (!t || !file) return;
+
+      token = t;
+      sessionStorage.setItem(TOKEN_KEY, token);
+
+      previewBtn.disabled = true;
+      uploadBtn.disabled = true;
+      previewCard.hidden = true;
+      progressWrap.hidden = true;
+      setStatus('Reading Excel file and fetching Airtable parts...', 'info');
+
+      try {
+        airtableRecords = await fetchAllRecords();
+        const items = await readXlsxFile(file);
+
+        if (!items.length) throw new Error('No images found inside the Excel file.');
+
+        matchedItems = [];
+        let matchedCount = 0;
+
+        // First pass: match by text/part number
+        const unmatchedRecords = airtableRecords.slice();
+        items.forEach(function (item) {
+          const match = findMatchForRow(item, unmatchedRecords);
+          item.match = match ? match.record : null;
+          item.matchReason = match ? match.reason : '';
+          if (item.match) {
+            matchedCount++;
+            const idx = unmatchedRecords.indexOf(item.match);
+            if (idx !== -1) unmatchedRecords.splice(idx, 1);
+          }
+          matchedItems.push(item);
+        });
+
+        // Second pass fallback: assign remaining unmatched images to remaining records in order
+        let unmatchedCursor = 0;
+        items.forEach(function (item) {
+          if (!item.match && unmatchedRecords[unmatchedCursor]) {
+            item.match = unmatchedRecords[unmatchedCursor];
+            item.matchReason = 'row-order';
+            unmatchedCursor++;
+            matchedCount++;
+          }
+        });
+
+        summaryText.textContent =
+          'Found ' + items.length + ' images in Excel. Matched ' + matchedCount + ' to Airtable parts.';
+
+        previewTbody.innerHTML = matchedItems.map(function (item) {
+          const rec = item.match;
+          const label = rec
+            ? ((rec.fields['Make'] || '') + ' ' + (rec.fields['Year'] || '') + ' ' +
+               (rec.fields['Model'] || '') + ' — ' + (rec.fields[F.name] || ''))
+            : 'No match';
+
+          const statusHtml = rec
+            ? '<span class="ok">Matched (' + escapeHtml(item.matchReason) + ')</span>'
+            : '<span class="skip">Skipped</span>';
+
+          return '<tr>' +
+            '<td>' + item.excelRow + '</td>' +
+            '<td><div class="thumb"><img src="' + item.dataUrlOriginal + '" alt="" /></div></td>' +
+            '<td>' + escapeHtml(item.rowText.slice(0, 120)) + '</td>' +
+            '<td>' + escapeHtml(label) + '</td>' +
+            '<td>' + statusHtml + '</td>' +
+          '</tr>';
+        }).join('');
+
+        previewCard.hidden = false;
+        uploadBtn.disabled = matchedCount === 0;
+        setStatus('Preview ready. Click "Upload All Images to Airtable" to apply.', 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Error: ' + err.message, 'error');
+        previewBtn.disabled = false;
+      }
+    });
+
+    uploadBtn.addEventListener('click', async function () {
+      const valid = matchedItems.filter(function (x) { return x.match; });
+      if (!valid.length) return;
+
+      uploadBtn.disabled = true;
+      previewBtn.disabled = true;
+      progressWrap.hidden = false;
+      progressBar.style.width = '0%';
+      setStatus('Compressing and uploading ' + valid.length + ' images...', 'info');
+
+      const updates = [];
+      for (let i = 0; i < valid.length; i++) {
+        const item = valid[i];
+        try {
+          const compressed = await compressDataUrl(item.dataUrlOriginal);
+          updates.push({
+            id: item.match.id,
+            fields: { [F.image]: compressed }
+          });
+        } catch (e) {
+          console.warn('Compression failed for row', item.excelRow, e);
+        }
+        const pct = Math.round(((i + 1) / valid.length) * 40);
+        progressBar.style.width = pct + '%';
+      }
+
+      // Batch PATCH 10 records at a time
+      const batchSize = 10;
+      let uploaded = 0;
+      for (let i = 0; i < updates.length; i += batchSize) {
+        const batch = updates.slice(i, i + batchSize);
+        try {
+          await airtableRequest(apiUrl(), {
+            method: 'PATCH',
+            body: JSON.stringify({ records: batch, typecast: true })
+          });
+          uploaded += batch.length;
+        } catch (err) {
+          setStatus('Upload error at batch ' + (i / batchSize + 1) + ': ' + err.message, 'error');
+          uploadBtn.disabled = false;
+          previewBtn.disabled = false;
+          return;
+        }
+        const pct = 40 + Math.round((uploaded / updates.length) * 60);
+        progressBar.style.width = pct + '%';
+        setStatus('Uploaded ' + uploaded + ' / ' + updates.length + ' images...', 'info');
+      }
+
+      setStatus('Done! ' + uploaded + ' images saved to Airtable. Refresh your website to see them.', 'success');
+      uploadBtn.disabled = false;
+      previewBtn.disabled = false;
+    });
+  </script>
+</body>
+</html>
