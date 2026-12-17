@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Bulk Image Importer v2</title>
+  <title>Shippera Bulk Image Importer v5</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -108,7 +108,7 @@
       border-bottom: 2px solid #eef1f4; z-index: 2;
     }
     td { padding: 8px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
-    .thumb { width: 64px; height: 48px; background: #f4f5f7; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .thumb { width: 64px; height: 48px; background: #f4f5f7; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.7rem; color: #9aa5b1; }
     .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .ok { color: var(--success-green); font-weight: 600; }
     .skip { color: #b07d00; font-weight: 600; }
@@ -121,7 +121,7 @@
   <header class="admin-header">
     <a href="admin.html" class="brand">
       <img src="images/shippera.png" alt="Shippera" />
-      Shippera Bulk Images v2
+      Shippera Bulk Images v5
     </a>
     <div class="header-actions">
       <a href="admin.html" class="btn ghost">Back to Admin</a>
@@ -131,13 +131,12 @@
 
   <main>
     <section class="card">
-      <h1>Bulk Image Importer v2 (Excel → Airtable)</h1>
+      <h1>Bulk Image Importer v5 (Product + Part Match)</h1>
       <p class="muted">
-        Fixes merged L/R images, multiple drawings, and missing twins.
-        Matches every Excel picture to all covered Airtable rows and fills Left/Right pairs automatically.
+        No 2-row cap. Matches by Product Name + Part Number + L/R side, so repeated part numbers like 63117287014 across NEW / AFS NEW / OLD / AFS OLD stay separate.
       </p>
 
-      <label for="token-input">1. Airtable Admin Token (same write token you use in Admin)</label>
+      <label for="token-input">1. Airtable Admin Token (write token)</label>
       <input type="password" id="token-input" placeholder="patXXXXXXXXXXXXXX" />
 
       <label for="xlsx-input">2. Choose your Excel file (.xlsx)</label>
@@ -189,11 +188,14 @@
 
     const API_ROOT = 'https://api.airtable.com/v0';
     const TOKEN_KEY = 'shippera_admin_pat';
+    const MAX_EXCEL_ROWS = 5000;
 
     let token = sessionStorage.getItem(TOKEN_KEY) || '';
     let airtableRecords = [];
     let matchedItems = [];
-    let pendingUpdates = []; // [{ id, fields: { [F.image]: dataUrl } }]
+    let pendingUpdates = [];
+    let parsedZip = null;
+    let recordInfoCache = [];
 
     const tokenInput = document.getElementById('token-input');
     const xlsxInput = document.getElementById('xlsx-input');
@@ -267,7 +269,6 @@
       return stack.join('/');
     }
 
-    /* ---------- PARSE XLSX ---------- */
     function parseXml(xmlText) {
       return new DOMParser().parseFromString(xmlText, 'application/xml');
     }
@@ -277,10 +278,68 @@
       return m ? m[0] : '';
     }
 
-    async function readXlsxFile(file) {
-      const zip = await JSZip.loadAsync(file);
+    function stripSideAndParens(name) {
+      return String(name || '')
+        .replace(/-\s*(left|right|l|r)\b/gi, '')
+        .replace(/\([^)]*\)/g, '')
+        .replace(/\b(left|right)\b/gi, '')
+        .trim();
+    }
 
-      // 1) Shared strings
+    function detectSide(str) {
+      const s = String(str || '').trim().toLowerCase();
+      if (s === 'l' || /\bleft\b/.test(s) || /-\s*l\b/.test(s)) return 'L';
+      if (s === 'r' || /\bright\b/.test(s) || /-\s*r\b/.test(s)) return 'R';
+      return '';
+    }
+
+    const IGNORE_PART_WORDS = [
+      'BMW','MINI','HEADLIGHT','HEADLIGHTS','ASSEMBLY','SERIES','LASER','LED',
+      'XENON','ADAPTIVE','COUPE','GRAN','SPORT','TOURING','SEDAN','BLACK',
+      'WHITE','SILVER','USA','EURO','EU','LEFT','RIGHT','DRIVER','PASSENGER',
+      'XDRIVE','XDRIVE30I','XDRIVE40I','M340I','FULL','LIGHT','LAMP','LAMPS',
+      'LIGHTS','FACELIFT','LCI','OEM','NEW','USED','WITH','FAN','BLUE',
+      'CONDUCTOR','CRYSTAL','PREMIUM','MODULE','STEERING','ASSIST','SHADOW',
+      'LINE','ORIGINAL','FRONT','SIDE','DUAL','LHD','RHD','COPILOT','F22',
+      'F23','F30','F31','F32','F33','F36','F80','F82','G20','G21','G22',
+      'G23','G26','G80','G82','G30','G31','F90','G01','G02','F98','G05',
+      'G06','G07','F15','F16','E70','E71','F48','F49','F25','F26','F39',
+      'F52','F20','F21','F54','F55','F56','F57','F60','I01','I15','I20',
+      'TYPE','TYPE1','TYPE2','BLACK','USA','AFS','OLD','NEW'
+    ];
+
+    function extractPartNumberTokens(text) {
+      const raw = String(text || '').match(/[A-Z0-9]{5,}/gi) || [];
+      return raw.filter(function (tok) {
+        const up = tok.toUpperCase();
+        if (IGNORE_PART_WORDS.indexOf(up) !== -1) return false;
+        if (/^20\d{2}$/.test(up)) return false;
+        if (/^(M|XDRIVE|F|G|E|I)\d+[A-Z]*$/i.test(up)) return false;
+        const digits = (up.match(/\d/g) || []).length;
+        if (digits >= 5) return true;
+        if (up.length >= 6 && digits >= 2) return true;
+        return false;
+      });
+    }
+
+    function buildRecordInfo(rec) {
+      const f = rec.fields || {};
+      const rawName = String(f[F.name] || '');
+      return {
+        rec: rec,
+        id: rec.id,
+        rawName: rawName,
+        nameNorm: normalize(rawName),
+        baseNorm: normalize(stripSideAndParens(rawName)),
+        partTokens: extractPartNumberTokens(rawName),
+        side: detectSide(rawName)
+      };
+    }
+
+    async function readXlsxStructure(file) {
+      const zip = await JSZip.loadAsync(file);
+      parsedZip = zip;
+
       let sharedStrings = [];
       const ssFile = zip.file('xl/sharedStrings.xml');
       if (ssFile) {
@@ -292,7 +351,6 @@
         });
       }
 
-      // 2) First worksheet rows
       const sheetPaths = Object.keys(zip.files).filter(function (p) {
         return /^xl\/worksheets\/sheet\d+\.xml$/.test(p);
       }).sort();
@@ -304,6 +362,7 @@
       const rows = {};
       sheetXml.querySelectorAll('sheetData > row').forEach(function (rowEl) {
         const rNum = parseInt(rowEl.getAttribute('r'), 10);
+        if (!rNum || rNum > MAX_EXCEL_ROWS) return;
         const byCol = {};
         rowEl.querySelectorAll('c').forEach(function (cEl) {
           const ref = cEl.getAttribute('r');
@@ -323,14 +382,15 @@
           }
           byCol[col] = String(val).trim();
         });
-        rows[rNum] = byCol;
+        if (Object.keys(byCol).length) rows[rNum] = byCol;
       });
 
-      // Fill down merged-cell blanks
+      // Fill down merged blanks (keep window reasonably small)
       const rowNums = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
-      const maxRow = rowNums.length ? rowNums[rowNums.length - 1] : 0;
       let lastByCol = {};
-      for (let r = 1; r <= maxRow; r++) {
+      let prevR = 0;
+      rowNums.forEach(function (r) {
+        if (r - prevR > 8) lastByCol = {};
         const current = rows[r] || {};
         Object.keys(lastByCol).forEach(function (col) {
           if (!current[col]) current[col] = lastByCol[col];
@@ -339,20 +399,14 @@
           if (current[col]) lastByCol[col] = current[col];
         });
         rows[r] = current;
-      }
+        prevR = r;
+      });
 
-      // 3) Collect ALL drawings
       const drawingPaths = Object.keys(zip.files).filter(function (p) {
         return /^xl\/drawings\/drawing\d+\.xml$/.test(p);
       }).sort();
 
-      const mediaFiles = Object.keys(zip.files).filter(function (p) {
-        return /^xl\/media\//.test(p) && !/\/$/.test(p);
-      });
-
-      const rowToMedia = {}; // excelRow -> mediaPath
-      const usedMedia = new Set();
-
+      const rowToMedia = {};
       for (let d = 0; d < drawingPaths.length; d++) {
         const drawingPath = drawingPaths[d];
         const drawingFile = zip.file(drawingPath);
@@ -384,50 +438,29 @@
             else mediaPath = 'xl/drawings/' + mediaPath;
           }
           mediaPath = normalizeZipPath(mediaPath);
-
           if (!zip.file(mediaPath)) return;
-          usedMedia.add(mediaPath);
 
           const fromRowEl = anchor.querySelector('from > row');
           if (!fromRowEl) return;
+          const fromRow = parseInt(fromRowEl.textContent, 10) + 1;
+          if (!fromRow || fromRow > MAX_EXCEL_ROWS) return;
 
-          const fromRow = parseInt(fromRowEl.textContent, 10) + 1; // 1-based Excel row
-          let toRow = fromRow;
-
+          let toRow = fromRow + 1;
           const toRowEl = anchor.querySelector('to > row');
           if (toRowEl) {
             const parsedTo = parseInt(toRowEl.textContent, 10) + 1;
-            if (!isNaN(parsedTo) && parsedTo >= fromRow) toRow = parsedTo;
+            if (!isNaN(parsedTo) && parsedTo >= fromRow) {
+              toRow = Math.min(parsedTo, fromRow + 20); // allow multi-row blocks, just prevent 1M loop
+            }
           }
 
-          // Map every row covered by this image
           for (let r = fromRow; r <= toRow; r++) {
             if (!rowToMedia[r]) rowToMedia[r] = mediaPath;
           }
         });
       }
 
-      // 4) Fallback: if some media in xl/media are unused and some rows have no image,
-      // map remaining media by order to remaining rows that look like part rows.
-      if (usedMedia.size < mediaFiles.length) {
-        const leftoverMedia = mediaFiles.filter(function (m) { return !usedMedia.has(m); });
-        const rowsWithoutMedia = rowNums.filter(function (r) {
-          if (rowToMedia[r]) return false;
-          const txt = Object.values(rows[r] || {}).join(' ');
-          return /L|R|BMW|MINI|6311|5A|94|87|748|985|950/i.test(txt);
-        });
-
-        // Only assign leftovers in small batches if counts align closely or if a row explicitly has no media
-        if (leftoverMedia.length && rowsWithoutMedia.length) {
-          // Better: if an anchor spans from L to R, already mapped. For safety, only map leftover if an image anchor was missing entirely
-          // We map in order only when leftoverMedia count <= rowsWithoutMedia count or close
-          for (let i = 0; i < leftoverMedia.length && i < rowsWithoutMedia.length; i++) {
-            rowToMedia[rowsWithoutMedia[i]] = leftoverMedia[i];
-          }
-        }
-      }
-
-      // 5) Build items grouped by mediaPath so one image updates ALL rows it covers
+      // Group rows by media path and trim off next block if anchor was slightly too tall
       const mediaToRows = {};
       Object.keys(rowToMedia).forEach(function (rStr) {
         const r = parseInt(rStr, 10);
@@ -437,37 +470,93 @@
       });
 
       const items = [];
-      const mediaKeys = Object.keys(mediaToRows);
+      Object.keys(mediaToRows).forEach(function (mediaPath) {
+        let coveredRows = mediaToRows[mediaPath].sort(function (a, b) { return a - b; });
 
-      for (let i = 0; i < mediaKeys.length; i++) {
-        const mediaPath = mediaKeys[i];
-        const coveredRows = mediaToRows[mediaPath].sort(function (a, b) { return a - b; });
-        const mediaFile = zip.file(mediaPath);
-        if (!mediaFile) continue;
-
-        const base64 = await mediaFile.async('base64');
-        const ext = (mediaPath.split('.').pop() || 'png').toLowerCase();
-        const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
-                     ext === 'webp' ? 'image/webp' : 'image/png';
-        const dataUrlOriginal = 'data:' + mime + ';base64,' + base64;
-
-        const rowTexts = coveredRows.map(function (r) {
+        // Determine main product text from first non-empty row in this anchor
+        function getRowText(r) {
           return Object.values(rows[r] || {}).filter(Boolean).join(' | ');
-        });
+        }
 
+        let baseText = '';
+        for (let i = 0; i < coveredRows.length; i++) {
+          const t = getRowText(coveredRows[i]);
+          if (t) { baseText = t; break; }
+        }
+
+        // Trim rows that belong to a different product name
+        if (coveredRows.length > 2) {
+          const firstTextNorm = normalize(baseText);
+          const trimmed = [coveredRows[0]];
+          for (let i = 1; i < coveredRows.length; i++) {
+            const tNorm = normalize(getRowText(coveredRows[i]));
+            // If completely different long text, stop
+            if (tNorm && firstTextNorm && tNorm !== firstTextNorm) {
+              const commonPrefix = firstTextNorm.slice(0, 10);
+              if (tNorm.indexOf(commonPrefix) === -1) break;
+            }
+            trimmed.push(coveredRows[i]);
+          }
+          coveredRows = trimmed;
+        }
+
+        const rowTexts = coveredRows.map(getRowText);
         items.push({
           excelRows: coveredRows,
           mediaPath: mediaPath,
-          dataUrlOriginal: dataUrlOriginal,
-          rowText: rowTexts.join(' /// '),
-          rowTexts: rowTexts
+          rowTexts: rowTexts,
+          rowText: rowTexts.join(' /// ')
         });
-      }
+      });
 
       return items;
     }
 
-    /* ---------- COMPRESS ---------- */
+    async function getCompressedImageForMediaPath(mediaPath) {
+      if (!parsedZip) throw new Error('Excel file not loaded');
+      const mediaFile = parsedZip.file(mediaPath);
+      if (!mediaFile) throw new Error('Media not found: ' + mediaPath);
+
+      const base64 = await mediaFile.async('base64');
+      const ext = (mediaPath.split('.').pop() || 'png').toLowerCase();
+      const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
+                   ext === 'webp' ? 'image/webp' : 'image/png';
+      const dataUrlOriginal = 'data:' + mime + ';base64,' + base64;
+
+      return await compressDataUrl(dataUrlOriginal);
+    }
+
+    async function makeSmallThumbnail(mediaPath) {
+      if (!parsedZip) return '';
+      const mediaFile = parsedZip.file(mediaPath);
+      if (!mediaFile) return '';
+      const base64 = await mediaFile.async('base64');
+      const ext = (mediaPath.split('.').pop() || 'png').toLowerCase();
+      const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
+                   ext === 'webp' ? 'image/webp' : 'image/png';
+      const src = 'data:' + mime + ';base64,' + base64;
+
+      return await new Promise(function (resolve) {
+        const img = new Image();
+        img.onerror = function () { resolve(''); };
+        img.onload = function () {
+          const max = 90;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.6));
+        };
+        img.src = src;
+      });
+    }
+
     function compressDataUrl(dataUrl) {
       return new Promise(function (resolve, reject) {
         const img = new Image();
@@ -503,68 +592,115 @@
       });
     }
 
-    /* ---------- MATCHING ---------- */
-    function extractTokens(text) {
-      return (String(text || '').match(/[A-Z0-9]{5,}/gi) || []);
-    }
+    function parseExcelRowText(rowText) {
+      const parts = String(rowText || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+      let side = '';
+      const partTokens = [];
+      const productWords = [];
 
-    function findMatchingRecordsForItem(item) {
-      const found = [];
-      const foundIds = new Set();
-
-      // 1) Match by part numbers in each covered Excel row
-      item.rowTexts.forEach(function (rt) {
-        const tokens = extractTokens(rt);
-        tokens.forEach(function (tok) {
-          const nTok = normalize(tok);
-          if (nTok.length < 5) return;
-          airtableRecords.forEach(function (rec) {
-            if (foundIds.has(rec.id)) return;
-            const nameNorm = normalize(rec.fields[F.name] || '');
-            if (nameNorm && nameNorm.indexOf(nTok) !== -1) {
-              foundIds.add(rec.id);
-              found.push({ record: rec, reason: 'part-number' });
-            }
-          });
-        });
-      });
-
-      if (found.length) return found;
-
-      // 2) Match by vehicle + name text
-      item.rowTexts.forEach(function (rt) {
-        const nRow = normalize(rt);
-        if (!nRow) return;
-        airtableRecords.forEach(function (rec) {
-          if (foundIds.has(rec.id)) return;
-          const f = rec.fields || {};
-          const combined = normalize(
-            (f[F.name] || '') + ' ' +
-            (f[F.make] || '') + ' ' +
-            (f[F.year] || '') + ' ' +
-            (f[F.model] || '') + ' ' +
-            (f[F.trim] || '')
-          );
-          if (combined && (combined.indexOf(nRow) !== -1 || nRow.indexOf(normalize(f[F.name] || '')) !== -1)) {
-            foundIds.add(rec.id);
-            found.push({ record: rec, reason: 'name-match' });
+      parts.forEach(function (p) {
+        if (/^(L|R|LEFT|RIGHT)$/i.test(p)) {
+          side = detectSide(p);
+        } else {
+          const toks = extractPartNumberTokens(p);
+          if (toks.length) {
+            toks.forEach(function (t) { partTokens.push(t); });
+          } else {
+            productWords.push(p);
           }
-        });
+        }
       });
 
-      return found;
+      return {
+        side: side,
+        partTokens: partTokens,
+        productNorm: normalize(productWords.join(' '))
+      };
     }
 
-    function baseNameForTwin(name) {
-      return normalize(
-        String(name || '')
-          .replace(/-\s*(left|right|l|r)\b/gi, '')
-          .replace(/\([^)]*\)/g, '')
-          .replace(/\b(left|right)\b/gi, '')
-      );
+    function matchItemToRecords(item, assignedIds) {
+      const results = [];
+      const localAssigned = new Set();
+
+      item.rowTexts.forEach(function (rt) {
+        const ex = parseExcelRowText(rt);
+        if (!ex.productNorm && !ex.partTokens.length) return;
+
+        let candidates = recordInfoCache.filter(function (info) {
+          // 1) Product text match (strict)
+          let productOk = false;
+          if (ex.productNorm && ex.productNorm.length >= 6) {
+            if (info.baseNorm.indexOf(ex.productNorm) !== -1 ||
+                ex.productNorm.indexOf(info.baseNorm) !== -1) {
+              productOk = true;
+            }
+          }
+
+          // 2) Part number match
+          let partOk = false;
+          if (ex.partTokens.length) {
+            partOk = ex.partTokens.some(function (t) {
+              const nt = normalize(t);
+              return info.nameNorm.indexOf(nt) !== -1;
+            });
+          }
+
+          // Require both if both exist; or whichever exists
+          if (ex.productNorm && ex.partTokens.length) {
+            return productOk && partOk;
+          }
+          if (ex.productNorm) return productOk;
+          if (ex.partTokens.length) return partOk;
+          return false;
+        });
+
+        // If strict product+part found nothing (e.g. typo in part number), fallback to product + side
+        if (!candidates.length && ex.productNorm) {
+          candidates = recordInfoCache.filter(function (info) {
+            return (info.baseNorm.indexOf(ex.productNorm) !== -1 ||
+                    ex.productNorm.indexOf(info.baseNorm) !== -1);
+          });
+        }
+
+        // Prefer side match
+        if (ex.side) {
+          const sideMatches = candidates.filter(function (info) { return info.side === ex.side; });
+          if (sideMatches.length) candidates = sideMatches;
+        }
+
+        // Prefer not already assigned
+        let chosen = candidates.find(function (info) {
+          return !assignedIds.has(info.id) && !localAssigned.has(info.id);
+        });
+        if (!chosen) {
+          chosen = candidates.find(function (info) { return !localAssigned.has(info.id); });
+        }
+        if (!chosen) chosen = candidates[0];
+
+        if (chosen) {
+          localAssigned.add(chosen.id);
+          if (!results.some(function (r) { return r.record.id === chosen.id; })) {
+            results.push({ record: chosen.rec, reason: ex.partTokens.length ? 'product+part' : 'product' });
+          }
+        }
+      });
+
+      return results;
     }
 
-    /* ---------- UI EVENTS ---------- */
+    async function loadPreviewThumbnailsLazily() {
+      for (let i = 0; i < matchedItems.length; i++) {
+        const item = matchedItems[i];
+        const holder = document.getElementById('thumb-' + i);
+        if (!holder) continue;
+        try {
+          const thumb = await makeSmallThumbnail(item.mediaPath);
+          if (thumb) holder.innerHTML = '<img src="' + thumb + '" alt="" />';
+        } catch (e) {}
+        if (i % 5 === 0) await new Promise(function (r) { setTimeout(r, 15); });
+      }
+    }
+
     tokenInput.addEventListener('input', function () {
       previewBtn.disabled = !(tokenInput.value.trim() && xlsxInput.files[0]);
     });
@@ -584,71 +720,74 @@
       uploadBtn.disabled = true;
       previewCard.hidden = true;
       progressWrap.hidden = true;
-      setStatus('Reading Excel file and fetching Airtable parts...', 'info');
+      setStatus('Fetching parts from Airtable...', 'info');
 
       try {
         airtableRecords = await fetchAllRecords();
-        const items = await readXlsxFile(file);
+        recordInfoCache = airtableRecords.map(buildRecordInfo);
+
+        setStatus('Reading Excel structure...', 'info');
+        const items = await readXlsxStructure(file);
         if (!items.length) throw new Error('No images found inside the Excel file.');
 
-        matchedItems = [];
-        const recordToImage = {}; // airtableId -> dataUrlOriginal
-        const recordToItem = {};
+        setStatus('Matching ' + items.length + ' images...', 'info');
 
-        items.forEach(function (item) {
-          const matches = findMatchingRecordsForItem(item);
-          item.matches = matches;
-          matches.forEach(function (m) {
-            if (!recordToImage[m.record.id]) {
-              recordToImage[m.record.id] = item.dataUrlOriginal;
-              recordToItem[m.record.id] = { item: item, reason: m.reason };
-            }
-          });
-          matchedItems.push(item);
+        const assignedIds = new Set();
+        matchedItems = items.map(function (item) {
+          item.matches = matchItemToRecords(item, assignedIds);
+          item.matches.forEach(function (m) { assignedIds.add(m.record.id); });
+          return item;
         });
 
-        // Twin fill: if Left has image and Right is blank (or vice versa), copy to twin
+        const recordToMediaPath = {};
+        matchedItems.forEach(function (item) {
+          (item.matches || []).forEach(function (m) {
+            if (!recordToMediaPath[m.record.id]) {
+              recordToMediaPath[m.record.id] = item.mediaPath;
+            }
+          });
+        });
+
+        // Twin fill: exact L/R pair only (same make/year/model/trim/category/baseName)
         const byBase = {};
-        airtableRecords.forEach(function (rec) {
-          const f = rec.fields || {};
+        recordInfoCache.forEach(function (info) {
+          const f = info.rec.fields || {};
           const key = normalize(
             (f[F.make] || '') + '|' + (f[F.year] || '') + '|' + (f[F.model] || '') + '|' +
-            (f[F.trim] || '') + '|' + (f[F.category] || '') + '|' + baseNameForTwin(f[F.name] || '')
+            (f[F.trim] || '') + '|' + (f[F.category] || '') + '|' + info.baseNorm
           );
           if (!byBase[key]) byBase[key] = [];
-          byBase[key].push(rec);
+          byBase[key].push(info);
         });
 
+        let twinCount = 0;
         Object.keys(byBase).forEach(function (key) {
           const group = byBase[key];
-          if (group.length < 2) return;
-          const withImg = group.find(function (r) { return recordToImage[r.id]; });
+          if (group.length !== 2) return;
+          const withImg = group.find(function (info) { return recordToMediaPath[info.id]; });
           if (!withImg) return;
-          group.forEach(function (r) {
-            if (!recordToImage[r.id]) {
-              recordToImage[r.id] = recordToImage[withImg.id];
-              recordToItem[r.id] = { item: recordToItem[withImg.id].item, reason: 'twin-copy' };
+          group.forEach(function (info) {
+            if (!recordToMediaPath[info.id]) {
+              recordToMediaPath[info.id] = recordToMediaPath[withImg.id];
+              twinCount++;
             }
           });
         });
 
-        // Build pending updates list
-        pendingUpdates = Object.keys(recordToImage).map(function (id) {
-          return {
-            id: id,
-            dataUrlOriginal: recordToImage[id]
-          };
+        pendingUpdates = Object.keys(recordToMediaPath).map(function (id) {
+          return { id: id, mediaPath: recordToMediaPath[id] };
         });
 
-        // Preview rows per image item
-        previewTbody.innerHTML = matchedItems.map(function (item) {
+        previewTbody.innerHTML = matchedItems.map(function (item, idx) {
           const labels = item.matches && item.matches.length
             ? item.matches.map(function (m) {
                 const f = m.record.fields || {};
-                return (f[F.make] || '') + ' ' + (f[F.year] || '') + ' ' + (f[F.model] || '') +
-                       ' — ' + (f[F.name] || '');
+                return escapeHtml(
+                  (f[F.make] || '') + ' ' + (f[F.year] || '') + ' ' + (f[F.model] || '') +
+                  ' — ' + (f[F.name] || '')
+                );
               }).join('<br>')
-            : 'No direct match';
+            : 'No match (skipped)';
 
           const statusHtml = item.matches && item.matches.length
             ? '<span class="ok">Matched ' + item.matches.length + ' row(s)</span>'
@@ -656,7 +795,7 @@
 
           return '<tr>' +
             '<td>' + item.excelRows.join(', ') + '</td>' +
-            '<td><div class="thumb"><img src="' + item.dataUrlOriginal + '" alt="" /></div></td>' +
+            '<td><div class="thumb" id="thumb-' + idx + '">loading...</div></td>' +
             '<td>' + escapeHtml(item.rowText.slice(0, 140)) + '</td>' +
             '<td>' + labels + '</td>' +
             '<td>' + statusHtml + '</td>' +
@@ -664,11 +803,14 @@
         }).join('');
 
         summaryText.textContent =
-          'Found ' + items.length + ' images in Excel. Will update ' + pendingUpdates.length + ' Airtable rows (including L/R twins).';
+          'Found ' + items.length + ' images in Excel. Will update ' + pendingUpdates.length +
+          ' Airtable rows' + (twinCount ? ' (' + twinCount + ' L/R twins filled)' : '') + '.';
 
         previewCard.hidden = false;
         uploadBtn.disabled = pendingUpdates.length === 0;
         setStatus('Preview ready. Click "Upload All Images to Airtable".', 'success');
+
+        loadPreviewThumbnailsLazily();
       } catch (err) {
         console.error(err);
         setStatus('Error: ' + err.message, 'error');
@@ -684,33 +826,34 @@
       previewBtn.disabled = true;
       progressWrap.hidden = false;
       progressBar.style.width = '0%';
-      setStatus('Compressing and preparing ' + pendingUpdates.length + ' rows...', 'info');
 
-      // Compress each unique image once
-      const compressedCache = {};
+      const total = pendingUpdates.length;
+      const compressedByMedia = {};
       const updates = [];
+
+      setStatus('Compressing images (0 / ' + total + ' rows)...', 'info');
 
       for (let i = 0; i < pendingUpdates.length; i++) {
         const u = pendingUpdates[i];
         try {
-          if (!compressedCache[u.id]) {
-            // Note: to avoid compressing same image multiple times, key by dataUrlOriginal hash/length
-          }
-          const key = u.dataUrlOriginal.slice(0, 120) + '_' + u.dataUrlOriginal.length;
-          if (!compressedCache[key]) {
-            compressedCache[key] = await compressDataUrl(u.dataUrlOriginal);
+          if (!compressedByMedia[u.mediaPath]) {
+            compressedByMedia[u.mediaPath] = await getCompressedImageForMediaPath(u.mediaPath);
           }
           updates.push({
             id: u.id,
-            fields: { [F.image]: compressedCache[key] }
+            fields: { [F.image]: compressedByMedia[u.mediaPath] }
           });
         } catch (e) {
-          console.warn('Compression failed for record', u.id, e);
+          console.warn('Failed image for row', u.id, e);
         }
-        progressBar.style.width = Math.round(((i + 1) / pendingUpdates.length) * 30) + '%';
+        progressBar.style.width = Math.round(((i + 1) / total) * 40) + '%';
+        if (i % 5 === 0) {
+          setStatus('Preparing rows ' + (i + 1) + ' / ' + total + '...', 'info');
+          await new Promise(function (r) { setTimeout(r, 0); });
+        }
       }
 
-      setStatus('Uploading ' + updates.length + ' updated rows to Airtable...', 'info');
+      setStatus('Uploading ' + updates.length + ' rows to Airtable...', 'info');
 
       const batchSize = 10;
       let uploaded = 0;
@@ -728,11 +871,11 @@
           previewBtn.disabled = false;
           return;
         }
-        progressBar.style.width = (30 + Math.round((uploaded / updates.length) * 70)) + '%';
+        progressBar.style.width = (40 + Math.round((uploaded / updates.length) * 60)) + '%';
         setStatus('Uploaded ' + uploaded + ' / ' + updates.length + ' rows...', 'info');
       }
 
-      setStatus('Done! ' + uploaded + ' Airtable rows updated with images. Refresh your website.', 'success');
+      setStatus('Done! ' + uploaded + ' Airtable rows updated with correct images. Refresh your website.', 'success');
       uploadBtn.disabled = false;
       previewBtn.disabled = false;
     });
