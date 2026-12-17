@@ -938,7 +938,7 @@
     const API_ROOT = 'https://api.airtable.com/v0';
     const ALLOW_DEMO = cfg.useDemoData === true;
     const META_CACHE_KEY = 'shippera_parts_meta_v1';
-    const META_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+    const META_CACHE_TTL = 10 * 60 * 1000;
 
     function isAirtableConfigured() {
       return !!(cfg.baseId && cfg.tableName && cfg.readToken);
@@ -970,14 +970,10 @@
       return 'headlights';
     }
 
-    /* Expand year ranges like "2016-2020" -> ["2016","2017","2018","2019","2020"] */
     function expandYearRange(raw) {
       const s = String(raw || '').trim();
       if (!s) return [];
-
-      const cleaned = s.replace(/[–—~]/g, '-')
-                       .replace(/\s+to\s+/i, '-')
-                       .replace(/\s+/g, '');
+      const cleaned = s.replace(/[–—~]/g, '-').replace(/\s+to\s+/i, '-').replace(/\s+/g, '');
 
       const upMatch = cleaned.match(/^(\d{2,4})(?:-?UP|\+)$/i);
       if (upMatch) {
@@ -1008,7 +1004,6 @@
       }
 
       if (/^\d{4}$/.test(s)) return [s];
-
       return [s];
     }
 
@@ -1036,7 +1031,6 @@
       };
     }
 
-    /* Fetch ONLY text fields (fast, excludes base64 Image URL) */
     async function fetchAllPartsMetaFromAirtable() {
       const metaFields = [F.make, F.year, F.model, F.trim, F.category, F.name, F.price, F.condition]
         .filter(Boolean)
@@ -1062,12 +1056,8 @@
             const data = await res.json();
             if (data && data.error && data.error.message) msg = data.error.message;
           } catch (e) {}
-          if (res.status === 401 || res.status === 403) {
-            msg = 'Airtable read token is invalid or does not have access.';
-          }
-          if (res.status === 404) {
-            msg = 'Airtable table not found. Check tableName in config.js.';
-          }
+          if (res.status === 401 || res.status === 403) msg = 'Airtable read token is invalid.';
+          if (res.status === 404) msg = 'Airtable table not found.';
           throw new Error(msg);
         }
 
@@ -1082,11 +1072,10 @@
       });
     }
 
-    /* Fetch image only for a specific record ID */
+    /* Fetch single record WITHOUT fields[] filter (fixes empty image bug) */
     async function fetchPartImageOnly(recordId) {
       const url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
-                  encodeURIComponent(cfg.tableName) + '/' + encodeURIComponent(recordId) +
-                  '?fields%5B%5D=' + encodeURIComponent(F.image);
+                  encodeURIComponent(cfg.tableName) + '/' + encodeURIComponent(recordId);
 
       const res = await fetch(url, {
         headers: { Authorization: 'Bearer ' + cfg.readToken }
@@ -1121,7 +1110,43 @@
       let allParts = [];
       let loadInFlight = false;
       let selectedPartText = '';
-      const imageCache = {}; // recordId -> dataUrl/url
+      const imageCache = {};
+      const imageQueue = [];
+      let queueRunning = false;
+
+      function enqueueImage(part, wrapEl) {
+        imageQueue.push({ part: part, wrapEl: wrapEl });
+        runImageQueue();
+      }
+
+      async function runImageQueue() {
+        if (queueRunning) return;
+        queueRunning = true;
+
+        while (imageQueue.length) {
+          const job = imageQueue.shift();
+          const part = job.part;
+          const wrapEl = job.wrapEl;
+
+          if (imageCache[part.id] !== undefined) {
+            setCardImage(wrapEl, part, imageCache[part.id]);
+            continue;
+          }
+
+          try {
+            const imgSrc = await fetchPartImageOnly(part.id);
+            imageCache[part.id] = imgSrc || '';
+            setCardImage(wrapEl, part, imageCache[part.id]);
+          } catch (e) {
+            imageCache[part.id] = '';
+            setCardImage(wrapEl, part, '');
+          }
+
+          await new Promise(function (r) { setTimeout(r, 80); });
+        }
+
+        queueRunning = false;
+      }
 
       const PLACEHOLDERS = {
         make:  { en: 'Select Make',  ku: 'براند هەڵبژێرە',  ar: 'اختر الماركة' },
@@ -1296,29 +1321,12 @@
         }
       }
 
-      /* Load image for one record on demand and fill card */
-      function loadImageForCard(part, wrapEl) {
-        if (imageCache[part.id] !== undefined) {
-          setCardImage(wrapEl, part, imageCache[part.id]);
-          return;
-        }
-
-        fetchPartImageOnly(part.id).then(function (imgSrc) {
-          imageCache[part.id] = imgSrc || '';
-          setCardImage(wrapEl, part, imageCache[part.id]);
-        }).catch(function () {
-          imageCache[part.id] = '';
-          setCardImage(wrapEl, part, '');
-        });
-      }
-
       function setCardImage(wrapEl, part, src) {
         if (!wrapEl) return;
         const finalSrc = src || PLACEHOLDER_IMG;
         wrapEl.innerHTML = '';
         const img = document.createElement('img');
         img.alt = part.name;
-        img.loading = 'lazy';
         img.src = finalSrc;
         img.addEventListener('error', function () {
           img.src = PLACEHOLDER_IMG;
@@ -1366,8 +1374,7 @@
           card.appendChild(body);
           grid.appendChild(card);
 
-          // Kick off image load only for visible cards
-          loadImageForCard(part, imageWrap);
+          enqueueImage(part, imageWrap);
         });
 
         results.appendChild(grid);
