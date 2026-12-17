@@ -390,6 +390,15 @@
 
     .part-image-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
 
+    .part-img-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #9aa5b1;
+      font-size: 0.8rem;
+    }
+
     .part-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
 
     .part-badge {
@@ -928,6 +937,8 @@
     const F = Object.assign({}, DEFAULT_FIELDS, cfg.fields || {});
     const API_ROOT = 'https://api.airtable.com/v0';
     const ALLOW_DEMO = cfg.useDemoData === true;
+    const META_CACHE_KEY = 'shippera_parts_meta_v1';
+    const META_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
     function isAirtableConfigured() {
       return !!(cfg.baseId && cfg.tableName && cfg.readToken);
@@ -968,7 +979,6 @@
                        .replace(/\s+to\s+/i, '-')
                        .replace(/\s+/g, '');
 
-      // Handle "2019+" or "2019-UP"
       const upMatch = cleaned.match(/^(\d{2,4})(?:-?UP|\+)$/i);
       if (upMatch) {
         let start = parseInt(upMatch[1], 10);
@@ -979,13 +989,11 @@
         return out;
       }
 
-      // Handle comma separated
       if (cleaned.indexOf(',') !== -1) {
         return cleaned.split(',').map(function (x) { return x.trim(); })
                       .filter(function (x) { return /^\d{4}$/.test(x); });
       }
 
-      // Handle range "2016-2020" or "11-14"
       const parts = cleaned.split('-').filter(Boolean);
       if (parts.length === 2 && /^\d{2,4}$/.test(parts[0]) && /^\d{2,4}$/.test(parts[1])) {
         let start = parseInt(parts[0], 10);
@@ -999,7 +1007,6 @@
         }
       }
 
-      // Single 4-digit year
       if (/^\d{4}$/.test(s)) return [s];
 
       return [s];
@@ -1010,7 +1017,7 @@
       return expandYearRange(part.year);
     }
 
-    function recordToPart(rec) {
+    function recordToMetaPart(rec) {
       const f = rec.fields || {};
       function get(key) { return f[F[key]]; }
       const yearRaw = String(get('year') ?? '').trim();
@@ -1025,18 +1032,24 @@
         name: String(get('name') ?? '').trim(),
         price: String(get('price') ?? '').trim(),
         condition: String(get('condition') ?? '').trim(),
-        image: imageValue(get('image'))
+        image: ''
       };
     }
 
-    async function fetchAllPartsFromAirtable() {
+    /* Fetch ONLY text fields (fast, excludes base64 Image URL) */
+    async function fetchAllPartsMetaFromAirtable() {
+      const metaFields = [F.make, F.year, F.model, F.trim, F.category, F.name, F.price, F.condition]
+        .filter(Boolean)
+        .map(function (name) { return 'fields%5B%5D=' + encodeURIComponent(name); })
+        .join('&');
+
       let records = [];
       let offset;
       let guard = 0;
 
       do {
         let url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
-                  encodeURIComponent(cfg.tableName) + '?pageSize=100';
+                  encodeURIComponent(cfg.tableName) + '?pageSize=100&' + metaFields;
         if (offset) url += '&offset=' + encodeURIComponent(offset);
 
         const res = await fetch(url, {
@@ -1064,18 +1077,34 @@
         guard++;
       } while (offset && guard < 50);
 
-      return records.map(recordToPart).filter(function (p) {
+      return records.map(recordToMetaPart).filter(function (p) {
         return p.make && p.year && p.model && p.trim && p.name;
       });
     }
 
+    /* Fetch image only for a specific record ID */
+    async function fetchPartImageOnly(recordId) {
+      const url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
+                  encodeURIComponent(cfg.tableName) + '/' + encodeURIComponent(recordId) +
+                  '?fields%5B%5D=' + encodeURIComponent(F.image);
+
+      const res = await fetch(url, {
+        headers: { Authorization: 'Bearer ' + cfg.readToken }
+      });
+
+      if (!res.ok) return '';
+      const data = await res.json();
+      return imageValue(data && data.fields ? data.fields[F.image] : '');
+    }
+
     const DEMO_HEADLIGHTS = [
       {
-        make: 'Toyota', year: '2020', model: 'Camry', trim: 'LE',
+        id: 'demo-1',
+        make: 'Toyota', year: '2020', yearsList: ['2020'], model: 'Camry', trim: 'LE',
         category: 'headlights',
         name: 'Right Headlight Assembly (Passenger Side)',
         price: '$180', condition: 'New - OEM',
-        image: 'images/parts/toyota-camry-2020-le-right.jpg'
+        image: ''
       }
     ];
 
@@ -1092,6 +1121,7 @@
       let allParts = [];
       let loadInFlight = false;
       let selectedPartText = '';
+      const imageCache = {}; // recordId -> dataUrl/url
 
       const PLACEHOLDERS = {
         make:  { en: 'Select Make',  ku: 'براند هەڵبژێرە',  ar: 'اختر الماركة' },
@@ -1101,24 +1131,9 @@
       };
 
       const CATEGORY_OPTIONS = [
-        {
-          value: 'headlights',
-          en: 'Headlights',
-          ku: 'چراکانی پێشەوە',
-          ar: 'المصابيح الأمامية'
-        },
-        {
-          value: 'outside',
-          en: 'Bumpers and other outside parts',
-          ku: 'بامپەر و پارچەی دەرەکی تر',
-          ar: 'المصدات وقطع خارجية أخرى'
-        },
-        {
-          value: 'inner',
-          en: 'Inner parts',
-          ku: 'پارچەی ناوخۆیی',
-          ar: 'القطع الداخلية'
-        }
+        { value: 'headlights', en: 'Headlights', ku: 'چراکانی پێشەوە', ar: 'المصابيح الأمامية' },
+        { value: 'outside', en: 'Bumpers and other outside parts', ku: 'بامپەر و پارچەی دەرەکی تر', ar: 'المصدات وقطع خارجية أخرى' },
+        { value: 'inner', en: 'Inner parts', ku: 'پارچەی ناوخۆیی', ar: 'القطع الداخلية' }
       ];
 
       const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -1281,6 +1296,36 @@
         }
       }
 
+      /* Load image for one record on demand and fill card */
+      function loadImageForCard(part, wrapEl) {
+        if (imageCache[part.id] !== undefined) {
+          setCardImage(wrapEl, part, imageCache[part.id]);
+          return;
+        }
+
+        fetchPartImageOnly(part.id).then(function (imgSrc) {
+          imageCache[part.id] = imgSrc || '';
+          setCardImage(wrapEl, part, imageCache[part.id]);
+        }).catch(function () {
+          imageCache[part.id] = '';
+          setCardImage(wrapEl, part, '');
+        });
+      }
+
+      function setCardImage(wrapEl, part, src) {
+        if (!wrapEl) return;
+        const finalSrc = src || PLACEHOLDER_IMG;
+        wrapEl.innerHTML = '';
+        const img = document.createElement('img');
+        img.alt = part.name;
+        img.loading = 'lazy';
+        img.src = finalSrc;
+        img.addEventListener('error', function () {
+          img.src = PLACEHOLDER_IMG;
+        }, { once: true });
+        wrapEl.appendChild(img);
+      }
+
       function renderParts(parts) {
         results.innerHTML = '';
         if (!parts.length) { showEmpty(); return; }
@@ -1291,33 +1336,38 @@
         parts.forEach(function (part) {
           const card = document.createElement('div');
           card.className = 'part-card';
-          const imageSrc = part.image ? part.image : PLACEHOLDER_IMG;
 
-          card.innerHTML =
-            '<div class="part-image-wrap">' +
-              '<img src="' + escapeHtml(imageSrc) + '" alt="' + escapeHtml(part.name) + '" loading="lazy">' +
-            '</div>' +
-            '<div class="part-body">' +
-              '<span class="part-badge">' + escapeHtml(part.condition || 'New') + '</span>' +
-              '<h3 class="part-name">' + escapeHtml(part.name) + '</h3>' +
-              '<p class="part-meta">' +
-                escapeHtml(part.make) + ' ' + escapeHtml(part.year) + ' &middot; ' +
-                escapeHtml(part.model) + ' &middot; ' + escapeHtml(part.trim) +
-              '</p>' +
-              '<div class="part-price">' + escapeHtml(part.price || 'Ask for price') + '</div>' +
-              '<button type="button" class="order-part-btn" ' +
-                'data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">' +
-                'Order This Part</button>' +
+          const imageWrap = document.createElement('div');
+          imageWrap.className = 'part-image-wrap';
+          imageWrap.innerHTML =
+            '<div class="part-img-loading">' +
+              '<span class="spinner spinner-dark"></span>' +
             '</div>';
 
-          const img = card.querySelector('img');
-          img.addEventListener('error', function () { img.src = PLACEHOLDER_IMG; }, { once: true });
+          const body = document.createElement('div');
+          body.className = 'part-body';
+          body.innerHTML =
+            '<span class="part-badge">' + escapeHtml(part.condition || 'New') + '</span>' +
+            '<h3 class="part-name">' + escapeHtml(part.name) + '</h3>' +
+            '<p class="part-meta">' +
+              escapeHtml(part.make) + ' ' + escapeHtml(part.year) + ' &middot; ' +
+              escapeHtml(part.model) + ' &middot; ' + escapeHtml(part.trim) +
+            '</p>' +
+            '<div class="part-price">' + escapeHtml(part.price || 'Ask for price') + '</div>' +
+            '<button type="button" class="order-part-btn" ' +
+              'data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">' +
+              'Order This Part</button>';
 
-          card.querySelector('.order-part-btn').addEventListener('click', function () {
+          body.querySelector('.order-part-btn').addEventListener('click', function () {
             selectPart(part);
           });
 
+          card.appendChild(imageWrap);
+          card.appendChild(body);
           grid.appendChild(card);
+
+          // Kick off image load only for visible cards
+          loadImageForCard(part, imageWrap);
         });
 
         results.appendChild(grid);
@@ -1435,16 +1485,30 @@
         renderLoading();
 
         try {
-          if (!isAirtableConfigured()) {
+          let cached = null;
+          try {
+            const raw = sessionStorage.getItem(META_CACHE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.ts && (Date.now() - parsed.ts) < META_CACHE_TTL && Array.isArray(parsed.parts)) {
+                cached = parsed.parts;
+              }
+            }
+          } catch (e) {}
+
+          if (cached && cached.length) {
+            allParts = cached;
+          } else if (!isAirtableConfigured()) {
             allParts = ALLOW_DEMO ? DEMO_HEADLIGHTS.slice() : [];
           } else {
-            allParts = await fetchAllPartsFromAirtable();
+            allParts = await fetchAllPartsMetaFromAirtable();
+            try {
+              sessionStorage.setItem(META_CACHE_KEY, JSON.stringify({
+                ts: Date.now(),
+                parts: allParts
+              }));
+            } catch (e) {}
           }
-
-          // Ensure demo parts also have yearsList
-          allParts.forEach(function (p) {
-            if (!Array.isArray(p.yearsList)) p.yearsList = expandYearRange(p.year);
-          });
 
           resetFilters();
           populateMakes();
