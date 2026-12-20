@@ -8,7 +8,6 @@
   <style>
     :root {
       --navy: #1e2a38;
-      --navy-soft: #273647;
       --steel: #3e4c59;
       --cargo-brown: #a97444;
       --light-gray: #f4f4f4;
@@ -51,7 +50,6 @@
       font-weight: 700;
       font-size: 1.35rem;
       text-decoration: none;
-      letter-spacing: 0.2px;
       flex-shrink: 0;
     }
 
@@ -65,7 +63,7 @@
 
     .nav-links {
       display: flex;
-      gap: 24px;
+      gap: 20px;
       align-items: center;
     }
 
@@ -73,7 +71,7 @@
       color: var(--white);
       text-decoration: none;
       font-weight: 500;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       transition: color 0.25s;
     }
 
@@ -82,7 +80,7 @@
     .language-switcher {
       display: flex;
       gap: 8px;
-      margin-left: 16px;
+      margin-left: 12px;
     }
 
     .language-btn {
@@ -119,7 +117,6 @@
       justify-content: center;
       cursor: pointer;
       font-size: 1.35rem;
-      line-height: 1;
     }
 
     /* HERO */
@@ -134,10 +131,7 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
 
-    .hero-text {
-      flex: 1 1 420px;
-      max-width: 560px;
-    }
+    .hero-text { flex: 1 1 420px; max-width: 560px; }
 
     .hero-kicker {
       display: inline-block;
@@ -166,11 +160,7 @@
       margin-bottom: 28px;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
     .cta-button {
       background-color: var(--blue-accent);
@@ -185,12 +175,10 @@
       cursor: pointer;
       font-family: inherit;
       font-size: 0.95rem;
+      text-align: center;
     }
 
-    .cta-button:hover {
-      background: #1a6fd8;
-      transform: translateY(-1px);
-    }
+    .cta-button:hover { background: #1a6fd8; transform: translateY(-1px); }
 
     .cta-secondary {
       background: var(--white);
@@ -203,6 +191,8 @@
       display: inline-block;
       transition: all 0.25s;
       font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .cta-secondary:hover {
@@ -211,20 +201,10 @@
       background: #f5f9ff;
     }
 
-    .hero-image {
-      flex: 1 1 320px;
-      text-align: center;
-    }
+    .hero-image { flex: 1 1 320px; text-align: center; }
+    .hero-image img { max-width: 100%; max-height: 310px; height: auto; object-fit: contain; border-radius: 10px; }
 
-    .hero-image img {
-      max-width: 100%;
-      max-height: 310px;
-      height: auto;
-      object-fit: contain;
-      border-radius: 10px;
-    }
-
-    /* QUICK VALUE STRIP */
+    /* VALUE STRIP */
     .value-strip {
       background: var(--white);
       border-top: 1px solid #eef1f5;
@@ -255,10 +235,7 @@
       margin-bottom: 4px;
     }
 
-    .value-item span {
-      font-size: 0.85rem;
-      color: #6b7785;
-    }
+    .value-item span { font-size: 0.85rem; color: #6b7785; }
 
     .how-it-works {
       background: var(--light-gray);
@@ -303,135 +280,163 @@
       transition: transform 0.3s, box-shadow 0.3s;
     }
 
-    .step:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
-    }
-
+    .step:hover { transform: translateY(-5px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08); }
     .step img { height: 50px; margin-bottom: 15px; }
     .step h3 { margin-bottom: 10px; color: var(--cargo-brown); font-size: 1.05rem; }
     .step p { font-size: 0.92rem; color: #5d6a78; }
 
-    .payments { background: var(--white); padding: 60px 30px; text-align: center; }
-
-    .payment-methods {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin-top: 30px;
+    /* SHIPPING CALCULATOR */
+    .shipping-section {
+      background: var(--white);
+      padding: 80px 30px;
+      border-top: 1px solid #eee;
     }
 
-    .payment-methods img { height: 40px; transition: transform 0.3s; }
-    .payment-methods img:hover { transform: scale(1.08); }
+    .shipping-container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
 
-    .form-control {
+    .shipping-subtitle {
+      max-width: 720px;
+      margin: 0 auto 36px;
+      text-align: center;
+      color: #667;
+      font-size: 0.98rem;
+    }
+
+    .calc-card {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      background: #f8fafc;
+      border: 1px solid #e4eaf1;
+      border-radius: 14px;
+      padding: 28px;
+    }
+
+    .calc-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .calc-field { text-align: left; }
+    [dir="rtl"] .calc-field { text-align: right; }
+
+    .calc-field label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .calc-field input,
+    .calc-field select {
       width: 100%;
-      padding: 12px 15px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 15px;
-      transition: all 0.25s;
+      padding: 11px 13px;
+      border: 1px solid #d9dee4;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
       background: var(--white);
       color: var(--steel);
     }
 
-    .form-control:focus {
-      border-color: var(--blue-accent);
+    .calc-field input:focus,
+    .calc-field select:focus {
       outline: none;
-      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.12);
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
     }
 
-    .submit-btn {
-      background: var(--blue-accent);
-      color: white;
-      border: none;
-      padding: 15px 30px;
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.25s;
+    .calc-dims {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
 
-    .submit-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
-    .submit-btn:disabled { background: #95a5a6; cursor: not-allowed; transform: none; }
+    .calc-full { grid-column: 1 / -1; }
 
-    .spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,0.3);
-      border-radius: 50%;
-      border-top-color: white;
-      animation: spin 1s ease-in-out infinite;
-      margin-right: 10px;
-      vertical-align: middle;
+    .calc-rules-note {
+      font-size: 0.78rem;
+      color: #7b8794;
+      background: #eef6ff;
+      border: 1px solid #d4e6fc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 4px;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    footer {
+    .calc-result-box {
       background: var(--navy);
       color: var(--white);
-      text-align: center;
-      padding: 42px 20px;
-      margin-top: 60px;
-    }
-
-    .footer-links {
+      border-radius: 12px;
+      padding: 24px;
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin: 20px 0;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
     }
 
-    .footer-links a {
-      color: var(--white);
-      text-decoration: none;
-      transition: color 0.3s;
-      font-size: 0.92rem;
+    [dir="rtl"] .calc-result-box { text-align: right; }
+
+    .calc-result-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: #cfe2ff;
     }
 
-    .footer-links a:hover { color: #7db4ff; }
-
-    .airtable-form-container {
-      background: var(--white);
-      padding: 60px 20px;
-      margin: 0 auto;
-      max-width: 1200px;
+    .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.88rem;
     }
 
-    .airtable-form-title {
-      text-align: center;
-      font-size: 2rem;
-      color: var(--navy);
-      margin-bottom: 30px;
-      position: relative;
+    .calc-result-row:last-of-type { border-bottom: none; }
+
+    .calc-result-row span:first-child { color: #b7c7d9; }
+
+    .calc-result-total {
+      font-size: 1.35rem;
       font-weight: 700;
+      color: #7db4ff;
+      margin-top: 12px;
     }
 
-    .airtable-form-title::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 3px;
-      background: var(--cargo-brown);
-      border-radius: 2px;
+    .calc-note {
+      font-size: 0.78rem;
+      color: #b7c7d9;
+      margin-top: 12px;
+      line-height: 1.5;
     }
 
-    .airtable-embed {
-      background: transparent;
-      border: 1px solid #ddd !important;
+    .calc-wa-btn {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 12px 16px;
       border-radius: 8px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: background 0.25s;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
     }
+
+    .calc-wa-btn:hover { background: #1ebe5a; }
 
     /* CAR SPARE PARTS */
     .spare-parts {
@@ -443,13 +448,24 @@
     .parts-container { max-width: 1150px; margin: 0 auto; text-align: center; }
 
     .parts-subtitle {
-      max-width: 680px;
-      margin: 0 auto 30px;
+      max-width: 700px;
+      margin: 0 auto 16px;
       color: #667;
       font-size: 1rem;
     }
 
-    /* PART NUMBER SEARCH */
+    .china-source-note {
+      display: inline-block;
+      background: #fff7ed;
+      color: #9a5b13;
+      border: 1px solid #f5d7b0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 30px;
+      margin-bottom: 26px;
+    }
+
     .part-search-box {
       max-width: 760px;
       margin: 0 auto 28px;
@@ -482,15 +498,8 @@
       min-width: 220px;
     }
 
-    .part-search-btn {
-      padding: 12px 24px;
-      white-space: nowrap;
-    }
-
-    .part-search-clear {
-      padding: 12px 18px;
-      white-space: nowrap;
-    }
+    .part-search-btn { padding: 12px 24px; white-space: nowrap; }
+    .part-search-clear { padding: 12px 18px; white-space: nowrap; }
 
     .part-search-status {
       margin-top: 10px;
@@ -537,6 +546,24 @@
       font-size: 0.95rem;
     }
 
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      transition: all 0.25s;
+      background: var(--white);
+      color: var(--steel);
+    }
+
+    .form-control:focus {
+      border-color: var(--blue-accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.12);
+    }
+
     .filter-group select.form-control {
       appearance: none;
       -webkit-appearance: none;
@@ -577,6 +604,20 @@
       font-size: 0.95rem;
     }
 
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .parts-loading .spinner { margin-right: 0; }
     .spinner-dark { border-color: rgba(62, 76, 89, 0.2); border-top-color: var(--steel); }
 
@@ -608,10 +649,7 @@
       transition: transform 0.3s, box-shadow 0.3s;
     }
 
-    .part-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    }
+    .part-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
 
     .part-image-wrap {
       background: #f7f8fa;
@@ -622,12 +660,7 @@
       overflow: hidden;
     }
 
-    .part-image-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 12px;
-    }
+    .part-image-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
 
     .part-img-loading {
       display: flex;
@@ -638,12 +671,7 @@
       font-size: 0.8rem;
     }
 
-    .part-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
+    .part-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
 
     .part-badge {
       display: inline-block;
@@ -659,26 +687,9 @@
       margin-bottom: 10px;
     }
 
-    .part-name {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 6px;
-      line-height: 1.4;
-    }
-
-    .part-meta {
-      font-size: 0.83rem;
-      color: #7b8794;
-      margin-bottom: 12px;
-    }
-
-    .part-price {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--cargo-brown);
-      margin-bottom: 16px;
-    }
+    .part-name { font-size: 1rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; line-height: 1.4; }
+    .part-meta { font-size: 0.83rem; color: #7b8794; margin-bottom: 12px; }
+    .part-price { font-size: 1.25rem; font-weight: 700; color: var(--cargo-brown); margin-bottom: 16px; }
 
     .order-part-btn {
       margin-top: auto;
@@ -694,16 +705,159 @@
       transition: background 0.3s, transform 0.2s;
     }
 
-    .order-part-btn:hover {
-      background: #1a6fd8;
-      transform: translateY(-2px);
+    .order-part-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
+    .parts-note { margin-top: 35px; font-size: 0.9rem; color: #7b8794; }
+
+    /* TRUST SECTION */
+    .trust-section {
+      background: var(--light-gray);
+      padding: 80px 30px;
+      border-top: 1px solid #eee;
     }
 
-    .parts-note {
-      margin-top: 35px;
-      font-size: 0.9rem;
-      color: #7b8794;
+    .trust-container { max-width: 1150px; margin: 0 auto; text-align: center; }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 34px;
+      text-align: left;
     }
+
+    [dir="rtl"] .trust-grid { text-align: right; }
+
+    .trust-card {
+      background: var(--white);
+      border: 1px solid #e8edf3;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+
+    .trust-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #eaf3ff;
+      color: var(--blue-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+
+    .trust-card h3 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .trust-card p {
+      font-size: 0.85rem;
+      color: #667;
+    }
+
+    .guarantee-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .guarantee-pill {
+      background: var(--white);
+      border: 1px solid #dce6f2;
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 30px;
+    }
+
+    /* B2B / GARAGE CTA */
+    .b2b-section {
+      background: var(--navy);
+      color: var(--white);
+      padding: 70px 30px;
+    }
+
+    .b2b-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .b2b-text { flex: 1 1 520px; }
+
+    .b2b-badge {
+      display: inline-block;
+      background: rgba(47,128,237,0.22);
+      color: #9cc5ff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .b2b-text h2 {
+      font-size: 1.9rem;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .b2b-text p {
+      color: #c9d6e4;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .b2b-points {
+      list-style: none;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #dbe6f2;
+    }
+
+    .b2b-points li { margin-bottom: 6px; }
+    .b2b-points li::before { content: "✓ "; color: #4cd964; font-weight: 700; }
+
+    .b2b-actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; min-width: 250px; }
+
+    .b2b-wa-btn {
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      transition: background 0.25s;
+    }
+
+    .b2b-wa-btn:hover { background: #1ebe5a; }
+
+    .b2b-call-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: white;
+      text-decoration: none;
+      padding: 13px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      transition: background 0.25s;
+    }
+
+    .b2b-call-btn:hover { background: rgba(255,255,255,0.08); }
 
     /* DIRECT CONTACT */
     .direct-contact {
@@ -733,14 +887,7 @@
     }
 
     [dir="rtl"] .selected-part-summary { text-align: right; }
-
-    .summary-label {
-      display: block;
-      font-size: 0.85rem;
-      color: #7b8794;
-      margin-bottom: 4px;
-    }
-
+    .summary-label { display: block; font-size: 0.85rem; color: #7b8794; margin-bottom: 4px; }
     #contact-part-text { font-weight: 600; color: var(--navy); }
 
     .contact-cards {
@@ -787,15 +934,9 @@
     .contact-action:hover { background: #1a6fd8; }
     .whatsapp-btn { background: #25D366; }
     .whatsapp-btn:hover { background: #1ebe5a; }
-
     .contact-card .copy-btn { margin-top: 6px; align-self: flex-start; }
     .contact-card p { margin-bottom: 8px; }
-
-    .contact-note {
-      font-size: 0.85rem;
-      color: #7b8794;
-      margin-top: 10px;
-    }
+    .contact-note { font-size: 0.85rem; color: #7b8794; margin-top: 10px; }
 
     .contact-actions {
       display: flex;
@@ -816,10 +957,7 @@
       transition: all 0.3s;
     }
 
-    .secondary-btn:hover {
-      background: var(--blue-accent);
-      color: white;
-    }
+    .secondary-btn:hover { background: var(--blue-accent); color: white; }
 
     .copy-btn {
       display: inline-block;
@@ -836,31 +974,97 @@
       transition: all 0.3s;
     }
 
-    .copy-btn:hover {
-      background: var(--blue-accent);
-      color: var(--white);
+    .copy-btn:hover { background: var(--blue-accent); color: var(--white); }
+
+    .airtable-form-container {
+      background: var(--white);
+      padding: 60px 20px;
+      margin: 0 auto;
+      max-width: 1200px;
     }
+
+    .airtable-form-title {
+      text-align: center;
+      font-size: 2rem;
+      color: var(--navy);
+      margin-bottom: 30px;
+      position: relative;
+      font-weight: 700;
+    }
+
+    .airtable-form-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: var(--cargo-brown);
+      border-radius: 2px;
+    }
+
+    .airtable-embed {
+      background: transparent;
+      border: 1px solid #ddd !important;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .payments { background: var(--white); padding: 60px 30px; text-align: center; }
+
+    .payment-methods {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .payment-methods img { height: 40px; transition: transform 0.3s; }
+    .payment-methods img:hover { transform: scale(1.08); }
+
+    footer {
+      background: var(--navy);
+      color: var(--white);
+      text-align: center;
+      padding: 42px 20px;
+      margin-top: 0;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+      transition: color 0.3s;
+      font-size: 0.92rem;
+    }
+
+    .footer-links a:hover { color: #7db4ff; }
 
     [dir="rtl"] { text-align: right; }
     [dir="rtl"] .hero { flex-direction: row-reverse; }
     [dir="rtl"] .steps { direction: rtl; }
-    [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 16px; }
+    [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 12px; }
     [dir="rtl"] .logo img { margin-right: 0; margin-left: 10px; }
 
-    /* TABLET & MOBILE */
-    @media (max-width: 950px) {
+    @media (max-width: 980px) {
       .parts-filter { grid-template-columns: repeat(2, 1fr); }
       .value-grid { grid-template-columns: 1fr; }
+      .calc-card { grid-template-columns: 1fr; }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 820px) {
-      nav {
-        padding: 12px 20px;
-      }
-
-      .menu-toggle {
-        display: inline-flex;
-      }
+      nav { padding: 12px 20px; }
+      .menu-toggle { display: inline-flex; }
 
       .nav-links {
         display: none;
@@ -872,79 +1076,37 @@
         flex-direction: column;
         align-items: flex-start;
         padding: 18px 24px 24px;
-        gap: 16px;
+        gap: 14px;
         box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
         border-top: 1px solid rgba(255, 255, 255, 0.08);
       }
 
-      .nav-links.open {
-        display: flex;
-      }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1rem; width: 100%; }
+      .language-switcher { margin-left: 0; margin-top: 6px; }
+      [dir="rtl"] .language-switcher { margin-right: 0; }
 
-      .nav-links a {
-        font-size: 1rem;
-        width: 100%;
-      }
+      .hero { padding: 52px 20px 50px; text-align: center; gap: 28px; }
+      .hero-text { max-width: 100%; }
+      .hero-text h1 { font-size: 2.05rem; }
+      .hero-text p { font-size: 1rem; }
+      .hero-actions { justify-content: center; }
+      .hero-image img { max-height: 230px; }
 
-      .language-switcher {
-        margin-left: 0;
-        margin-top: 6px;
-      }
-
-      [dir="rtl"] .language-switcher {
-        margin-right: 0;
-      }
-
-      .hero {
-        padding: 52px 20px 50px;
-        text-align: center;
-        gap: 28px;
-      }
-
-      .hero-text {
-        max-width: 100%;
-      }
-
-      .hero-text h1 {
-        font-size: 2.05rem;
-      }
-
-      .hero-text p {
-        font-size: 1rem;
-      }
-
-      .hero-actions {
-        justify-content: center;
-      }
-
-      .hero-image img {
-        max-height: 230px;
-      }
-
-      .spare-parts, .direct-contact {
+      .spare-parts, .direct-contact, .trust-section, .shipping-section {
         padding: 60px 20px;
       }
 
       .parts-grid { grid-template-columns: 1fr; }
       .contact-cards { grid-template-columns: 1fr; }
-
-      .steps {
-        flex-direction: column;
-        align-items: center;
-      }
-
-      .step {
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .airtable-form-container {
-        padding: 40px 10px;
-      }
-
-      .section-title, .airtable-form-title {
-        font-size: 1.65rem;
-      }
+      .steps { flex-direction: column; align-items: center; }
+      .step { max-width: 100%; width: 100%; }
+      .airtable-form-container { padding: 40px 10px; }
+      .section-title, .airtable-form-title { font-size: 1.65rem; }
+      .b2b-actions { width: 100%; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .calc-form-grid { grid-template-columns: 1fr; }
+      .calc-dims { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 540px) {
@@ -964,13 +1126,12 @@
       Shippera
     </a>
 
-    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
-      ☰
-    </button>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
 
     <div class="nav-links" id="nav-links">
       <a href="#" data-en="Home" data-ku="سەرەکی" data-ar="الرئيسية">Home</a>
       <a href="#how-it-works" data-en="How it Works" data-ku="چۆن کار دەکات" data-ar="كيف يعمل">How it Works</a>
+      <a href="#shipping-calculator" data-en="Shipping" data-ku="گواستنەوە" data-ar="الشحن">Shipping</a>
       <a href="#spare-parts" data-en="Spare Parts" data-ku="پارچەی ئۆتۆمبێل" data-ar="قطع غيار السيارات">Spare Parts</a>
       <a href="#order-form" data-en="Get Quote" data-ku="نرخ" data-ar="احصل على سعر">Get Quote</a>
       <a href="#contact" data-en="Contact" data-ku="پەیوەندی" data-ar="اتصل بنا">Contact</a>
@@ -996,17 +1157,17 @@
         Ordering Anything Overseas Must Be Easier.
       </h1>
 
-      <p data-en="From car spare parts to custom orders from the USA and China — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service."
-         data-ku="لە پارچەی ئۆتۆمبێلەوە تا داواکاری تایبەت لە ئەمریکا و چین — شیپێرا هێنان، گواستنەوە و گەیاندن بۆ هەولێر بە خزمەتگوزاری متمانەپێکراو ئەنجام دەدات."
-         data-ar="من قطع غيار السيارات إلى الطلبات الخاصة من الولايات المتحدة والصين — شيبيرا يتولى التوريد والشحن والتوصيل إلى أربيل بخدمة موثوقة ومحترفة.">
-        From car spare parts to custom orders from the USA and China — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service.
+      <p data-en="From car spare parts to custom orders from China and the USA — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service."
+         data-ku="لە پارچەی ئۆتۆمبێلەوە تا داواکاری تایبەت لە چین و ئەمریکا — شیپێرا هێنان، گواستنەوە و گەیاندن بۆ هەولێر بە خزمەتگوزاری متمانەپێکراو ئەنجام دەدات."
+         data-ar="من قطع غيار السيارات إلى الطلبات الخاصة من الصين والولايات المتحدة — شيبيرا يتولى التوريد والشحن والتوصيل إلى أربيل بخدمة موثوقة ومحترفة.">
+        From car spare parts to custom orders from China and the USA — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service.
       </p>
 
       <div class="hero-actions">
-        <a href="#order-form" class="cta-button"
-           data-en="Get a Quote"
-           data-ku="نرخ وەربگرە"
-           data-ar="احصل على سعر">Get a Quote</a>
+        <a href="#shipping-calculator" class="cta-button"
+           data-en="Estimate Shipping"
+           data-ku="خەمڵاندنی گواستنەوە"
+           data-ar="احسب الشحن">Estimate Shipping</a>
 
         <a href="#spare-parts" class="cta-secondary"
            data-en="Find Spare Parts"
@@ -1027,9 +1188,9 @@
         <strong data-en="Direct Sourcing"
                 data-ku="هێنانی ڕاستەوخۆ"
                 data-ar="توريد مباشر">Direct Sourcing</strong>
-        <span data-en="USA & China suppliers"
-              data-ku="دابینکەرانی ئەمریکا و چین"
-              data-ar="موردون من أمريكا والصين">USA & China suppliers</span>
+        <span data-en="China & USA suppliers"
+              data-ku="دابینکەرانی چین و ئەمریکا"
+              data-ar="موردون من الصين وأمريكا">China & USA suppliers</span>
       </div>
       <div class="value-item">
         <strong data-en="Spare Parts Finder"
@@ -1092,7 +1253,140 @@
     </div>
   </section>
 
-  <!-- CAR SPARE PARTS FINDER (unchanged functionality) -->
+  <!-- SHIPPING ESTIMATE CALCULATOR -->
+  <section class="shipping-section" id="shipping-calculator">
+    <div class="shipping-container">
+      <h2 class="section-title"
+          data-en="Shipping Estimate Calculator"
+          data-ku="خەمڵاندنی نرخی گواستنەوە"
+          data-ar="حاسبة تقدير الشحن">Shipping Estimate Calculator</h2>
+
+      <p class="shipping-subtitle"
+         data-en="Get a quick estimated shipping range from China or the USA to Erbil. Final price depends on exact weight, dimensions, and inspection."
+         data-ku="خەمڵاندنێکی خێرا بۆ نرخی گواستنەوە لە چین یان ئەمریکاوە بۆ هەولێر بەدەستبهێنە. نرخی کۆتایی پشت بە کێش و قەبارەی ورد دەبەستێت."
+         data-ar="احصل على نطاق تقديري سريع للشحن من الصين أو أمريكا إلى أربيل. السعر النهائي يعتمد على الوزن والأبعاد الدقيقة والفحص.">
+        Get a quick estimated shipping range from China or the USA to Erbil. Final price depends on exact weight, dimensions, and inspection.
+      </p>
+
+      <div class="calc-card">
+        <div class="calc-form-grid">
+          <div class="calc-field">
+            <label for="calc-origin"
+                   data-en="Origin"
+                   data-ku="سەرچاوە"
+                   data-ar="المصدر">Origin</label>
+            <select id="calc-origin">
+              <option value="china" data-en="China" data-ku="چین" data-ar="الصين">China</option>
+              <option value="usa" data-en="USA" data-ku="ئەمریکا" data-ar="الولايات المتحدة">USA</option>
+            </select>
+          </div>
+
+          <div class="calc-field">
+            <label for="calc-method"
+                   data-en="Shipping Method"
+                   data-ku="شێوازی گواستنەوە"
+                   data-ar="طريقة الشحن">Shipping Method</label>
+            <select id="calc-method">
+              <option value="air" data-en="Air Cargo" data-ku="هەوایی (کارگۆ)" data-ar="شحن جوي">Air Cargo</option>
+              <option value="sea" data-en="Sea Cargo" data-ku="دەریایی" data-ar="شحن بحري">Sea Cargo</option>
+            </select>
+          </div>
+
+          <div class="calc-field calc-full">
+            <label for="calc-weight"
+                   data-en="Actual Weight (kg)"
+                   data-ku="کێشی ڕاستەقینە (kg)"
+                   data-ar="الوزن الفعلي (kg)">Actual Weight (kg)</label>
+            <input type="number" id="calc-weight" min="0" step="0.1" placeholder="e.g. 10" />
+          </div>
+
+          <div class="calc-dims">
+            <div class="calc-field">
+              <label for="calc-length" data-en="Length (cm)" data-ku="درێژی (cm)" data-ar="الطول (سم)">Length (cm)</label>
+              <input type="number" id="calc-length" min="0" step="0.1" placeholder="e.g. 50" />
+            </div>
+            <div class="calc-field">
+              <label for="calc-width" data-en="Width (cm)" data-ku="پانی (cm)" data-ar="العرض (سم)">Width (cm)</label>
+              <input type="number" id="calc-width" min="0" step="0.1" placeholder="e.g. 40" />
+            </div>
+            <div class="calc-field">
+              <label for="calc-height" data-en="Height (cm)" data-ku="بەرزی (cm)" data-ar="الارتفاع (سم)">Height (cm)</label>
+              <input type="number" id="calc-height" min="0" step="0.1" placeholder="e.g. 30" />
+            </div>
+          </div>
+
+          <div class="calc-field calc-full">
+            <label for="calc-value"
+                   data-en="Item Value ($) — for 3% insurance"
+                   data-ku="بەهای کاڵا ($) — بۆ دڵنیایی ٣٪"
+                   data-ar="قيمة البضاعة ($) — لتأمين 3%">Item Value ($) — for 3% insurance</label>
+            <input type="number" id="calc-value" min="0" step="1" placeholder="e.g. 300" />
+          </div>
+
+          <div class="calc-full calc-rules-note">
+            <span data-en="Air Cargo: $7–$10/kg, volumetric weight = (L×W×H)/6000, charged by whichever is higher. Sea Cargo: $300–$380/CBM, minimum 0.5 CBM. USA origin: Air Cargo only. Insurance: 3%. Erbil delivery fee is confirmed after arrival."
+                  data-ku="هەوایی: ٧–١٠ دۆلار/kg، کێشی قەبارە = (L×W×H)/6000، بەوەی گەورەترە حساب دەکرێت. دەریایی: ٣٠٠–٣٨٠ دۆلار/CBM، کەمترین ٠.٥ CBM. ئەمریکا: تەنها هەوایی. دڵنیایی: ٣٪. کرێی گەیاندن لە هەولێر دوای گەیشتن دیاری دەکرێت."
+                  data-ar="الشحن الجوي: 7–10 دولار/كغم، الوزن الحجمي = (الطول×العرض×الارتفاع)/6000، يُحسب بالأعلى. الشحن البحري: 300–380 دولار/CBM، الحد الأدنى 0.5 CBM. من أمريكا: جوي فقط. التأمين: 3%. أجرة التوصيل في أربيل تُحدد بعد الوصول.">
+              Air Cargo: $7–$10/kg, volumetric weight = (L×W×H)/6000, charged by whichever is higher. Sea Cargo: $300–$380/CBM, minimum 0.5 CBM. USA origin: Air Cargo only. Insurance: 3%. Erbil delivery fee is confirmed after arrival.
+            </span>
+          </div>
+        </div>
+
+        <div class="calc-result-box">
+          <div>
+            <h3 data-en="Estimated Shipping"
+                data-ku="خەمڵاندنی گواستنەوە"
+                data-ar="تقدير الشحن">Estimated Shipping</h3>
+
+            <div class="calc-result-row">
+              <span data-en="Chargeable Weight / Volume"
+                    data-ku="کێش / قەبارەی حسابکراو"
+                    data-ar="الوزن / الحجم المحتسب">Chargeable Weight / Volume</span>
+              <strong id="calc-chargeable">—</strong>
+            </div>
+
+            <div class="calc-result-row">
+              <span data-en="Shipping Estimate"
+                    data-ku="خەمڵاندنی گواستنەوە"
+                    data-ar="تقدير الشحن">Shipping Estimate</span>
+              <strong id="calc-shipping-range">—</strong>
+            </div>
+
+            <div class="calc-result-row">
+              <span data-en="Insurance (3%)"
+                    data-ku="دڵنیایی (٣٪)"
+                    data-ar="التأمين (3%)">Insurance (3%)</span>
+              <strong id="calc-insurance">—</strong>
+            </div>
+
+            <div class="calc-result-row">
+              <span data-en="Erbil Delivery"
+                    data-ku="گەیاندن لە هەولێر"
+                    data-ar="التوصيل في أربيل">Erbil Delivery</span>
+              <strong data-en="TBD after arrival" data-ku="دوای گەیشتن" data-ar="يحدد بعد الوصول">TBD after arrival</strong>
+            </div>
+
+            <div class="calc-result-total" id="calc-total">—</div>
+
+            <p class="calc-note"
+               data-en="This is an estimate only. Final quote is confirmed on WhatsApp after checking exact product dimensions and warehouse weight."
+               data-ku="ئەمە تەنها خەمڵاندنێکە. نرخی کۆتایی لە واتساپ دوای پشکنینی قەبارە و کێشی کۆگا پشتڕاست دەکرێتەوە."
+               data-ar="هذا تقدير فقط. السعر النهائي يُؤكد على واتساب بعد التحقق من الأبعاد الدقيقة ووزن المستودع.">
+              This is an estimate only. Final quote is confirmed on WhatsApp after checking exact product dimensions and warehouse weight.
+            </p>
+          </div>
+
+          <a class="calc-wa-btn" id="calc-whatsapp-link"
+             href="https://wa.me/9647505367299" target="_blank" rel="noopener"
+             data-en="Get Exact Quote on WhatsApp"
+             data-ku="نرخی ورد لە واتساپ وەربگرە"
+             data-ar="احصل على السعر الدقيق على واتساب">Get Exact Quote on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAR SPARE PARTS FINDER -->
   <section class="spare-parts" id="spare-parts">
     <div class="parts-container">
       <h2 class="section-title"
@@ -1106,6 +1400,13 @@
          data-ar="ابحث برقم القطعة أو اختر الماركة والسنة والموديل والفئة ونوع القطعة لمعرفة المتاح.">
         Search by part number or choose your car's make, year, model, trim and part type to see what's available.
       </p>
+
+      <div class="china-source-note"
+           data-en="Note: All parts shown in this finder are sourced from China."
+           data-ku="تێبینی: هەموو پارچەکانی ناو ئەم بەشە لە چینەوە دەهێنرێن."
+           data-ar="ملاحظة: جميع القطع المعروضة هنا يتم توريدها من الصين.">
+        Note: All parts shown in this finder are sourced from China.
+      </div>
 
       <!-- SEARCH BY PART NUMBER -->
       <div class="part-search-box">
@@ -1122,13 +1423,9 @@
                  data-ku="ژمارەی پارچە بنووسە (بۆ نموونە 63118496161)"
                  data-ar="أدخل رقم القطعة (مثال 63118496161)" />
           <button type="button" id="part-search-btn" class="cta-button part-search-btn"
-                  data-en="Search"
-                  data-ku="گەڕان"
-                  data-ar="بحث">Search</button>
-          <button type="button" id="part-clear-btn" class="secondary-btn part-search-clear" hidden
-                  data-en="Clear"
-                  data-ku="سڕینەوە"
-                  data-ar="مسح">Clear</button>
+                  data-en="Search" data-ku="گەڕان" data-ar="بحث">Search</button>
+          <button type="button" id="part-clear-btn" class="cta-secondary part-search-clear" hidden
+                  data-en="Clear" data-ku="سڕینەوە" data-ar="مسح">Clear</button>
         </div>
         <p id="part-search-status" class="part-search-status" hidden></p>
       </div>
@@ -1194,6 +1491,114 @@
     </div>
   </section>
 
+  <!-- TRUST SECTION -->
+  <section class="trust-section" id="trust">
+    <div class="trust-container">
+      <h2 class="section-title"
+          data-en="Why Trust Shippera"
+          data-ku="بۆچی متمانە بە شیپێرا"
+          data-ar="لماذا تثق في شيبيرا">Why Trust Shippera</h2>
+
+      <div class="trust-grid">
+        <div class="trust-card">
+          <div class="trust-icon">🔍</div>
+          <h3 data-en="Inspection Before Shipping"
+              data-ku="پشکنین پێش گواستنەوە"
+              data-ar="الفحص قبل الشحن">Inspection Before Shipping</h3>
+          <p data-en="Every item is checked and verified before dispatch."
+             data-ku="هەموو کاڵایەک پێش ناردن پشکنین و دڵنیاکردنەوەی بۆ دەکرێت."
+             data-ar="يتم فحص كل منتج والتحقق منه قبل الإرسال.">
+            Every item is checked and verified before dispatch.
+          </p>
+        </div>
+
+        <div class="trust-card">
+          <div class="trust-icon">📦</div>
+          <h3 data-en="Packing Photos"
+              data-ku="وێنەی پاکەتکردن"
+              data-ar="صور التغليف">Packing Photos</h3>
+          <p data-en="We share photos of your item packed and ready before shipping."
+             data-ku="وێنەی کاڵاکەت دەنێرین کە پاکەت کراوە و ئامادەیە بۆ ناردن."
+             data-ar="نشارك صور المنتج بعد التغليف وقبل الشحن.">
+            We share photos of your item packed and ready before shipping.
+          </p>
+        </div>
+
+        <div class="trust-card">
+          <div class="trust-icon">🚚</div>
+          <h3 data-en="Delivery Proof"
+              data-ku="بەڵگەی گەیاندن"
+              data-ar="إثبات التسليم">Delivery Proof</h3>
+          <p data-en="Confirmed delivery updates until your order reaches Erbil."
+             data-ku="نوێکردنەوەی گەیاندن هەتا داواکارییەکەت دەگاتە هەولێر."
+             data-ar="تحديثات مؤكدة للتوصيل حتى وصول طلبك إلى أربيل.">
+            Confirmed delivery updates until your order reaches Erbil.
+          </p>
+        </div>
+
+        <div class="trust-card">
+          <div class="trust-icon">🛡️</div>
+          <h3 data-en="3% Optional Insurance"
+              data-ku="دڵنیایی ٣٪ی ئارەزوومەندانە"
+              data-ar="تأمين اختياري 3%">3% Optional Insurance</h3>
+          <p data-en="Protect your shipment value with optional 3% insurance."
+             data-ku="بەهای ناردنەکەت بپارێزە بە دڵنیایی ٣٪."
+             data-ar="احمِ قيمة شحنتك بتأمين اختياري 3%.">
+            Protect your shipment value with optional 3% insurance.
+          </p>
+        </div>
+      </div>
+
+      <div class="guarantee-row">
+        <span class="guarantee-pill" data-en="✓ Photo confirmation" data-ku="✓ پشتڕاستکردنەوەی وێنە" data-ar="✓ تأكيد بالصور">✓ Photo confirmation</span>
+        <span class="guarantee-pill" data-en="✓ Direct supplier sourcing" data-ku="✓ هێنان لە دابینکەرەوە" data-ar="✓ توريد مباشر">✓ Direct supplier sourcing</span>
+        <span class="guarantee-pill" data-en="✓ WhatsApp & WeChat support" data-ku="✓ پشتگیری واتساپ و ویچات" data-ar="✓ دعم واتساب وويتشات">✓ WhatsApp & WeChat support</span>
+        <span class="guarantee-pill" data-en="✓ Erbil handover" data-ku="✓ گەیاندن لە هەولێر" data-ar="✓ التسليم في أربيل">✓ Erbil handover</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B / GARAGE CTA -->
+  <section class="b2b-section" id="b2b">
+    <div class="b2b-container">
+      <div class="b2b-text">
+        <span class="b2b-badge"
+              data-en="For Garages & Parts Shops"
+              data-ku="بۆ گەراج و فرۆشگاکانی پارچە"
+              data-ar="للكراجات ومحلات القطع">For Garages & Parts Shops</span>
+        <h2 data-en="Buy in Bulk? Get Special B2B Pricing."
+            data-ku="بە کۆمەڵ دەکڕیت؟ نرخی تایبەتی B2B وەربگرە."
+            data-ar="تشتري بالجملة؟ احصل على أسعار خاصة B2B.">
+          Buy in Bulk? Get Special B2B Pricing.
+        </h2>
+        <p data-en="Mechanics, garages, and spare-parts shops in Erbil can get faster quotes, priority shipping, and better wholesale rates."
+           data-ku="میکانیک و گەراج و فرۆشگاکانی پارچە لە هەولێر دەتوانن نرخی خێراتر، ناردنی پێشەنگی و نرخی کۆمەڵی باشتر وەربگرن."
+           data-ar="الميكانيكيون والكراجات ومحلات قطع الغيار في أربيل يمكنهم الحصول على عروض أسرع وأولوية شحن وأسعار جملة أفضل.">
+          Mechanics, garages, and spare-parts shops in Erbil can get faster quotes, priority shipping, and better wholesale rates.
+        </p>
+        <ul class="b2b-points">
+          <li data-en="Wholesale pricing for repeated orders" data-ku="نرخی کۆمەڵ بۆ داواکاری دووبارە" data-ar="أسعار جملة للطلبات المتكررة">Wholesale pricing for repeated orders</li>
+          <li data-en="Priority sourcing from China & USA" data-ku="هێنانی پێشەنگی لە چین و ئەمریکا" data-ar="أولوية توريد من الصين وأمريكا">Priority sourcing from China & USA</li>
+          <li data-en="Direct WhatsApp support for bulk quotes" data-ku="پشتگیری ڕاستەوخۆی واتساپ بۆ نرخی کۆمەڵ" data-ar="دعم مباشر عبر واتساب لعروض الجملة">Direct WhatsApp support for bulk quotes</li>
+        </ul>
+      </div>
+
+      <div class="b2b-actions">
+        <a class="b2b-wa-btn" id="b2b-whatsapp-link"
+           href="https://wa.me/9647505367299?text=Hello%20Shippera%2C%20I%20am%20interested%20in%20B2B%20%2F%20Garage%20wholesale%20pricing."
+           target="_blank" rel="noopener"
+           data-en="Chat on WhatsApp (B2B)"
+           data-ku="چات لە واتساپ (B2B)"
+           data-ar="تواصل عبر واتساب (B2B)">Chat on WhatsApp (B2B)</a>
+
+        <a class="b2b-call-btn" href="tel:+9647505367299"
+           data-en="Call +964 750 536 7299"
+           data-ku="پەیوەندی +964 750 536 7299"
+           data-ar="اتصل +964 750 536 7299">Call +964 750 536 7299</a>
+      </div>
+    </div>
+  </section>
+
   <!-- DIRECT CONTACT SECTION -->
   <section class="direct-contact" id="direct-contact" hidden>
     <div class="contact-container">
@@ -1217,9 +1622,7 @@
         <span id="contact-part-text"></span>
         <br />
         <button type="button" class="copy-btn" id="copy-part-details-btn"
-                data-en="Copy details"
-                data-ku="زانیاری کۆپی بکە"
-                data-ar="نسخ التفاصيل">Copy details</button>
+                data-en="Copy details" data-ku="زانیاری کۆپی بکە" data-ar="نسخ التفاصيل">Copy details</button>
       </div>
 
       <div class="contact-cards">
@@ -1232,9 +1635,7 @@
              data-ku="پەیام بنێرە بە واتساپ"
              data-ar="راسلنا على واتساب">Message on WhatsApp</a>
           <button type="button" class="copy-btn" data-copy="+9647505367299"
-                  data-en="Copy number"
-                  data-ku="ژمارە کۆپی بکە"
-                  data-ar="نسخ الرقم">Copy number</button>
+                  data-en="Copy number" data-ku="ژمارە کۆپی بکە" data-ar="نسخ الرقم">Copy number</button>
         </article>
 
         <article class="contact-card">
@@ -1301,7 +1702,9 @@
     <div class="footer-links">
       <a href="#" data-en="Home" data-ku="سەرەکی" data-ar="الرئيسية">Home</a>
       <a href="#how-it-works" data-en="How it Works" data-ku="چۆن کار دەکات" data-ar="كيف يعمل">How it Works</a>
+      <a href="#shipping-calculator" data-en="Shipping" data-ku="گواستنەوە" data-ar="الشحن">Shipping</a>
       <a href="#spare-parts" data-en="Spare Parts" data-ku="پارچەی ئۆتۆمبێل" data-ar="قطع غيار السيارات">Spare Parts</a>
+      <a href="#b2b" data-en="B2B / Garages" data-ku="B2B / گەراج" data-ar="B2B / الكراجات">B2B / Garages</a>
       <a href="#order-form" data-en="Get Quote" data-ku=" وەرگرتنی نرخ" data-ar="احصل على سعر">Get Quote</a>
       <a href="https://instagram.com/shippera.krd" target="_blank">Instagram</a>
     </div>
@@ -1354,9 +1757,7 @@
         });
 
         document.addEventListener('click', function (e) {
-          if (!nav.classList.contains('open') &&
-              !navLinks.contains(e.target) &&
-              !menuToggle.contains(e.target)) {
+          if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
             closeMenu();
           }
         });
@@ -1410,7 +1811,169 @@
       }
     }
 
-    /* AIRTABLE CONFIG */
+    /* ============================================================
+       SHIPPING ESTIMATE CALCULATOR
+       ============================================================ */
+    const SHIPPING_CONFIG = {
+      china: {
+        air: { minPerKg: 7, maxPerKg: 10, divisor: 6000 },
+        sea: { minPerCbm: 300, maxPerCbm: 380, minChargeCbm: 0.5 }
+      },
+      usa: {
+        air: { minPerKg: 7, maxPerKg: 10, divisor: 6000 },
+        sea: null
+      },
+      insuranceRate: 0.03
+    };
+
+    function initShippingCalculator() {
+      const originSel = document.getElementById('calc-origin');
+      const methodSel = document.getElementById('calc-method');
+      const weightInput = document.getElementById('calc-weight');
+      const lengthInput = document.getElementById('calc-length');
+      const widthInput = document.getElementById('calc-width');
+      const heightInput = document.getElementById('calc-height');
+      const valueInput = document.getElementById('calc-value');
+
+      const chargeableEl = document.getElementById('calc-chargeable');
+      const shippingRangeEl = document.getElementById('calc-shipping-range');
+      const insuranceEl = document.getElementById('calc-insurance');
+      const totalEl = document.getElementById('calc-total');
+      const waLink = document.getElementById('calc-whatsapp-link');
+
+      if (!originSel || !methodSel) return;
+
+      function num(el) {
+        const v = parseFloat(el ? el.value : '0');
+        return isNaN(v) || v < 0 ? 0 : v;
+      }
+
+      function updateMethodOptions() {
+        const origin = originSel.value;
+        const seaOption = methodSel.querySelector('option[value="sea"]');
+        const hasSea = origin === 'china';
+
+        if (seaOption) {
+          seaOption.disabled = !hasSea;
+          seaOption.hidden = !hasSea;
+        }
+
+        if (!hasSea && methodSel.value === 'sea') {
+          methodSel.value = 'air';
+        }
+      }
+
+      function calculate() {
+        updateMethodOptions();
+
+        const origin = originSel.value;
+        const method = methodSel.value;
+        const weight = num(weightInput);
+        const L = num(lengthInput);
+        const W = num(widthInput);
+        const H = num(heightInput);
+        const itemValue = num(valueInput);
+
+        const rates = SHIPPING_CONFIG[origin] || SHIPPING_CONFIG.china;
+
+        if (method === 'air') {
+          const divisor = rates.air.divisor || 6000;
+          const volumetricKg = (L > 0 && W > 0 && H > 0) ? (L * W * H) / divisor : 0;
+          const chargeableKg = Math.max(weight, volumetricKg);
+
+          if (chargeableKg <= 0) {
+            chargeableEl.textContent = '—';
+            shippingRangeEl.textContent = '—';
+            insuranceEl.textContent = itemValue > 0 ? '$' + (itemValue * SHIPPING_CONFIG.insuranceRate).toFixed(2) : '—';
+            totalEl.textContent = '—';
+            updateWhatsAppLink(origin, method, weight, L, W, H, chargeableKg, '', itemValue);
+            return;
+          }
+
+          const minCost = chargeableKg * rates.air.minPerKg;
+          const maxCost = chargeableKg * rates.air.maxPerKg;
+
+          const insuranceCost = itemValue * SHIPPING_CONFIG.insuranceRate;
+          const totalMin = minCost + insuranceCost;
+          const totalMax = maxCost + insuranceCost;
+
+          chargeableEl.textContent = chargeableKg.toFixed(2) + ' kg';
+          shippingRangeEl.textContent = '$' + minCost.toFixed(2) + ' – $' + maxCost.toFixed(2);
+          insuranceEl.textContent = itemValue > 0 ? '$' + insuranceCost.toFixed(2) + ' (3%)' : '3% of item value';
+          totalEl.textContent = '$' + totalMin.toFixed(2) + ' – $' + totalMax.toFixed(2);
+
+          updateWhatsAppLink(
+            origin, method, weight, L, W, H, chargeableKg,
+            '$' + minCost.toFixed(2) + ' – $' + maxCost.toFixed(2),
+            itemValue,
+            '$' + totalMin.toFixed(2) + ' – $' + totalMax.toFixed(2)
+          );
+        } else if (method === 'sea' && rates.sea) {
+          const cbm = (L > 0 && W > 0 && H > 0) ? (L * W * H) / 1000000 : 0;
+          const chargeableCbm = Math.max(cbm, rates.sea.minChargeCbm);
+
+          if (chargeableCbm <= 0) {
+            chargeableEl.textContent = '—';
+            shippingRangeEl.textContent = '—';
+            totalEl.textContent = '—';
+            return;
+          }
+
+          const minCost = chargeableCbm * rates.sea.minPerCbm;
+          const maxCost = chargeableCbm * rates.sea.maxPerCbm;
+          const insuranceCost = itemValue * SHIPPING_CONFIG.insuranceRate;
+          const totalMin = minCost + insuranceCost;
+          const totalMax = maxCost + insuranceCost;
+
+          chargeableEl.textContent = chargeableCbm.toFixed(2) + ' CBM';
+          shippingRangeEl.textContent = '$' + minCost.toFixed(2) + ' – $' + maxCost.toFixed(2);
+          insuranceEl.textContent = itemValue > 0 ? '$' + insuranceCost.toFixed(2) + ' (3%)' : '3% of item value';
+          totalEl.textContent = '$' + totalMin.toFixed(2) + ' – $' + totalMax.toFixed(2);
+
+          updateWhatsAppLink(
+            origin, method, weight, L, W, H, chargeableCbm,
+            '$' + minCost.toFixed(2) + ' – $' + maxCost.toFixed(2),
+            itemValue,
+            '$' + totalMin.toFixed(2) + ' – $' + totalMax.toFixed(2),
+            true
+          );
+        }
+      }
+
+      function updateWhatsAppLink(origin, method, weight, L, W, H, chargeable, shipRange, itemValue, totalRange, isSea) {
+        if (!waLink) return;
+
+        const originLabel = origin === 'china' ? 'China' : 'USA';
+        const methodLabel = method === 'sea' ? 'Sea Cargo' : 'Air Cargo';
+        const chargeUnit = isSea ? 'CBM' : 'kg';
+
+        let msg = 'Hello Shippera, I would like a shipping quote:\n';
+        msg += 'Origin: ' + originLabel + '\n';
+        msg += 'Method: ' + methodLabel + '\n';
+        if (weight > 0 && !isSea) msg += 'Actual Weight: ' + weight + ' kg\n';
+        if (L > 0 && W > 0 && H > 0) msg += 'Dimensions: ' + L + ' x ' + W + ' x ' + H + ' cm\n';
+        msg += 'Chargeable ' + (isSea ? 'Volume' : 'Weight') + ': ' + chargeable.toFixed(2) + ' ' + chargeUnit + '\n';
+        if (shipRange) msg += 'Estimated Shipping: ' + shipRange + '\n';
+        if (itemValue > 0) msg += 'Item Value: $' + itemValue + ' (Insurance 3%)\n';
+        if (totalRange) msg += 'Estimated Total: ' + totalRange + '\n';
+        msg += 'Erbil delivery fee to be confirmed after arrival.';
+
+        waLink.href = 'https://wa.me/9647505367299?text=' + encodeURIComponent(msg);
+      }
+
+      originSel.addEventListener('change', calculate);
+      methodSel.addEventListener('change', calculate);
+      [weightInput, lengthInput, widthInput, heightInput, valueInput].forEach(function (el) {
+        if (el) el.addEventListener('input', calculate);
+      });
+
+      updateMethodOptions();
+      calculate();
+    }
+
+    /* ============================================================
+       SPARE PARTS FINDER
+       ============================================================ */
     const cfg = window.SHIPPERA_CONFIG || {};
     const DEFAULT_FIELDS = {
       make: 'Make', year: 'Year', model: 'Model', trim: 'Trim',
@@ -1666,32 +2229,16 @@
       );
 
       const HINT_HTML =
-        '<p class="parts-hint" ' +
-        'data-en="Please select your car\'s make, year, model, trim and part type to see available parts." ' +
-        'data-ku="تکایە براند، ساڵ، مۆدێل، جۆر و جۆری پارچەی ئۆتۆمبێلەکەت هەڵبژێرە." ' +
-        'data-ar="يرجى اختيار الماركة والسنة والموديل والفئة ونوع القطعة لعرض القطع المتاحة.">' +
-        'Please select your car\'s make, year, model, trim and part type to see available parts.</p>';
+        '<p class="parts-hint" data-en="Please select your car\'s make, year, model, trim and part type to see available parts." data-ku="تکایە براند، ساڵ، مۆدێل، جۆر و جۆری پارچەی ئۆتۆمبێلەکەت هەڵبژێرە." data-ar="يرجى اختيار الماركة والسنة والموديل والفئة ونوع القطعة لعرض القطع المتاحة.">Please select your car\'s make, year, model, trim and part type to see available parts.</p>';
 
       const SELECT_CATEGORY_HINT =
-        '<p class="parts-hint" ' +
-        'data-en="Now choose a part type above to see available parts." ' +
-        'data-ku="ئێستا جۆری پارچە لە سەرەوە هەڵبژێرە بۆ بینینی پارچە بەردەستەکان." ' +
-        'data-ar="الآن اختر نوع القطعة في الأعلى لعرض القطع المتاحة.">' +
-        'Now choose a part type above to see available parts.</p>';
+        '<p class="parts-hint" data-en="Now choose a part type above to see available parts." data-ku="ئێستا جۆری پارچە لە سەرەوە هەڵبژێرە بۆ بینینی پارچە بەردەستەکان." data-ar="الآن اختر نوع القطعة في الأعلى لعرض القطع المتاحة.">Now choose a part type above to see available parts.</p>';
 
       const EMPTY_HTML =
-        '<p class="parts-empty" ' +
-        'data-en="No parts available for this selection yet. Contact us on WhatsApp and we will help you." ' +
-        'data-ku="هیچ پارچەیەک بۆ ئەم هەڵبژاردنە بەردەست نییە. لە واتساپ پەیوەندیمان پێوە بکە." ' +
-        'data-ar="لا توجد قطع متاحة لهذا الاختيار بعد. تواصل معنا على واتساب وسنساعدك.">' +
-        'No parts available for this selection yet. Contact us on WhatsApp and we will help you.</p>';
+        '<p class="parts-empty" data-en="No parts available for this selection yet. Contact us on WhatsApp and we will help you." data-ku="هیچ پارچەیەک بۆ ئەم هەڵبژاردنە بەردەست نییە. لە واتساپ پەیوەندیمان پێوە بکە." data-ar="لا توجد قطع متاحة لهذا الاختيار بعد. تواصل معنا على واتساب وسنساعدك.">No parts available for this selection yet. Contact us on WhatsApp and we will help you.</p>';
 
       const NO_SEARCH_MATCH_HTML =
-        '<p class="parts-empty" ' +
-        'data-en="No parts found for that part number. Please check the number or contact us on WhatsApp." ' +
-        'data-ku="هیچ پارچەیەک بەو ژمارەیە نەدۆزرایەوە. تکایە ژمارەکە بپشکنە یان لە واتساپ پەیوەندیمان پێوە بکە." ' +
-        'data-ar="لم يتم العثور على قطع بهذا الرقم. يرجى التحقق من الرقم أو التواصل معنا على واتساب.">' +
-        'No parts found for that part number. Please check the number or contact us on WhatsApp.</p>';
+        '<p class="parts-empty" data-en="No parts found for that part number. Please check the number or contact us on WhatsApp." data-ku="هیچ پارچەیەک بەو ژمارەیە نەدۆزرایەوە. تکایە ژمارەکە بپشکنە یان لە واتساپ پەیوەندیمان پێوە بکە." data-ar="لم يتم العثور على قطع بهذا الرقم. يرجى التحقق من الرقم أو التواصل معنا على واتساب.">No parts found for that part number. Please check the number or contact us on WhatsApp.</p>';
 
       function setPlaceholder(select, key) {
         select.innerHTML = '';
@@ -1767,11 +2314,7 @@
         results.innerHTML =
           '<div class="parts-loading">' +
             '<span class="spinner spinner-dark"></span>' +
-            '<span data-en="Loading available parts..." ' +
-                  'data-ku="پارچە بەردەستەکان بار دەکرێن..." ' +
-                  'data-ar="جارٍ تحميل القطع المتاحة...">' +
-              'Loading available parts...' +
-            '</span>' +
+            '<span data-en="Loading available parts..." data-ku="پارچە بەردەستەکان بار دەکرێن..." data-ar="جارٍ تحميل القطع المتاحة...">Loading available parts...</span>' +
           '</div>';
         applyLanguage(currentLang);
       }
@@ -1779,13 +2322,8 @@
       function renderError() {
         results.innerHTML =
           '<div class="parts-error">' +
-            '<p data-en="We could not load the spare parts right now. Please try again or contact us on WhatsApp." ' +
-               'data-ku="ئێمە نەتوانیم پارچەکانی یەدەگ بار بکەین. تکایە دووبارە هەوڵبدە یان لە واتساپ پەیوەندیمان پێوە بکە." ' +
-               'data-ar="تعذر تحميل قطع الغيار حالياً. حاول مرة أخرى أو تواصل معنا على واتساب.">' +
-              'We could not load the spare parts right now. Please try again or contact us on WhatsApp.' +
-            '</p>' +
-            '<button type="button" class="secondary-btn" id="retry-parts-btn" ' +
-              'data-en="Try again" data-ku="دووبارە هەوڵبدە" data-ar="حاول مرة أخرى">Try again</button>' +
+            '<p data-en="We could not load the spare parts right now. Please try again or contact us on WhatsApp." data-ku="ئێمە نەتوانیم پارچەکانی یەدەگ بار بکەین. تکایە دووبارە هەوڵبدە یان لە واتساپ پەیوەندیمان پێوە بکە." data-ar="تعذر تحميل قطع الغيار حالياً. حاول مرة أخرى أو تواصل معنا على واتساب.">We could not load the spare parts right now. Please try again or contact us on WhatsApp.</p>' +
+            '<button type="button" class="secondary-btn" id="retry-parts-btn" data-en="Try again" data-ku="دووبارە هەوڵبدە" data-ar="حاول مرة أخرى">Try again</button>' +
           '</div>';
         applyLanguage(currentLang);
         const retry = document.getElementById('retry-parts-btn');
@@ -1831,9 +2369,7 @@
         const img = document.createElement('img');
         img.alt = part.name;
         img.src = finalSrc;
-        img.addEventListener('error', function () {
-          img.src = PLACEHOLDER_IMG;
-        }, { once: true });
+        img.addEventListener('error', function () { img.src = PLACEHOLDER_IMG; }, { once: true });
         wrapEl.appendChild(img);
       }
 
@@ -1850,24 +2386,17 @@
 
           const imageWrap = document.createElement('div');
           imageWrap.className = 'part-image-wrap';
-          imageWrap.innerHTML =
-            '<div class="part-img-loading">' +
-              '<span class="spinner spinner-dark"></span>' +
-            '</div>';
+          imageWrap.innerHTML = '<div class="part-img-loading"><span class="spinner spinner-dark"></span></div>';
 
           const body = document.createElement('div');
           body.className = 'part-body';
           body.innerHTML =
             '<span class="part-badge">' + escapeHtml(part.condition || 'New') + '</span>' +
             '<h3 class="part-name">' + escapeHtml(part.name) + '</h3>' +
-            '<p class="part-meta">' +
-              escapeHtml(part.make) + ' ' + escapeHtml(part.year) + ' &middot; ' +
-              escapeHtml(part.model) + ' &middot; ' + escapeHtml(part.trim) +
-            '</p>' +
+            '<p class="part-meta">' + escapeHtml(part.make) + ' ' + escapeHtml(part.year) + ' &middot; ' +
+              escapeHtml(part.model) + ' &middot; ' + escapeHtml(part.trim) + '</p>' +
             '<div class="part-price">' + escapeHtml(part.price || 'Ask for price') + '</div>' +
-            '<button type="button" class="order-part-btn" ' +
-              'data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">' +
-              'Order This Part</button>';
+            '<button type="button" class="order-part-btn" data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">Order This Part</button>';
 
           body.querySelector('.order-part-btn').addEventListener('click', function () {
             selectPart(part);
@@ -1908,20 +2437,12 @@
         const nq = normalizePartQuery(raw);
 
         if (!raw || nq.length < 3) {
-          setSearchStatus(
-            currentLang === 'ar' ? 'أدخل 3 أحرف أو أرقام على الأقل للبحث.' :
-            currentLang === 'ku' ? 'تکایە لانیکەم ٣ پیت یان ژمارە بنووسە.' :
-            'Please enter at least 3 characters or digits to search.'
-          );
+          setSearchStatus('Please enter at least 3 characters or digits to search.');
           return;
         }
 
         if (!allParts.length) {
-          setSearchStatus(
-            currentLang === 'ar' ? 'القطع لا تزال قيد التحميل...' :
-            currentLang === 'ku' ? 'پارچەکان هێشتا بار دەکرێن...' :
-            'Parts are still loading, please wait a moment...'
-          );
+          setSearchStatus('Parts are still loading, please wait a moment...');
           return;
         }
 
@@ -1938,21 +2459,12 @@
 
         if (!matches.length) {
           showNoSearchMatch();
-          setSearchStatus(
-            currentLang === 'ar' ? 'لم يتم العثور على نتائج لـ "' + raw + '"' :
-            currentLang === 'ku' ? 'هیچ ئەنجامێک بۆ "' + raw + '" نەدۆزرایەوە' :
-            'No results found for "' + raw + '"'
-          );
+          setSearchStatus('No results found for "' + raw + '"');
           return;
         }
 
         renderParts(matches);
-
-        setSearchStatus(
-          currentLang === 'ar' ? 'تم العثور على ' + matches.length + ' قطعة لـ "' + raw + '"' :
-          currentLang === 'ku' ? matches.length + ' پارچە بۆ "' + raw + '" دۆزرایەوە' :
-          'Found ' + matches.length + ' part(s) for "' + raw + '"'
-        );
+        setSearchStatus('Found ' + matches.length + ' part(s) for "' + raw + '"');
       }
 
       if (partSearchBtn) partSearchBtn.addEventListener('click', runPartNumberSearch);
@@ -2017,8 +2529,7 @@
         if (make && year) {
           const models = uniqueValues(
             allParts.filter(function (p) {
-              return String(p.make) === make &&
-                     getPartYears(p).indexOf(year) !== -1;
+              return String(p.make) === make && getPartYears(p).indexOf(year) !== -1;
             }).map(function (p) { return p.model; })
           ).sort();
           models.forEach(function (model) { modelSel.appendChild(new Option(model, model)); });
@@ -2175,6 +2686,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+      initShippingCalculator();
       initPartsSection();
     });
   </script>
