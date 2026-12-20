@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Admin — Spare Parts</title>
+  <title>Shippera Admin — Spare Parts & Suppliers</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -77,6 +77,8 @@
 
     .btn.primary { background: var(--blue-accent); color: white; }
     .btn.primary:hover { background: #1a6fd8; }
+    .btn.success { background: var(--success-green); color: white; }
+    .btn.success:hover { background: #16763f; }
 
     .btn.ghost { background: transparent; border-color: #cfd6de; color: var(--steel); }
     .btn.ghost:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
@@ -131,6 +133,7 @@
     input[type="password"],
     input[type="search"],
     select,
+    textarea,
     input:not([type]) {
       width: 100%;
       padding: 11px 13px;
@@ -143,7 +146,9 @@
       color: var(--steel);
     }
 
-    input:focus, select:focus {
+    textarea { min-height: 80px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--blue-accent);
       box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
@@ -180,7 +185,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 15px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .stat-card {
@@ -204,6 +209,50 @@
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+
+    /* TABS */
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .admin-tab {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #d7e0ea;
+      background: white;
+      color: var(--steel);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .admin-tab:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+    }
+
+    .admin-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: white;
+    }
+
+    .tab-badge {
+      background: #f4c086;
+      color: #1e2a38;
+      border-radius: 20px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .admin-grid {
@@ -283,7 +332,7 @@
       border: 2px dashed #cfd6de;
       border-radius: 10px;
       background: #f8fafc;
-      min-height: 150px;
+      min-height: 130px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -292,7 +341,7 @@
       overflow: hidden;
       position: relative;
       text-align: center;
-      padding: 12px;
+      padding: 10px;
     }
 
     .image-dropzone:hover,
@@ -308,22 +357,22 @@
       flex-direction: column;
       gap: 4px;
       color: #7b8794;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
-    .image-empty strong { color: var(--navy); font-size: 0.92rem; }
+    .image-empty strong { color: var(--navy); font-size: 0.9rem; }
 
     .image-preview-wrap {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .image-preview-wrap img {
       max-width: 100%;
-      max-height: 190px;
+      max-height: 170px;
       object-fit: contain;
       border-radius: 6px;
       background: white;
@@ -430,6 +479,95 @@
       color: #8a94a0;
     }
 
+    /* SUPPLIER SUBMISSIONS */
+    .submission-card {
+      border: 1px solid #e3eaf2;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #fbfdff;
+    }
+
+    .submission-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .submission-contact {
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .submission-time {
+      font-size: 0.78rem;
+      color: #7b8794;
+    }
+
+    .submission-body {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .submission-photo {
+      width: 160px;
+      height: 130px;
+      border-radius: 10px;
+      background: #f1f5fa;
+      border: 1px solid #e0e9f3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .submission-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .submission-photo span {
+      font-size: 0.76rem;
+      color: #8a94a0;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .submission-fields {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .submission-fields .full {
+      grid-column: 1 / -1;
+    }
+
+    .sub-info-box {
+      background: #f4f8fd;
+      border: 1px solid #e0eaf5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    .submission-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .toast {
       position: fixed;
       bottom: 25px;
@@ -454,6 +592,7 @@
     @media (max-width: 1000px) {
       .admin-grid { grid-template-columns: 1fr; }
       .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .submission-body { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 560px) {
@@ -462,6 +601,7 @@
       .card-head { flex-wrap: wrap; }
       #search-input { width: 100%; }
       .toast { left: 15px; right: 15px; bottom: 15px; }
+      .submission-fields { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -473,6 +613,7 @@
       Shippera Admin
     </a>
     <div class="header-actions">
+      <a href="supplier.html" class="btn ghost" target="_blank">Supplier Form</a>
       <a href="index.html" class="btn ghost">View Website</a>
       <button type="button" id="logout-btn" class="btn ghost" hidden>Sign out</button>
     </div>
@@ -484,8 +625,7 @@
       <div class="card login-card">
         <h1>Admin Sign In</h1>
         <p class="muted">
-          Enter your Airtable Personal Access Token to manage spare parts.
-          Your token is stored only in this browser tab and is never saved to the website files.
+          Enter your Airtable Personal Access Token to manage spare parts and supplier submissions.
         </p>
 
         <form id="login-form" autocomplete="off">
@@ -497,13 +637,9 @@
         <p id="login-error" class="error" hidden></p>
 
         <div class="help">
-          Need a token? Create one at
-          <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a>
-          with:
-          <br />• Scopes: <strong>data.records:read</strong>, <strong>data.records:write</strong>, <strong>data.records:delete</strong>
-          <br />• Access: your Shippera base
-          <br /><br />
-          The table must exist with the field names configured in <strong>config.js</strong>.
+          Token needs scopes:
+          <strong>data.records:read</strong>, <strong>data.records:write</strong>, <strong>data.records:delete</strong>
+          on base <strong>appHSmc6sePFhIcyR</strong>.
         </div>
       </div>
     </section>
@@ -517,122 +653,145 @@
         <div class="stat-card"><span id="stat-years">0</span><small>Years</small></div>
       </div>
 
-      <div class="admin-grid">
-        <!-- ADD / EDIT FORM -->
-        <section class="card form-card">
-          <div class="card-head">
-            <h2 id="form-title">Add New Part</h2>
-            <span id="edit-badge" class="badge" hidden>Editing</span>
-          </div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="tab-btn-parts">Parts Inventory</button>
+        <button type="button" class="admin-tab" id="tab-btn-submissions">
+          Supplier Submissions <span class="tab-badge" id="pending-badge" hidden>0</span>
+        </button>
+      </div>
 
-          <form id="part-form" autocomplete="off">
-            <div class="grid-2">
-              <div>
-                <label for="f-make">Make</label>
-                <input id="f-make" list="makes-list" placeholder="Toyota" required />
-              </div>
-              <div>
-                <label for="f-year">Year</label>
-                <input id="f-year" list="years-list" placeholder="2020" required />
-              </div>
-              <div>
-                <label for="f-model">Model</label>
-                <input id="f-model" list="models-list" placeholder="Camry" required />
-              </div>
-              <div>
-                <label for="f-trim">Trim</label>
-                <input id="f-trim" list="trims-list" placeholder="LE" required />
-              </div>
+      <!-- PARTS INVENTORY PANE -->
+      <div id="parts-pane">
+        <div class="admin-grid">
+          <section class="card form-card">
+            <div class="card-head">
+              <h2 id="form-title">Add New Part</h2>
+              <span id="edit-badge" class="badge" hidden>Editing</span>
             </div>
 
-            <label for="f-category">Part Type</label>
-            <select id="f-category" required>
-              <option value="Headlights">Headlights</option>
-              <option value="Bumpers and other outside parts">Bumpers and other outside parts</option>
-              <option value="Inner parts">Inner parts</option>
-            </select>
-
-            <label for="f-name">Part Name</label>
-            <input id="f-name" placeholder="Right Headlight Assembly (Passenger Side)" required />
-
-            <div class="grid-2">
-              <div>
-                <label for="f-price">Price</label>
-                <input id="f-price" placeholder="$180" />
-              </div>
-              <div>
-                <label for="f-condition">Condition</label>
-                <input id="f-condition" placeholder="New - OEM" />
-              </div>
-            </div>
-
-            <!-- IMAGE PASTE / UPLOAD -->
-            <label>Part Image</label>
-            <div id="image-dropzone" class="image-dropzone" tabindex="0" role="button">
-              <div id="image-empty" class="image-empty">
-                <strong>Paste image (Ctrl+V)</strong>
-                <span>or click to choose a file, or drag &amp; drop</span>
-              </div>
-              <div id="image-preview-wrap" class="image-preview-wrap" hidden>
-                <img id="image-preview" alt="Part preview" />
-                <div class="image-preview-actions">
-                  <button type="button" id="change-image-btn" class="btn tiny ghost">Change</button>
-                  <button type="button" id="remove-image-btn" class="btn tiny danger">Remove</button>
+            <form id="part-form" autocomplete="off">
+              <div class="grid-2">
+                <div>
+                  <label for="f-make">Make</label>
+                  <input id="f-make" list="makes-list" placeholder="Toyota" required />
+                </div>
+                <div>
+                  <label for="f-year">Year</label>
+                  <input id="f-year" list="years-list" placeholder="2020" required />
+                </div>
+                <div>
+                  <label for="f-model">Model</label>
+                  <input id="f-model" list="models-list" placeholder="Camry" required />
+                </div>
+                <div>
+                  <label for="f-trim">Trim</label>
+                  <input id="f-trim" list="trims-list" placeholder="LE" required />
                 </div>
               </div>
+
+              <label for="f-category">Part Type</label>
+              <select id="f-category" required>
+                <option value="Headlights">Headlights</option>
+                <option value="Bumpers and other outside parts">Bumpers and other outside parts</option>
+                <option value="Inner parts">Inner parts</option>
+              </select>
+
+              <label for="f-name">Part Name</label>
+              <input id="f-name" placeholder="Right Headlight Assembly (Passenger Side)" required />
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-price">Price</label>
+                  <input id="f-price" placeholder="$180" />
+                </div>
+                <div>
+                  <label for="f-condition">Condition</label>
+                  <input id="f-condition" placeholder="New - OEM" />
+                </div>
+              </div>
+
+              <label>Part Image</label>
+              <div id="image-dropzone" class="image-dropzone" tabindex="0" role="button">
+                <div id="image-empty" class="image-empty">
+                  <strong>Paste image (Ctrl+V)</strong>
+                  <span>or click to choose a file, or drag &amp; drop</span>
+                </div>
+                <div id="image-preview-wrap" class="image-preview-wrap" hidden>
+                  <img id="image-preview" alt="Part preview" />
+                  <div class="image-preview-actions">
+                    <button type="button" id="change-image-btn" class="btn tiny ghost">Change</button>
+                    <button type="button" id="remove-image-btn" class="btn tiny danger">Remove</button>
+                  </div>
+                </div>
+              </div>
+              <input type="file" id="image-file-input" accept="image/*" hidden />
+
+              <div class="image-url-row">
+                <label for="f-image" class="small-label">Or paste an image URL</label>
+                <input id="f-image" placeholder="https://..." />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="save-btn" class="btn primary">Add Part</button>
+                <button type="button" id="cancel-edit-btn" class="btn ghost" hidden>Cancel</button>
+                <button type="button" id="reset-btn" class="btn ghost">Reset</button>
+              </div>
+
+              <p id="form-msg" class="msg" hidden></p>
+            </form>
+
+            <datalist id="makes-list"></datalist>
+            <datalist id="years-list"></datalist>
+            <datalist id="models-list"></datalist>
+            <datalist id="trims-list"></datalist>
+          </section>
+
+          <section class="card table-card">
+            <div class="card-head">
+              <h2>Existing Parts</h2>
+              <div class="head-tools">
+                <input type="search" id="search-input" placeholder="Search parts..." />
+                <button type="button" id="refresh-btn" class="btn ghost tiny">Refresh</button>
+              </div>
             </div>
-            <input type="file" id="image-file-input" accept="image/*" hidden />
 
-            <div class="image-url-row">
-              <label for="f-image" class="small-label">Or paste an image URL</label>
-              <input id="f-image" placeholder="https://..." />
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Part</th>
+                    <th>Price</th>
+                    <th>Condition</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="parts-tbody"></tbody>
+              </table>
             </div>
 
-            <div class="form-actions">
-              <button type="submit" id="save-btn" class="btn primary">Add Part</button>
-              <button type="button" id="cancel-edit-btn" class="btn ghost" hidden>Cancel</button>
-              <button type="button" id="reset-btn" class="btn ghost">Reset</button>
-            </div>
+            <p id="empty-table" class="empty-table" hidden>
+              No parts yet. Add your first part using the form.
+            </p>
+          </section>
+        </div>
+      </div>
 
-            <p id="form-msg" class="msg" hidden></p>
-          </form>
-
-          <datalist id="makes-list"></datalist>
-          <datalist id="years-list"></datalist>
-          <datalist id="models-list"></datalist>
-          <datalist id="trims-list"></datalist>
-        </section>
-
-        <!-- PARTS TABLE -->
-        <section class="card table-card">
+      <!-- SUPPLIER SUBMISSIONS PANE -->
+      <div id="submissions-pane" hidden>
+        <section class="card">
           <div class="card-head">
-            <h2>Existing Parts</h2>
+            <h2>Pending Supplier Submissions</h2>
             <div class="head-tools">
-              <input type="search" id="search-input" placeholder="Search parts..." />
-              <button type="button" id="refresh-btn" class="btn ghost tiny">Refresh</button>
+              <button type="button" id="refresh-submissions-btn" class="btn ghost tiny">Refresh</button>
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Image</th>
-                  <th>Vehicle</th>
-                  <th>Type</th>
-                  <th>Part</th>
-                  <th>Price</th>
-                  <th>Condition</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="parts-tbody"></tbody>
-            </table>
+          <div id="submissions-list">
+            <p class="empty-table">Loading supplier submissions…</p>
           </div>
-
-          <p id="empty-table" class="empty-table" hidden>
-            No parts yet. Add your first part using the form.
-          </p>
         </section>
       </div>
     </section>
@@ -657,17 +816,25 @@
 
     const API_ROOT = 'https://api.airtable.com/v0';
     const TOKEN_KEY = 'shippera_admin_pat';
+    const SUPPLIER_TABLE = 'Supplier_Submissions';
 
     let token = sessionStorage.getItem(TOKEN_KEY) || '';
     let parts = [];
+    let submissions = [];
     let editingId = null;
     let busy = false;
     let tableLoading = false;
+    let submissionsLoading = false;
     let toastTimer = null;
 
-    /* Image state */
+    /* Image state for main Parts form */
     let currentImageValue = '';
     let imageProcessing = false;
+
+    /* Supplier override images + compressed cache */
+    const submissionOverrideImages = {};
+    const submissionCompressedCache = {};
+    let activePasteSubmissionId = null;
 
     /* ---------- DOM ---------- */
     const loginView = document.getElementById('login-view');
@@ -677,6 +844,12 @@
     const loginBtn = document.getElementById('login-btn');
     const loginError = document.getElementById('login-error');
     const logoutBtn = document.getElementById('logout-btn');
+
+    const tabBtnParts = document.getElementById('tab-btn-parts');
+    const tabBtnSubmissions = document.getElementById('tab-btn-submissions');
+    const pendingBadge = document.getElementById('pending-badge');
+    const partsPane = document.getElementById('parts-pane');
+    const submissionsPane = document.getElementById('submissions-pane');
 
     const partForm = document.getElementById('part-form');
     const formTitle = document.getElementById('form-title');
@@ -697,9 +870,12 @@
     const statModels = document.getElementById('stat-models');
     const statYears = document.getElementById('stat-years');
 
+    const submissionsList = document.getElementById('submissions-list');
+    const refreshSubmissionsBtn = document.getElementById('refresh-submissions-btn');
+
     const toastEl = document.getElementById('toast');
 
-    /* Image DOM */
+    /* Image DOM (Parts form) */
     const imageDropzone = document.getElementById('image-dropzone');
     const imageEmpty = document.getElementById('image-empty');
     const imagePreviewWrap = document.getElementById('image-preview-wrap');
@@ -735,6 +911,14 @@
       return '';
     }
 
+    function attachmentUrl(val) {
+      if (Array.isArray(val) && val.length) {
+        const first = val[0];
+        if (first && typeof first === 'object' && first.url) return String(first.url).trim();
+      }
+      return '';
+    }
+
     function cleanCategory(raw) {
       const s = String(raw || '').trim();
       if (!s) return 'Headlights';
@@ -754,10 +938,13 @@
       return !!(cfg.baseId && cfg.tableName);
     }
 
-    function apiUrl(recordId) {
-      const base = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
-                   encodeURIComponent(cfg.tableName);
+    function tableUrl(tableName, recordId) {
+      const base = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' + encodeURIComponent(tableName);
       return recordId ? base + '/' + encodeURIComponent(recordId) : base;
+    }
+
+    function apiUrl(recordId) {
+      return tableUrl(cfg.tableName, recordId);
     }
 
     function toast(message, type) {
@@ -768,7 +955,7 @@
       toastTimer = setTimeout(function () {
         toastEl.className = 'toast';
         toastEl.hidden = true;
-      }, 3000);
+      }, 3200);
     }
 
     function setLoginError(msg) {
@@ -866,6 +1053,14 @@
       }
     }
 
+    async function fetchAttachmentAndCompress(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Could not download supplier photo.');
+      const blob = await res.blob();
+      const file = new File([blob], 'supplier-photo.jpg', { type: blob.type || 'image/jpeg' });
+      return await compressImageFile(file);
+    }
+
     /* ---------- AIRTABLE REQUEST ---------- */
     async function requestAirtable(url, options, authToken) {
       const opts = options || {};
@@ -890,10 +1085,10 @@
           msg = 'Invalid token or insufficient permissions.';
         }
         if (res.status === 404) {
-          msg = 'Base or table not found. Check config.js and the table name.';
+          msg = 'Base or table not found. Check config.js and table names.';
         }
         if (res.status === 422) {
-          msg = msg + ' Check that your Airtable field names match config.js.';
+          msg = msg + ' Check that field names match Airtable.';
         }
         throw new Error(msg);
       }
@@ -909,6 +1104,7 @@
       await requestAirtable(apiUrl() + '?maxRecords=1', {}, t);
     }
 
+    /* ---------- PARTS ---------- */
     function recordToPart(rec) {
       const f = rec.fields || {};
       function get(key) { return f[F[key]]; }
@@ -987,6 +1183,21 @@
       loginView.hidden = false;
       adminView.hidden = true;
       logoutBtn.hidden = true;
+    }
+
+    function switchTab(tab) {
+      if (tab === 'submissions') {
+        tabBtnParts.classList.remove('active');
+        tabBtnSubmissions.classList.add('active');
+        partsPane.hidden = true;
+        submissionsPane.hidden = false;
+        if (!submissions.length) loadSubmissions();
+      } else {
+        tabBtnSubmissions.classList.remove('active');
+        tabBtnParts.classList.add('active');
+        submissionsPane.hidden = true;
+        partsPane.hidden = false;
+      }
     }
 
     function resetFormState() {
@@ -1185,6 +1396,297 @@
       }
     }
 
+    /* ---------- SUPPLIER SUBMISSIONS ---------- */
+    function updatePendingBadge() {
+      const pendingCount = submissions.filter(function (s) {
+        const st = String(s.status || 'Pending').toLowerCase();
+        return st === 'pending' || st === '';
+      }).length;
+
+      if (pendingCount > 0) {
+        pendingBadge.textContent = String(pendingCount);
+        pendingBadge.hidden = false;
+      } else {
+        pendingBadge.hidden = true;
+      }
+    }
+
+    async function fetchPendingSubmissions() {
+      let records = [];
+      let offset;
+      let guard = 0;
+
+      do {
+        let url = tableUrl(SUPPLIER_TABLE) + '?pageSize=100';
+        if (offset) url += '&offset=' + encodeURIComponent(offset);
+
+        const data = await requestAirtable(url);
+        records = records.concat(data.records || []);
+        offset = data.offset;
+        guard++;
+      } while (offset && guard < 50);
+
+      return records.map(function (rec) {
+        const f = rec.fields || {};
+        return {
+          id: rec.id,
+          contact: String(f['Contact'] || '').trim(),
+          partInfo: String(f['Part Info'] || '').trim(),
+          category: cleanCategory(f['Category']),
+          price: String(f['Price'] || '').trim(),
+          status: String(f['Status'] || 'Pending').trim(),
+          photoUrl: attachmentUrl(f['Photo'])
+        };
+      }).filter(function (s) {
+        return s.status.toLowerCase() === 'pending';
+      });
+    }
+
+    async function loadSubmissions() {
+      if (submissionsLoading) return;
+      submissionsLoading = true;
+      if (refreshSubmissionsBtn) refreshSubmissionsBtn.disabled = true;
+
+      submissionsList.innerHTML = '<p class="empty-table">Loading supplier submissions…</p>';
+
+      try {
+        submissions = await fetchPendingSubmissions();
+        updatePendingBadge();
+        renderSubmissions();
+        // Pre-compress supplier photos in background for quick preview/approval
+        submissions.forEach(function (sub) {
+          if (sub.photoUrl && !submissionCompressedCache[sub.id]) {
+            fetchAttachmentAndCompress(sub.photoUrl).then(function (dataUrl) {
+              submissionCompressedCache[sub.id] = dataUrl;
+              const img = document.getElementById('sub-preview-' + sub.id);
+              if (img && !submissionOverrideImages[sub.id]) {
+                img.src = dataUrl;
+                img.style.display = 'block';
+                const ph = document.getElementById('sub-photo-placeholder-' + sub.id);
+                if (ph) ph.style.display = 'none';
+              }
+            }).catch(function () {});
+          }
+        });
+      } catch (err) {
+        submissionsList.innerHTML =
+          '<p class="empty-table">Could not load supplier submissions: ' +
+          escapeHtml(err.message) + '</p>';
+        toast('Could not load submissions: ' + err.message, 'error');
+      } finally {
+        submissionsLoading = false;
+        if (refreshSubmissionsBtn) refreshSubmissionsBtn.disabled = false;
+      }
+    }
+
+    function renderSubmissions() {
+      if (!submissions.length) {
+        submissionsList.innerHTML = '<p class="empty-table">No pending supplier submissions.</p>';
+        return;
+      }
+
+      submissionsList.innerHTML = submissions.map(function (sub) {
+        const cached = submissionCompressedCache[sub.id];
+        const override = submissionOverrideImages[sub.id];
+        const previewSrc = override || cached || sub.photoUrl || '';
+        const nameDefault = sub.partInfo ? sub.partInfo.slice(0, 180) : '';
+
+        return '<div class="submission-card" data-sub-id="' + escapeHtml(sub.id) + '">' +
+          '<div class="submission-top">' +
+            '<div class="submission-contact">' + escapeHtml(sub.contact || 'Unknown contact') + '</div>' +
+            '<div class="submission-time">Status: Pending · Suggested Price: ' + escapeHtml(sub.price || '—') + '</div>' +
+          '</div>' +
+          '<div class="sub-info-box"><strong>Supplier Part Info:</strong><br>' + escapeHtml(sub.partInfo || '—') + '</div>' +
+          '<div class="submission-body">' +
+            '<div class="submission-photo">' +
+              (previewSrc
+                ? '<img id="sub-preview-' + escapeHtml(sub.id) + '" src="' + escapeHtml(previewSrc) + '" alt="Supplier photo" />' +
+                  '<span id="sub-photo-placeholder-' + escapeHtml(sub.id) + '" style="display:none">No photo</span>'
+                : '<span id="sub-photo-placeholder-' + escapeHtml(sub.id) + '">No photo uploaded</span>') +
+            '</div>' +
+            '<div class="submission-fields">' +
+              '<div>' +
+                '<label>Make</label>' +
+                '<input type="text" class="sub-make" placeholder="Toyota" />' +
+              '</div>' +
+              '<div>' +
+                '<label>Year</label>' +
+                '<input type="text" class="sub-year" placeholder="2020" />' +
+              '</div>' +
+              '<div>' +
+                '<label>Model</label>' +
+                '<input type="text" class="sub-model" placeholder="Camry" />' +
+              '</div>' +
+              '<div>' +
+                '<label>Trim</label>' +
+                '<input type="text" class="sub-trim" placeholder="LE" />' +
+              '</div>' +
+              '<div class="full">' +
+                '<label>Part Type</label>' +
+                '<select class="sub-category">' +
+                  '<option value="Headlights"' + (sub.category === 'Headlights' ? ' selected' : '') + '>Headlights</option>' +
+                  '<option value="Bumpers and other outside parts"' + (sub.category === 'Bumpers and other outside parts' ? ' selected' : '') + '>Bumpers and other outside parts</option>' +
+                  '<option value="Inner parts"' + (sub.category === 'Inner parts' ? ' selected' : '') + '>Inner parts</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="full">' +
+                '<label>Part Name</label>' +
+                '<input type="text" class="sub-name" value="' + escapeHtml(nameDefault) + '" placeholder="Right Headlight Assembly (6311...)" />' +
+              '</div>' +
+              '<div>' +
+                '<label>Final Price</label>' +
+                '<input type="text" class="sub-price" value="' + escapeHtml(sub.price || '') + '" placeholder="$180" />' +
+              '</div>' +
+              '<div>' +
+                '<label>Condition</label>' +
+                '<input type="text" class="sub-condition" value="New" placeholder="New - OEM" />' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="submission-actions">' +
+            '<label class="btn tiny ghost" style="margin:0; cursor:pointer;">Upload/Paste Photo' +
+              '<input type="file" class="sub-photo-input" accept="image/*" hidden />' +
+            '</label>' +
+            '<button type="button" class="btn danger sub-reject-btn">Reject</button>' +
+            '<button type="button" class="btn success sub-approve-btn">Approve & Publish to Parts</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      // Wire per-submission image upload/paste + reject + approve
+      submissionsList.querySelectorAll('.submission-card').forEach(function (card) {
+        const subId = card.dataset.subId;
+        const photoInput = card.querySelector('.sub-photo-input');
+        const previewImg = card.querySelector('#sub-preview-' + subId);
+        const placeholder = card.querySelector('#sub-photo-placeholder-' + subId);
+
+        if (photoInput) {
+          photoInput.addEventListener('change', async function () {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) return;
+            try {
+              const dataUrl = await compressImageFile(file);
+              submissionOverrideImages[subId] = dataUrl;
+              if (previewImg) {
+                previewImg.src = dataUrl;
+                previewImg.style.display = 'block';
+              }
+              if (placeholder) placeholder.style.display = 'none';
+              toast('Photo updated for this submission.', 'success');
+            } catch (err) {
+              toast('Could not process photo: ' + err.message, 'error');
+            } finally {
+              photoInput.value = '';
+            }
+          });
+        }
+
+        // allow focus on card for Ctrl+V paste
+        card.addEventListener('click', function () {
+          activePasteSubmissionId = subId;
+        });
+
+        const rejectBtn = card.querySelector('.sub-reject-btn');
+        if (rejectBtn) {
+          rejectBtn.addEventListener('click', function () {
+            rejectSubmission(subId, rejectBtn);
+          });
+        }
+
+        const approveBtn = card.querySelector('.sub-approve-btn');
+        if (approveBtn) {
+          approveBtn.addEventListener('click', function () {
+            approveSubmission(subId, card, approveBtn);
+          });
+        }
+      });
+    }
+
+    async function rejectSubmission(id, btn) {
+      if (btn) btn.disabled = true;
+      try {
+        await requestAirtable(tableUrl(SUPPLIER_TABLE, id), {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: { Status: 'Rejected' }, typecast: true })
+        });
+        toast('Submission rejected.', 'success');
+        submissions = submissions.filter(function (s) { return s.id !== id; });
+        updatePendingBadge();
+        renderSubmissions();
+      } catch (err) {
+        toast('Reject failed: ' + err.message, 'error');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function approveSubmission(id, card, btn) {
+      if (!card) return;
+      const make = card.querySelector('.sub-make').value.trim();
+      const year = card.querySelector('.sub-year').value.trim();
+      const model = card.querySelector('.sub-model').value.trim();
+      const trim = card.querySelector('.sub-trim').value.trim();
+      const category = card.querySelector('.sub-category').value;
+      const name = card.querySelector('.sub-name').value.trim();
+      const price = card.querySelector('.sub-price').value.trim();
+      const condition = card.querySelector('.sub-condition').value.trim() || 'New';
+
+      if (!make || !year || !model || !trim || !name) {
+        toast('Please fill Make, Year, Model, Trim, and Part Name before approving.', 'error');
+        return;
+      }
+
+      const sub = submissions.find(function (s) { return s.id === id; });
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Publishing…';
+      }
+
+      try {
+        let finalImage = submissionOverrideImages[id] || submissionCompressedCache[id] || '';
+        if (!finalImage && sub && sub.photoUrl) {
+          try {
+            finalImage = await fetchAttachmentAndCompress(sub.photoUrl);
+            submissionCompressedCache[id] = finalImage;
+          } catch (e) {
+            console.warn('Could not compress supplier photo:', e);
+          }
+        }
+
+        const newPart = {
+          make: make,
+          year: year,
+          model: model,
+          trim: trim,
+          category: category,
+          name: name,
+          price: price,
+          condition: condition,
+          image: finalImage
+        };
+
+        // 1) Create in Parts
+        await createPart(newPart);
+
+        // 2) Mark submission Approved
+        await requestAirtable(tableUrl(SUPPLIER_TABLE, id), {
+          method: 'PATCH',
+          body: JSON.stringify({ fields: { Status: 'Approved' }, typecast: true })
+        });
+
+        toast('Approved & published to Parts.', 'success');
+        submissions = submissions.filter(function (s) { return s.id !== id; });
+        updatePendingBadge();
+        renderSubmissions();
+        loadParts();
+      } catch (err) {
+        toast('Approve failed: ' + err.message, 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Approve & Publish to Parts';
+        }
+      }
+    }
+
     /* ---------- LOGIN / SESSION ---------- */
     async function startSessionWithToken(t) {
       setLoginError('');
@@ -1198,6 +1700,7 @@
         tokenInput.value = '';
         showAdminView();
         await loadParts();
+        loadSubmissions();
       } catch (err) {
         token = '';
         sessionStorage.removeItem(TOKEN_KEY);
@@ -1213,20 +1716,23 @@
       token = '';
       sessionStorage.removeItem(TOKEN_KEY);
       parts = [];
+      submissions = [];
       editingId = null;
 
       tbody.innerHTML = '';
       emptyTable.hidden = true;
       searchInput.value = '';
+      submissionsList.innerHTML = '';
 
       updateStats();
       updateDatalists();
+      updatePendingBadge();
       resetFormState();
       showLoginView();
       setLoginError('');
     }
 
-    /* ---------- IMAGE EVENTS ---------- */
+    /* ---------- IMAGE EVENTS (Parts form) ---------- */
     imageDropzone.addEventListener('click', function (e) {
       if (e.target === changeImageBtn || e.target === removeImageBtn) return;
       imageFileInput.click();
@@ -1272,6 +1778,7 @@
       if (file) handleImageFile(file);
     });
 
+    // Paste image: if a supplier card is active and submissions tab visible -> use override; else main form
     document.addEventListener('paste', function (e) {
       if (adminView.hidden) return;
       const items = e.clipboardData && e.clipboardData.items;
@@ -1280,7 +1787,28 @@
       for (let i = 0; i < items.length; i++) {
         if (items[i].type && items[i].type.indexOf('image/') === 0) {
           const file = items[i].getAsFile();
-          if (file) {
+          if (!file) continue;
+
+          if (!submissionsPane.hidden && activePasteSubmissionId) {
+            e.preventDefault();
+            compressImageFile(file).then(function (dataUrl) {
+              const id = activePasteSubmissionId;
+              submissionOverrideImages[id] = dataUrl;
+              const img = document.getElementById('sub-preview-' + id);
+              const ph = document.getElementById('sub-photo-placeholder-' + id);
+              if (img) {
+                img.src = dataUrl;
+                img.style.display = 'block';
+              }
+              if (ph) ph.style.display = 'none';
+              toast('Pasted photo applied to supplier submission.', 'success');
+            }).catch(function (err) {
+              toast('Could not process pasted image: ' + err.message, 'error');
+            });
+            return;
+          }
+
+          if (!partsPane.hidden) {
             e.preventDefault();
             handleImageFile(file);
             return;
@@ -1305,6 +1833,9 @@
     });
 
     logoutBtn.addEventListener('click', logout);
+
+    tabBtnParts.addEventListener('click', function () { switchTab('parts'); });
+    tabBtnSubmissions.addEventListener('click', function () { switchTab('submissions'); });
 
     partForm.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -1356,6 +1887,9 @@
 
     searchInput.addEventListener('input', renderTable);
     refreshBtn.addEventListener('click', loadParts);
+    if (refreshSubmissionsBtn) {
+      refreshSubmissionsBtn.addEventListener('click', loadSubmissions);
+    }
 
     if (token) {
       startSessionWithToken(token);
