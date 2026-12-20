@@ -560,6 +560,62 @@
       white-space: pre-wrap;
     }
 
+    .compat-box {
+      background: #eef6ff;
+      border: 1px solid #cfe0f5;
+    }
+
+    .compat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .compat-chip {
+      background: #ffffff;
+      border: 1px solid #b9d3f2;
+      color: #1e2a38;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .compat-chip:hover {
+      background: #2f80ed;
+      color: #ffffff;
+      border-color: #2f80ed;
+    }
+
+    .compat-all-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .compat-all-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--blue-accent);
+      margin-top: 2px;
+    }
+
+    .compat-hint {
+      font-size: 0.76rem;
+      color: #667586;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
     .submission-actions {
       display: flex;
       gap: 10px;
@@ -827,16 +883,13 @@
     let submissionsLoading = false;
     let toastTimer = null;
 
-    /* Image state for main Parts form */
     let currentImageValue = '';
     let imageProcessing = false;
 
-    /* Supplier override images + compressed cache */
     const submissionOverrideImages = {};
     const submissionCompressedCache = {};
     let activePasteSubmissionId = null;
 
-    /* ---------- DOM ---------- */
     const loginView = document.getElementById('login-view');
     const adminView = document.getElementById('admin-view');
     const loginForm = document.getElementById('login-form');
@@ -875,7 +928,6 @@
 
     const toastEl = document.getElementById('toast');
 
-    /* Image DOM (Parts form) */
     const imageDropzone = document.getElementById('image-dropzone');
     const imageEmpty = document.getElementById('image-empty');
     const imagePreviewWrap = document.getElementById('image-preview-wrap');
@@ -885,7 +937,6 @@
     const removeImageBtn = document.getElementById('remove-image-btn');
     const fImageInput = document.getElementById('f-image');
 
-    /* ---------- HELPERS ---------- */
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -974,7 +1025,6 @@
       formMsg.hidden = false;
     }
 
-    /* ---------- IMAGE PASTE / COMPRESS ---------- */
     function setImagePreview(src) {
       currentImageValue = src || '';
       if (!src) {
@@ -1061,7 +1111,6 @@
       return await compressImageFile(file);
     }
 
-    /* ---------- AIRTABLE REQUEST ---------- */
     async function requestAirtable(url, options, authToken) {
       const opts = options || {};
       const auth = authToken || token;
@@ -1104,7 +1153,6 @@
       await requestAirtable(apiUrl() + '?maxRecords=1', {}, t);
     }
 
-    /* ---------- PARTS ---------- */
     function recordToPart(rec) {
       const f = rec.fields || {};
       function get(key) { return f[F[key]]; }
@@ -1172,7 +1220,6 @@
       return requestAirtable(apiUrl(id), { method: 'DELETE' });
     }
 
-    /* ---------- VIEWS ---------- */
     function showAdminView() {
       loginView.hidden = true;
       adminView.hidden = false;
@@ -1396,7 +1443,6 @@
       }
     }
 
-    /* ---------- SUPPLIER SUBMISSIONS ---------- */
     function updatePendingBadge() {
       const pendingCount = submissions.filter(function (s) {
         const st = String(s.status || 'Pending').toLowerCase();
@@ -1409,6 +1455,38 @@
       } else {
         pendingBadge.hidden = true;
       }
+    }
+
+    function toArrayField(val) {
+      if (Array.isArray(val)) {
+        return val.map(function (v) { return String(v).trim(); }).filter(Boolean);
+      }
+      if (typeof val === 'string' && val.trim()) {
+        return val.split(/[,\/]/).map(function (v) { return v.trim(); }).filter(Boolean);
+      }
+      return [];
+    }
+
+    function buildCarPairs(makes, models) {
+      const mks = makes.slice();
+      const mds = models.slice();
+      if (!mks.length && !mds.length) return [];
+      if (mks.length && !mds.length) return mks.map(function (m) { return { make: m, model: '' }; });
+      if (mks.length === 1 && mds.length >= 1) {
+        return mds.map(function (m) { return { make: mks[0], model: m }; });
+      }
+      if (mds.length === 1 && mks.length >= 1) {
+        return mks.map(function (m) { return { make: m, model: mds[0] }; });
+      }
+      const count = Math.max(mks.length, mds.length);
+      const pairs = [];
+      for (let i = 0; i < count; i++) {
+        pairs.push({
+          make: mks[i] || mks[0] || '',
+          model: mds[i] || mds[0] || ''
+        });
+      }
+      return pairs;
     }
 
     async function fetchPendingSubmissions() {
@@ -1435,7 +1513,10 @@
           category: cleanCategory(f['Category']),
           price: String(f['Price'] || '').trim(),
           status: String(f['Status'] || 'Pending').trim(),
-          photoUrl: attachmentUrl(f['Photo'])
+          photoUrl: attachmentUrl(f['Photo']),
+          carMakeList: toArrayField(f['Car Make']),
+          carModelList: toArrayField(f['Car Model']),
+          carYear: String(f['Car Year'] || '').trim()
         };
       }).filter(function (s) {
         return s.status.toLowerCase() === 'pending';
@@ -1453,7 +1534,6 @@
         submissions = await fetchPendingSubmissions();
         updatePendingBadge();
         renderSubmissions();
-        // Pre-compress supplier photos in background for quick preview/approval
         submissions.forEach(function (sub) {
           if (sub.photoUrl && !submissionCompressedCache[sub.id]) {
             fetchAttachmentAndCompress(sub.photoUrl).then(function (dataUrl) {
@@ -1491,12 +1571,44 @@
         const previewSrc = override || cached || sub.photoUrl || '';
         const nameDefault = sub.partInfo ? sub.partInfo.slice(0, 180) : '';
 
+        const makesText = sub.carMakeList.length ? sub.carMakeList.join(', ') : 'Not selected';
+        const modelsText = sub.carModelList.length ? sub.carModelList.join(', ') : 'Not typed';
+
+        const makesChips = sub.carMakeList.map(function (m) {
+          return '<button type="button" class="compat-chip" data-chip-make="' + escapeHtml(m) + '">' + escapeHtml(m) + '</button>';
+        }).join('');
+        const modelsChips = sub.carModelList.map(function (m) {
+          return '<button type="button" class="compat-chip" data-chip-model="' + escapeHtml(m) + '">' + escapeHtml(m) + '</button>';
+        }).join('');
+
+        const multiCount = Math.max(sub.carMakeList.length, sub.carModelList.length);
+        const showMultiCheckbox = multiCount > 1;
+        const pairs = buildCarPairs(sub.carMakeList, sub.carModelList);
+        const pairsText = pairs.map(function (p) { return (p.make + ' ' + p.model).trim(); }).join(' · ');
+
         return '<div class="submission-card" data-sub-id="' + escapeHtml(sub.id) + '">' +
           '<div class="submission-top">' +
             '<div class="submission-contact">' + escapeHtml(sub.contact || 'Unknown contact') + '</div>' +
             '<div class="submission-time">Status: Pending · Suggested Price: ' + escapeHtml(sub.price || '—') + '</div>' +
           '</div>' +
           '<div class="sub-info-box"><strong>Supplier Part Info:</strong><br>' + escapeHtml(sub.partInfo || '—') + '</div>' +
+          '<div class="sub-info-box compat-box">' +
+            '<strong>Supplier Compatible Cars:</strong><br>' +
+            'Make: <em>' + escapeHtml(makesText) + '</em> · ' +
+            'Model: <em>' + escapeHtml(modelsText) + '</em> · ' +
+            'Year: <em>' + escapeHtml(sub.carYear || '—') + '</em>' +
+            ((makesChips || modelsChips)
+              ? '<div class="compat-chips">' + makesChips + modelsChips + '</div>'
+              : '') +
+            (showMultiCheckbox
+              ? '<label class="compat-all-row">' +
+                  '<input type="checkbox" class="sub-publish-all" checked />' +
+                  '<span>Create a separate Parts entry for each selected car' +
+                  (pairsText ? ' (' + escapeHtml(pairsText) + ')' : '') + '</span>' +
+                '</label>' +
+                '<div class="compat-hint">If Car Model is empty, type it below — it will be applied to every selected Make.</div>'
+              : '') +
+          '</div>' +
           '<div class="submission-body">' +
             '<div class="submission-photo">' +
               (previewSrc
@@ -1507,15 +1619,15 @@
             '<div class="submission-fields">' +
               '<div>' +
                 '<label>Make</label>' +
-                '<input type="text" class="sub-make" placeholder="Toyota" />' +
+                '<input type="text" class="sub-make" value="' + escapeHtml(sub.carMakeList[0] || '') + '" placeholder="Toyota" />' +
               '</div>' +
               '<div>' +
                 '<label>Year</label>' +
-                '<input type="text" class="sub-year" placeholder="2020" />' +
+                '<input type="text" class="sub-year" value="' + escapeHtml(sub.carYear || '') + '" placeholder="2020" />' +
               '</div>' +
               '<div>' +
                 '<label>Model</label>' +
-                '<input type="text" class="sub-model" placeholder="Camry" />' +
+                '<input type="text" class="sub-model" value="' + escapeHtml(sub.carModelList[0] || '') + '" placeholder="Camry" />' +
               '</div>' +
               '<div>' +
                 '<label>Trim</label>' +
@@ -1553,12 +1665,13 @@
         '</div>';
       }).join('');
 
-      // Wire per-submission image upload/paste + reject + approve
       submissionsList.querySelectorAll('.submission-card').forEach(function (card) {
         const subId = card.dataset.subId;
         const photoInput = card.querySelector('.sub-photo-input');
         const previewImg = card.querySelector('#sub-preview-' + subId);
         const placeholder = card.querySelector('#sub-photo-placeholder-' + subId);
+        const makeInput = card.querySelector('.sub-make');
+        const modelInput = card.querySelector('.sub-model');
 
         if (photoInput) {
           photoInput.addEventListener('change', async function () {
@@ -1581,7 +1694,19 @@
           });
         }
 
-        // allow focus on card for Ctrl+V paste
+        card.querySelectorAll('.compat-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            if (chip.dataset.chipMake && makeInput) {
+              makeInput.value = chip.dataset.chipMake;
+              makeInput.focus();
+            }
+            if (chip.dataset.chipModel && modelInput) {
+              modelInput.value = chip.dataset.chipModel;
+              modelInput.focus();
+            }
+          });
+        });
+
         card.addEventListener('click', function () {
           activePasteSubmissionId = subId;
         });
@@ -1621,21 +1746,38 @@
 
     async function approveSubmission(id, card, btn) {
       if (!card) return;
-      const make = card.querySelector('.sub-make').value.trim();
+      const sub = submissions.find(function (s) { return s.id === id; });
+
+      const makeInput = card.querySelector('.sub-make').value.trim();
       const year = card.querySelector('.sub-year').value.trim();
-      const model = card.querySelector('.sub-model').value.trim();
-      const trim = card.querySelector('.sub-trim').value.trim();
+      const modelInput = card.querySelector('.sub-model').value.trim();
+      const trim = card.querySelector('.sub-trim').value.trim() || 'Standard';
       const category = card.querySelector('.sub-category').value;
       const name = card.querySelector('.sub-name').value.trim();
       const price = card.querySelector('.sub-price').value.trim();
       const condition = card.querySelector('.sub-condition').value.trim() || 'New';
 
-      if (!make || !year || !model || !trim || !name) {
-        toast('Please fill Make, Year, Model, Trim, and Part Name before approving.', 'error');
+      const publishAllCheckbox = card.querySelector('.sub-publish-all');
+      const hasMultipleCars = sub && (sub.carMakeList.length > 1 || sub.carModelList.length > 1);
+      const shouldPublishAll = publishAllCheckbox && publishAllCheckbox.checked && hasMultipleCars;
+
+      let carPairs = [];
+      if (shouldPublishAll) {
+        const supplierMakes = sub.carMakeList || [];
+        const supplierModels = sub.carModelList || [];
+        const effectiveMakes = supplierMakes.length ? supplierMakes : (makeInput ? [makeInput] : []);
+        const effectiveModels = supplierModels.length ? supplierModels : (modelInput ? [modelInput] : []);
+        carPairs = buildCarPairs(effectiveMakes, effectiveModels);
+      } else {
+        carPairs = [{ make: makeInput, model: modelInput }];
+      }
+
+      const validPairs = carPairs.filter(function (p) { return p.make && p.model; });
+      if (!validPairs.length || !year || !name) {
+        toast('Please fill Make, Model, Year, and Part Name before approving.', 'error');
         return;
       }
 
-      const sub = submissions.find(function (s) { return s.id === id; });
       if (btn) {
         btn.disabled = true;
         btn.textContent = 'Publishing…';
@@ -1652,28 +1794,27 @@
           }
         }
 
-        const newPart = {
-          make: make,
-          year: year,
-          model: model,
-          trim: trim,
-          category: category,
-          name: name,
-          price: price,
-          condition: condition,
-          image: finalImage
-        };
+        for (let i = 0; i < validPairs.length; i++) {
+          const pair = validPairs[i];
+          await createPart({
+            make: pair.make,
+            year: year,
+            model: pair.model,
+            trim: trim,
+            category: category,
+            name: name,
+            price: price,
+            condition: condition,
+            image: finalImage
+          });
+        }
 
-        // 1) Create in Parts
-        await createPart(newPart);
-
-        // 2) Mark submission Approved
         await requestAirtable(tableUrl(SUPPLIER_TABLE, id), {
           method: 'PATCH',
           body: JSON.stringify({ fields: { Status: 'Approved' }, typecast: true })
         });
 
-        toast('Approved & published to Parts.', 'success');
+        toast('Approved: ' + validPairs.length + ' part entry(ies) published to Parts.', 'success');
         submissions = submissions.filter(function (s) { return s.id !== id; });
         updatePendingBadge();
         renderSubmissions();
@@ -1687,7 +1828,6 @@
       }
     }
 
-    /* ---------- LOGIN / SESSION ---------- */
     async function startSessionWithToken(t) {
       setLoginError('');
       loginBtn.disabled = true;
@@ -1732,7 +1872,6 @@
       setLoginError('');
     }
 
-    /* ---------- IMAGE EVENTS (Parts form) ---------- */
     imageDropzone.addEventListener('click', function (e) {
       if (e.target === changeImageBtn || e.target === removeImageBtn) return;
       imageFileInput.click();
@@ -1778,7 +1917,6 @@
       if (file) handleImageFile(file);
     });
 
-    // Paste image: if a supplier card is active and submissions tab visible -> use override; else main form
     document.addEventListener('paste', function (e) {
       if (adminView.hidden) return;
       const items = e.clipboardData && e.clipboardData.items;
@@ -1821,7 +1959,6 @@
       setImagePreview(fImageInput.value.trim());
     });
 
-    /* ---------- EVENT LISTENERS ---------- */
     loginForm.addEventListener('submit', function (e) {
       e.preventDefault();
       const t = tokenInput.value.trim();
@@ -1885,6 +2022,7 @@
       }
     });
 
+    searchInput.addEventListener('click', function () {});
     searchInput.addEventListener('input', renderTable);
     refreshBtn.addEventListener('click', loadParts);
     if (refreshSubmissionsBtn) {
