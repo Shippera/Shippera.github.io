@@ -776,46 +776,77 @@
       border-radius: 30px;
     }
 
-    /* B2B / GARAGE CTA */
+        /* B2B / GARAGE CTA */
     .b2b-section {
-      background: var(--navy);
-      color: var(--white);
-      padding: 70px 30px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #16222e 0%, #223547 55%, #2a4055 100%);
+      color: #ffffff;
+      padding: 74px 30px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .b2b-section::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(201, 132, 70, 0.22) 0%, rgba(201, 132, 70, 0) 70%);
+      pointer-events: none;
+    }
+
+    .b2b-section::after {
+      content: '';
+      position: absolute;
+      bottom: -140px;
+      left: -100px;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(47, 128, 237, 0.18) 0%, rgba(47, 128, 237, 0) 70%);
+      pointer-events: none;
     }
 
     .b2b-container {
+      position: relative;
+      z-index: 1;
       max-width: 1100px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 30px;
+      gap: 32px;
     }
 
     .b2b-text { flex: 1 1 520px; }
 
     .b2b-badge {
       display: inline-block;
-      background: rgba(47,128,237,0.22);
-      color: #9cc5ff;
-      font-size: 0.75rem;
+      background: rgba(201, 132, 70, 0.18);
+      color: #f4c086;
+      border: 1px solid rgba(201, 132, 70, 0.45);
+      font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       padding: 5px 12px;
       border-radius: 20px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .b2b-text h2 {
-      font-size: 1.9rem;
+      font-size: 1.95rem;
       line-height: 1.25;
+      color: #ffffff;
       margin-bottom: 12px;
+      font-weight: 700;
     }
 
     .b2b-text p {
-      color: #c9d6e4;
+      color: #d5e1ec;
       font-size: 0.98rem;
       margin-bottom: 18px;
     }
@@ -823,41 +854,72 @@
     .b2b-points {
       list-style: none;
       margin-bottom: 20px;
-      font-size: 0.9rem;
-      color: #dbe6f2;
+      font-size: 0.92rem;
+      color: #e8f0f7;
     }
 
-    .b2b-points li { margin-bottom: 6px; }
-    .b2b-points li::before { content: "✓ "; color: #4cd964; font-weight: 700; }
+    .b2b-points li {
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .b2b-actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; min-width: 250px; }
+    .b2b-points li::before {
+      content: "✓";
+      color: #f0b26b;
+      font-weight: 700;
+    }
+
+    .b2b-actions {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 260px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 18px;
+      border-radius: 14px;
+      backdrop-filter: blur(4px);
+    }
 
     .b2b-wa-btn {
-      background: #25D366;
-      color: white;
+      background: #1f9d55;
+      color: #ffffff;
       text-decoration: none;
       padding: 14px 20px;
       border-radius: 8px;
       font-weight: 600;
+      font-size: 0.92rem;
       text-align: center;
-      transition: background 0.25s;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: background 0.25s, transform 0.2s;
     }
 
-    .b2b-wa-btn:hover { background: #1ebe5a; }
+    .b2b-wa-btn:hover {
+      background: #178246;
+      transform: translateY(-1px);
+    }
 
     .b2b-call-btn {
-      background: transparent;
-      border: 1px solid rgba(255,255,255,0.35);
-      color: white;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
       text-decoration: none;
       padding: 13px 20px;
       border-radius: 8px;
       font-weight: 600;
+      font-size: 0.9rem;
       text-align: center;
-      transition: background 0.25s;
+      transition: background 0.25s, border-color 0.25s;
     }
 
-    .b2b-call-btn:hover { background: rgba(255,255,255,0.08); }
+    .b2b-call-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
 
     /* DIRECT CONTACT */
     .direct-contact {
