@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Become a Supplier - Shippera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1e2a38;
+      --steel: #3e4c59;
+      --amber: #f4c086;
+      --amber-deep: #c98446;
+      --cargo-brown: #a97444;
+      --blue-accent: #2f80ed;
+      --light-gray: #f3f6fa;
+      --white: #ffffff;
+      --border-soft: #e3eaf2;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--light-gray);
+      color: var(--steel);
+      line-height: 1.6;
+    }
+    nav {
+      background: var(--navy);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1.25rem;
+      text-decoration: none;
+    }
+    .logo img {
+      height: 38px;
+      background: var(--white);
+      padding: 3px;
+      border-radius: 6px;
+    }
+    .nav-right a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.45);
+      padding: 7px 14px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-right a:hover { background: rgba(255,255,255,0.12); }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 60%, #f8f4ef 100%);
+      padding: 54px 20px 44px;
+      text-align: center;
+      border-bottom: 1px solid #e6edf5;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #eaf3ff;
+      color: var(--blue-accent);
+      border: 1px solid #d4e6fc;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+      border-radius: 30px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      color: var(--navy);
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 24px;
+      font-size: 0.96rem;
+      color: #556474;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-wa {
+      background: #1f9d55;
+      color: #fff;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.93rem;
+      box-shadow: 0 6px 16px rgba(31,157,85,0.25);
+    }
+    .btn-form {
+      background: var(--blue-accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.93rem;
+      box-shadow: 0 6px 16px rgba(47,128,237,0.22);
+    }
+    .steps {
+      max-width: 960px;
+      margin: 34px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 0 20px;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .step-card strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .form-section {
+      max-width: 860px;
+      margin: 38px auto 60px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px 20px 30px;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-soft);
+    }
+    .form-section h2 {
+      text-align: center;
+      color: var(--navy);
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+    .form-note {
+      text-align: center;
+      font-size: 0.86rem;
+      color: #6b7785;
+      margin-bottom: 18px;
+    }
+    .airtable-embed {
+      width: 100%;
+      height: 620px;
+      border: 1px solid #dbe4ef !important;
+      border-radius: 10px;
+      background: transparent;
+    }
+    footer {
+      background: var(--navy);
+      color: #d5e1ec;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--amber); text-decoration: none; }
+    @media (max-width: 700px) {
+      .steps { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.6rem; }
+      .airtable-embed { height: 720px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="logo">
+      <img src="images/shippera.png" alt="Shippera" />
+      Shippera Supplier Portal
+    </a>
+    <div class="nav-right">
+      <a href="index.html">Back to Website</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <span class="hero-badge">China / USA Suppliers</span>
+    <h1>Supply Spare Parts to Shippera</h1>
+    <p>
+      Got headlights, bumpers, or inner parts? Send us a photo, part info, category, and your price.
+      Shippera checks demand, sets the retail price, and handles shipping to Erbil.
+    </p>
+    <div class="cta-row">
+      <a class="btn-wa" href="https://wa.me/9647505367299?text=Hello%20Shippera%2C%20I%20want%20to%20supply%20spare%20parts." target="_blank" rel="noopener">
+        Chat on WhatsApp
+      </a>
+      <a class="btn-form" href="#supplier-form">Fill 1-Minute Form</a>
+    </div>
+
+    <div class="steps">
+      <div class="step-card">
+        <strong>1. Submit your part</strong>
+        Photo + part details + your price (takes 1 minute).
+      </div>
+      <div class="step-card">
+        <strong>2. Shippera reviews</strong>
+        We verify category/model and set the final selling price.
+      </div>
+      <div class="step-card">
+        <strong>3. We list & ship</strong>
+        Approved parts appear on Shippera and ship to Erbil.
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" id="supplier-form">
+    <h2>Supplier Part Submission</h2>
+    <p class="form-note">
+      Only 5 quick fields — Contact, Part Info, Category, Price, and Photo.
+    </p>
+
+    <iframe
+      class="airtable-embed"
+      src="https://airtable.com/embed/appHSmc6sePFhIcyR/pagvupLRb24b9K0sG/form"
+      frameborder="0"
+      width="100%"
+      height="620"
+      style="background: transparent; border: 1px solid #dbe4ef;">
+    </iframe>
+  </section>
+
+  <footer>
+    Shippera Global Logistics — Erbil &middot;
+    <a href="https://wa.me/9647505367299" target="_blank" rel="noopener">WhatsApp +964 750 536 7299</a>
+  </footer>
+
+</body>
+</html>
