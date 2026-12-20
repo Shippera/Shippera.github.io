@@ -3939,7 +3939,7 @@ body.querySelector('.save-part-btn').addEventListener('click', function (e) {
     })();
   </script>
 
-    <script>
+  <script>
     (function () {
       const STORAGE_KEY = 'shippera_saved_parts_v1';
       const fab = document.getElementById('saved-fab');
@@ -3952,6 +3952,7 @@ body.querySelector('.save-part-btn').addEventListener('click', function (e) {
       const waBtn = document.getElementById('saved-wa-btn');
 
       let savedParts = [];
+      let isSyncing = false;
 
       function loadSaved() {
         try {
@@ -3982,19 +3983,36 @@ body.querySelector('.save-part-btn').addEventListener('click', function (e) {
         }
       }
 
+      function labelForSaved(saved) {
+        if (saved) {
+          if (currentLang === 'ar') return 'تم الحفظ ✓';
+          if (currentLang === 'ku') return 'پاشەکەوتکرا ✓';
+          return 'Saved ✓';
+        }
+        if (currentLang === 'ar') return 'حفظ القطعة';
+        if (currentLang === 'ku') return 'پارچەکە پاشەکەوت بکە';
+        return 'Save Part';
+      }
+
       function syncSaveButtons() {
-        document.querySelectorAll('.save-part-btn').forEach(function (btn) {
-          const id = btn.dataset.saveId;
-          if (!id) return;
-          if (isSaved(id)) {
-            btn.classList.add('saved');
-            btn.innerHTML = '<span data-en="Saved ✓" data-ku="پاشەکەوتکرا ✓" data-ar="تم الحفظ ✓">Saved ✓</span>';
-          } else {
-            btn.classList.remove('saved');
-            btn.innerHTML = '<span data-en="Save Part" data-ku="پارچەکە پاشەکەوت بکە" data-ar="حفظ القطعة">Save Part</span>';
-          }
-        });
-        if (typeof applyLanguage === 'function') applyLanguage(currentLang);
+        if (isSyncing) return;
+        isSyncing = true;
+        try {
+          document.querySelectorAll('.save-part-btn').forEach(function (btn) {
+            const id = btn.dataset.saveId;
+            if (!id) return;
+            const saved = isSaved(id);
+            const desired = labelForSaved(saved);
+            const span = btn.querySelector('span');
+            if (saved) btn.classList.add('saved');
+            else btn.classList.remove('saved');
+            if (span && span.textContent !== desired) {
+              span.textContent = desired;
+            }
+          });
+        } finally {
+          isSyncing = false;
+        }
       }
 
       window.toggleSavedPart = function (part) {
@@ -4104,11 +4122,13 @@ body.querySelector('.save-part-btn').addEventListener('click', function (e) {
       updateFab();
       renderDrawer();
 
+      // Sync when results update — guarded against infinite loops
       const observer = new MutationObserver(function () {
+        if (isSyncing) return;
         syncSaveButtons();
       });
       const resultsEl = document.getElementById('parts-results');
-      if (resultsEl) observer.observe(resultsEl, { childList: true, subtree: true });
+      if (resultsEl) observer.observe(resultsEl, { childList: true });
     })();
   </script>
 </body>
