@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;padding:30px;max-width:600px;margin:auto">
+  <h2>Shippera Icon Generator</h2>
+  <p>Choose your <code>shippera.png</code> logo:</p>
+  <input type="file" id="file" accept="image/*" />
+  <div style="margin-top:20px;display:flex;gap:20px;align-items:center">
+    <canvas id="c192" width="192" height="192" style="border:1px solid #ccc"></canvas>
+    <canvas id="c512" width="512" height="512" style="border:1px solid #ccc;width:192px;height:192px"></canvas>
+  </div>
+  <div style="margin-top:20px;display:flex;gap:15px">
+    <button id="d192">Download icon-192.png</button>
+    <button id="d512">Download icon-512.png</button>
+  </div>
+  <script>
+    let loadedImg = null;
+    const c192 = document.getElementById('c192');
+    const c512 = document.getElementById('c512');
+
+    document.getElementById('file').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = function() {
+        loadedImg = img;
+        draw(c192, img);
+        draw(c512, img);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    function draw(canvas, img) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      // White background + navy border/padding
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      // Fit logo inside 80% of canvas
+      const pad = size * 0.10;
+      const maxW = size - pad * 2;
+      const maxH = size - pad * 2;
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      const x = (size - w) / 2;
+      const y = (size - h) / 2;
+      ctx.drawImage(img, x, y, w, h);
+    }
+
+    function download(canvas, filename) {
+      if (!loadedImg) return alert('Please choose the logo image first.');
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    document.getElementById('d192').onclick = () => download(c192, 'icon-192.png');
+    document.getElementById('d512').onclick = () => download(c512, 'icon-512.png');
+  </script>
+</body>
+</html>
