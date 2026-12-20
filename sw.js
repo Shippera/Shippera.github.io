@@ -73,6 +73,11 @@ self.addEventListener('fetch', function (event) {
 
   // Same-origin static files: cache-first + background update
   if (url.origin === self.location.origin) {
+    const isManifest = url.pathname.indexOf('manifest.json') !== -1;
+    if (isManifest) {
+      event.respondWith(fetch(req).catch(function () { return caches.match(req); }));
+      return;
+    }
     event.respondWith(
       caches.match(req).then(function (cached) {
         const networkFetch = fetch(req).then(function (res) {
