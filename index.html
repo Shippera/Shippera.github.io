@@ -527,6 +527,11 @@
       box-shadow: 0 0 0 3px rgba(47,128,237,0.12);
     }
 
+    .float-field input::placeholder,
+    .calc-float input::placeholder {
+      color: transparent;
+    }
+
     .float-field label {
       position: absolute;
       left: 13px;
@@ -1707,7 +1712,6 @@
             </linearGradient>
           </defs>
 
-          <!-- Blueprint background & subtle grid dots -->
           <rect width="520" height="340" fill="#edf4fc"/>
           <circle cx="260" cy="170" r="155" fill="url(#bgGlow)"/>
 
@@ -1717,7 +1721,6 @@
             <circle cx="475" cy="55" r="1.5"/><circle cx="475" cy="95" r="1.5"/><circle cx="475" cy="295" r="1.5"/>
           </g>
 
-          <!-- Dashed guide lines (assembly connectors) -->
           <g stroke="#2f80ed" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.65" fill="none">
             <line x1="168" y1="172" x2="112" y2="118"/>
             <line x1="158" y1="205" x2="96" y2="196"/>
@@ -1728,12 +1731,9 @@
             <line x1="408" y1="152" x2="452" y2="136"/>
           </g>
 
-          <!-- MAIN CAR BODY (center) -->
           <g transform="translate(0, 4)">
-            <!-- Lower shadow -->
             <ellipse cx="290" cy="242" rx="132" ry="12" fill="#1e2a38" opacity="0.11"/>
 
-            <!-- Body shell -->
             <path d="M166 180
                      L236 140
                      C258 128, 294 124, 326 132
@@ -1748,7 +1748,6 @@
                      C151 188, 156 183, 166 180 Z"
                   fill="url(#bodyGrad)" stroke="#14202b" stroke-width="2"/>
 
-            <!-- Window / greenhouse -->
             <path d="M240 142
                      C258 129, 294 126, 324 134
                      L356 148
@@ -1756,16 +1755,11 @@
                      L244 150 Z"
                   fill="url(#glassGrad)" opacity="0.92"/>
 
-            <!-- Beltline highlight -->
             <path d="M170 182 L425 166" stroke="#7db4ff" stroke-width="2.2" opacity="0.45"/>
 
-            <!-- Front wheel arch cutout -->
             <path d="M184 232 A32 32 0 0 1 246 232 Z" fill="#edf4fc" opacity="0.92"/>
-
-            <!-- Rear wheel arch cutout -->
             <path d="M338 232 A32 32 0 0 1 400 232 Z" fill="#edf4fc" opacity="0.92"/>
 
-            <!-- Mounting target nodes on car -->
             <g fill="#2f80ed" stroke="#ffffff" stroke-width="1.5">
               <circle cx="168" cy="172" r="4"/>
               <circle cx="158" cy="205" r="4"/>
@@ -1777,7 +1771,6 @@
             </g>
           </g>
 
-          <!-- PART 1: HEADLIGHT (top-left) -->
           <g class="float-part-a">
             <path d="M64 108
                      C72 96, 98 92, 124 100
@@ -1791,7 +1784,6 @@
             <circle cx="98" cy="111" r="2.5" fill="#2f80ed"/>
           </g>
 
-          <!-- PART 2: FRONT BUMPER (lower-left) -->
           <g class="float-part-b">
             <path d="M58 190
                      C76 182, 108 178, 132 184
@@ -1803,18 +1795,15 @@
             <rect x="72" y="200" width="34" height="6" rx="3" fill="#2f80ed" opacity="0.75"/>
           </g>
 
-          <!-- PART 3: FRONT WHEEL + BRAKE (bottom-left) -->
           <g class="float-part-c">
             <circle cx="180" cy="286" r="27" fill="#182430" stroke="#0f1720" stroke-width="3"/>
             <circle cx="180" cy="286" r="16" fill="#dce7f3" stroke="#9bb6d4" stroke-width="2"/>
             <circle cx="180" cy="286" r="7" fill="#2f80ed"/>
             <path d="M180 270 L180 302 M164 286 L196 286 M169 275 L191 297 M191 275 L169 297"
                   stroke="#5b7188" stroke-width="2"/>
-            <!-- Brake caliper accent -->
             <rect x="190" y="276" width="7" height="14" rx="3" fill="#c98446"/>
           </g>
 
-          <!-- PART 4: ENGINE / INNER PART (top-center) -->
           <g class="float-part-b">
             <rect x="236" y="56" width="64" height="38" rx="7" fill="#27394b" stroke="#14202b" stroke-width="2"/>
             <rect x="244" y="64" width="20" height="10" rx="2" fill="#f4c086"/>
@@ -1824,7 +1813,6 @@
             <path d="M246 56 L246 46 L290 46 L290 56" fill="none" stroke="#1e2a38" stroke-width="3"/>
           </g>
 
-          <!-- PART 5: SHOCK ABSORBER / COIL SPRING (bottom-center) -->
           <g class="float-part-a">
             <rect x="297" y="272" width="18" height="34" rx="4" fill="#27394b"/>
             <path d="M294 276 L318 276 L294 283 L318 290 L294 297 L318 304"
@@ -1832,7 +1820,6 @@
             <circle cx="306" cy="276" r="4" fill="#2f80ed"/>
           </g>
 
-          <!-- PART 6: REAR WHEEL / ROTOR (bottom-right) -->
           <g class="float-part-b">
             <circle cx="408" cy="286" r="27" fill="#182430" stroke="#0f1720" stroke-width="3"/>
             <circle cx="408" cy="286" r="16" fill="#dce7f3" stroke="#9bb6d4" stroke-width="2"/>
@@ -1841,14 +1828,12 @@
                   stroke="#5b7188" stroke-width="2"/>
           </g>
 
-          <!-- PART 7: SIDE MIRROR / AERO PART (top-right) -->
           <g class="float-part-c">
             <path d="M446 124 C458 120, 476 126, 478 138 C479 147, 468 153, 454 150 C444 148, 440 130, 446 124 Z"
                   fill="#27394b" stroke="#14202b" stroke-width="2"/>
             <path d="M452 132 C460 130, 468 133, 470 139" fill="none" stroke="#7db4ff" stroke-width="2" stroke-linecap="round"/>
           </g>
 
-          <!-- Tech callout pills -->
           <g font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="600">
             <rect x="384" y="28" width="104" height="24" rx="12" fill="#1e2a38" opacity="0.92"/>
             <text x="436" y="44" fill="#f4c086" text-anchor="middle">OEM PARTS</text>
@@ -1933,19 +1918,17 @@
         Note: All parts shown in this finder are sourced from China.
       </div>
 
+      <!-- FIXED FLOATING LABEL SEARCH (no placeholder collision) -->
       <div class="part-search-box spotlight-card">
         <div class="part-search-row">
           <div class="float-field">
             <input type="text"
                    id="part-number-input"
-                   placeholder=" "
-                   data-en="Enter part number (e.g. 63118496161)"
-                   data-ku="ژمارەی پارچە بنووسە (بۆ نموونە 63118496161)"
-                   data-ar="أدخل رقم القطعة (مثال 63118496161)" />
+                   placeholder=" " />
             <label for="part-number-input"
-                   data-en="Search by Part Number"
-                   data-ku="گەڕان بە ژمارەی پارچە"
-                   data-ar="البحث برقم القطعة">Search by Part Number</label>
+                   data-en="Search by Part Number (e.g. 63118496161)"
+                   data-ku="گەڕان بە ژمارەی پارچە (بۆ نموونە 63118496161)"
+                   data-ar="البحث برقم القطعة (مثال 63118496161)">Search by Part Number (e.g. 63118496161)</label>
           </div>
           <button type="button" id="part-search-btn" class="cta-button part-search-btn magnetic-btn"
                   data-en="Search" data-ku="گەڕان" data-ar="بحث">Search</button>
@@ -2420,7 +2403,10 @@
       document.querySelectorAll('[data-en], [data-ku], [data-ar]').forEach(function (element) {
         if (element.dataset[lang]) {
           if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-            element.placeholder = element.dataset[lang];
+            // Don't overwrite placeholder on floating-label inputs
+            if (!element.closest('.float-field, .calc-float')) {
+              element.placeholder = element.dataset[lang];
+            }
           } else {
             element.textContent = element.dataset[lang];
           }
