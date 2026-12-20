@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shippera - Global Logistics</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --navy: #1e2a38;
+      --navy-soft: #273647;
       --steel: #3e4c59;
       --cargo-brown: #a97444;
       --light-gray: #f4f4f4;
@@ -25,96 +26,239 @@
       background-color: var(--light-gray);
       color: var(--steel);
       line-height: 1.6;
+      overflow-x: hidden;
     }
 
-    section { scroll-margin-top: 90px; }
+    section { scroll-margin-top: 85px; }
 
+    /* NAVBAR */
     nav {
       background-color: var(--navy);
-      padding: 15px 30px;
+      padding: 14px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 200;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
     }
 
     .logo {
       display: flex;
       align-items: center;
       color: var(--white);
-      font-weight: 600;
-      font-size: 1.4rem;
+      font-weight: 700;
+      font-size: 1.35rem;
       text-decoration: none;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
     }
 
-    .logo img { height: 40px; margin-right: 10px; }
+    .logo img {
+      height: 38px;
+      margin-right: 10px;
+      border-radius: 4px;
+      background: var(--white);
+      padding: 2px;
+    }
 
-    .nav-links { display: flex; gap: 25px; align-items: center; }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
 
     .nav-links a {
       color: var(--white);
       text-decoration: none;
       font-weight: 500;
-      transition: all 0.3s;
+      font-size: 0.95rem;
+      transition: color 0.25s;
     }
 
-    .nav-links a:hover { color: var(--blue-accent); }
+    .nav-links a:hover { color: #7db4ff; }
 
-    .language-switcher { display: flex; gap: 10px; margin-left: 20px; }
+    .language-switcher {
+      display: flex;
+      gap: 8px;
+      margin-left: 16px;
+    }
 
     .language-btn {
       background: transparent;
-      border: 1px solid var(--white);
+      border: 1px solid rgba(255,255,255,0.55);
       color: var(--white);
       padding: 5px 10px;
       border-radius: 5px;
       cursor: pointer;
-      font-size: 0.8rem;
-      transition: all 0.3s;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.25s;
     }
 
-    .language-btn:hover { background: rgba(255,255,255,0.1); }
+    .language-btn:hover { background: rgba(255,255,255,0.12); }
 
     .language-btn.active {
       background: var(--white);
       color: var(--navy);
       font-weight: 600;
+      border-color: var(--white);
     }
 
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.4);
+      color: var(--white);
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    /* HERO */
     .hero {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 80px 30px;
-      background-color: var(--white);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      gap: 40px;
+      padding: 80px 30px 70px;
+      background: linear-gradient(135deg, #ffffff 0%, #f7faff 100%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
     }
 
-    .hero-text { flex: 1; max-width: 500px; }
-    .hero-text h1 { font-size: 2.5rem; color: var(--navy); margin-bottom: 20px; }
-    .hero-text p { font-size: 1.1rem; margin-bottom: 30px; }
+    .hero-text {
+      flex: 1 1 420px;
+      max-width: 560px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: #eaf3ff;
+      color: var(--blue-accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 30px;
+      margin-bottom: 16px;
+    }
+
+    .hero-text h1 {
+      font-size: 2.75rem;
+      line-height: 1.18;
+      color: var(--navy);
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero-text p {
+      font-size: 1.08rem;
+      color: #4f5d6b;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
     .cta-button {
       background-color: var(--blue-accent);
       color: var(--white);
-      padding: 12px 25px;
-      border-radius: 5px;
+      padding: 12px 24px;
+      border-radius: 6px;
       text-decoration: none;
       font-weight: 600;
       display: inline-block;
-      transition: background 0.3s;
+      transition: background 0.25s, transform 0.2s;
       border: none;
       cursor: pointer;
       font-family: inherit;
+      font-size: 0.95rem;
     }
 
-    .cta-button:hover { background: #1a6fd8; }
+    .cta-button:hover {
+      background: #1a6fd8;
+      transform: translateY(-1px);
+    }
 
-    .hero-image { flex: 1; text-align: center; }
-    .hero-image img { max-width: 100%; height: auto; border-radius: 8px; }
+    .cta-secondary {
+      background: var(--white);
+      color: var(--navy);
+      border: 1px solid #d7e0ea;
+      padding: 12px 22px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+      transition: all 0.25s;
+      font-size: 0.95rem;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--blue-accent);
+      color: var(--blue-accent);
+      background: #f5f9ff;
+    }
+
+    .hero-image {
+      flex: 1 1 320px;
+      text-align: center;
+    }
+
+    .hero-image img {
+      max-width: 100%;
+      max-height: 310px;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    /* QUICK VALUE STRIP */
+    .value-strip {
+      background: var(--white);
+      border-top: 1px solid #eef1f5;
+      border-bottom: 1px solid #eef1f5;
+      padding: 28px 30px;
+    }
+
+    .value-grid {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      text-align: center;
+    }
+
+    .value-item {
+      padding: 18px 16px;
+      border-radius: 10px;
+      background: #f8fbff;
+      border: 1px solid #e8f0fb;
+    }
+
+    .value-item strong {
+      display: block;
+      color: var(--navy);
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .value-item span {
+      font-size: 0.85rem;
+      color: #6b7785;
+    }
 
     .how-it-works {
       background: var(--light-gray);
@@ -128,6 +272,7 @@
       color: var(--navy);
       position: relative;
       display: inline-block;
+      font-weight: 700;
     }
 
     .section-title::after {
@@ -139,6 +284,7 @@
       width: 80px;
       height: 3px;
       background: var(--cargo-brown);
+      border-radius: 2px;
     }
 
     .steps {
@@ -150,16 +296,21 @@
 
     .step {
       background: var(--white);
-      padding: 30px;
-      border-radius: 10px;
+      padding: 30px 26px;
+      border-radius: 12px;
       max-width: 300px;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
-      transition: transform 0.3s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
     }
 
-    .step:hover { transform: translateY(-5px); }
+    .step:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.08);
+    }
+
     .step img { height: 50px; margin-bottom: 15px; }
-    .step h3 { margin-bottom: 10px; color: var(--cargo-brown); }
+    .step h3 { margin-bottom: 10px; color: var(--cargo-brown); font-size: 1.05rem; }
+    .step p { font-size: 0.92rem; color: #5d6a78; }
 
     .payments { background: var(--white); padding: 60px 30px; text-align: center; }
 
@@ -171,8 +322,8 @@
       margin-top: 30px;
     }
 
-    .payment-methods img { height: 40px; transition: all 0.3s; }
-    .payment-methods img:hover { transform: scale(1.1); }
+    .payment-methods img { height: 40px; transition: transform 0.3s; }
+    .payment-methods img:hover { transform: scale(1.08); }
 
     .form-control {
       width: 100%;
@@ -181,7 +332,7 @@
       border-radius: 6px;
       font-family: 'Poppins', sans-serif;
       font-size: 15px;
-      transition: all 0.3s;
+      transition: all 0.25s;
       background: var(--white);
       color: var(--steel);
     }
@@ -189,7 +340,7 @@
     .form-control:focus {
       border-color: var(--blue-accent);
       outline: none;
-      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.1);
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.12);
     }
 
     .submit-btn {
@@ -202,7 +353,7 @@
       font-weight: 600;
       cursor: pointer;
       width: 100%;
-      transition: all 0.3s;
+      transition: all 0.25s;
     }
 
     .submit-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
@@ -226,13 +377,14 @@
       background: var(--navy);
       color: var(--white);
       text-align: center;
-      padding: 40px 20px;
+      padding: 42px 20px;
       margin-top: 60px;
     }
 
     .footer-links {
       display: flex;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 20px;
       margin: 20px 0;
     }
@@ -241,9 +393,10 @@
       color: var(--white);
       text-decoration: none;
       transition: color 0.3s;
+      font-size: 0.92rem;
     }
 
-    .footer-links a:hover { color: var(--blue-accent); }
+    .footer-links a:hover { color: #7db4ff; }
 
     .airtable-form-container {
       background: var(--white);
@@ -258,6 +411,7 @@
       color: var(--navy);
       margin-bottom: 30px;
       position: relative;
+      font-weight: 700;
     }
 
     .airtable-form-title::after {
@@ -269,6 +423,7 @@
       width: 80px;
       height: 3px;
       background: var(--cargo-brown);
+      border-radius: 2px;
     }
 
     .airtable-embed {
@@ -453,7 +608,10 @@
       transition: transform 0.3s, box-shadow 0.3s;
     }
 
-    .part-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
+    .part-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
 
     .part-image-wrap {
       background: #f7f8fa;
@@ -464,7 +622,12 @@
       overflow: hidden;
     }
 
-    .part-image-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+    .part-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 12px;
+    }
 
     .part-img-loading {
       display: flex;
@@ -475,7 +638,12 @@
       font-size: 0.8rem;
     }
 
-    .part-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+    .part-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
 
     .part-badge {
       display: inline-block;
@@ -499,8 +667,18 @@
       line-height: 1.4;
     }
 
-    .part-meta { font-size: 0.83rem; color: #7b8794; margin-bottom: 12px; }
-    .part-price { font-size: 1.25rem; font-weight: 700; color: var(--cargo-brown); margin-bottom: 16px; }
+    .part-meta {
+      font-size: 0.83rem;
+      color: #7b8794;
+      margin-bottom: 12px;
+    }
+
+    .part-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cargo-brown);
+      margin-bottom: 16px;
+    }
 
     .order-part-btn {
       margin-top: auto;
@@ -516,9 +694,16 @@
       transition: background 0.3s, transform 0.2s;
     }
 
-    .order-part-btn:hover { background: #1a6fd8; transform: translateY(-2px); }
+    .order-part-btn:hover {
+      background: #1a6fd8;
+      transform: translateY(-2px);
+    }
 
-    .parts-note { margin-top: 35px; font-size: 0.9rem; color: #7b8794; }
+    .parts-note {
+      margin-top: 35px;
+      font-size: 0.9rem;
+      color: #7b8794;
+    }
 
     /* DIRECT CONTACT */
     .direct-contact {
@@ -548,7 +733,14 @@
     }
 
     [dir="rtl"] .selected-part-summary { text-align: right; }
-    .summary-label { display: block; font-size: 0.85rem; color: #7b8794; margin-bottom: 4px; }
+
+    .summary-label {
+      display: block;
+      font-size: 0.85rem;
+      color: #7b8794;
+      margin-bottom: 4px;
+    }
+
     #contact-part-text { font-weight: 600; color: var(--navy); }
 
     .contact-cards {
@@ -595,9 +787,15 @@
     .contact-action:hover { background: #1a6fd8; }
     .whatsapp-btn { background: #25D366; }
     .whatsapp-btn:hover { background: #1ebe5a; }
+
     .contact-card .copy-btn { margin-top: 6px; align-self: flex-start; }
     .contact-card p { margin-bottom: 8px; }
-    .contact-note { font-size: 0.85rem; color: #7b8794; margin-top: 10px; }
+
+    .contact-note {
+      font-size: 0.85rem;
+      color: #7b8794;
+      margin-top: 10px;
+    }
 
     .contact-actions {
       display: flex;
@@ -618,7 +816,10 @@
       transition: all 0.3s;
     }
 
-    .secondary-btn:hover { background: var(--blue-accent); color: white; }
+    .secondary-btn:hover {
+      background: var(--blue-accent);
+      color: white;
+    }
 
     .copy-btn {
       display: inline-block;
@@ -635,36 +836,123 @@
       transition: all 0.3s;
     }
 
-    .copy-btn:hover { background: var(--blue-accent); color: var(--white); }
+    .copy-btn:hover {
+      background: var(--blue-accent);
+      color: var(--white);
+    }
 
     [dir="rtl"] { text-align: right; }
     [dir="rtl"] .hero { flex-direction: row-reverse; }
     [dir="rtl"] .steps { direction: rtl; }
-    [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 20px; }
+    [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 16px; }
     [dir="rtl"] .logo img { margin-right: 0; margin-left: 10px; }
 
-    @media (max-width: 900px) {
-      .parts-filter { grid-template-columns: 1fr 1fr; }
+    /* TABLET & MOBILE */
+    @media (max-width: 950px) {
+      .parts-filter { grid-template-columns: repeat(2, 1fr); }
+      .value-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 768px) {
-      .spare-parts, .direct-contact { padding: 60px 20px; }
+    @media (max-width: 820px) {
+      nav {
+        padding: 12px 20px;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--navy);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 24px 24px;
+        gap: 16px;
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        font-size: 1rem;
+        width: 100%;
+      }
+
+      .language-switcher {
+        margin-left: 0;
+        margin-top: 6px;
+      }
+
+      [dir="rtl"] .language-switcher {
+        margin-right: 0;
+      }
+
+      .hero {
+        padding: 52px 20px 50px;
+        text-align: center;
+        gap: 28px;
+      }
+
+      .hero-text {
+        max-width: 100%;
+      }
+
+      .hero-text h1 {
+        font-size: 2.05rem;
+      }
+
+      .hero-text p {
+        font-size: 1rem;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .hero-image img {
+        max-height: 230px;
+      }
+
+      .spare-parts, .direct-contact {
+        padding: 60px 20px;
+      }
+
       .parts-grid { grid-template-columns: 1fr; }
       .contact-cards { grid-template-columns: 1fr; }
-      .hero { padding: 60px 20px; text-align: center; }
-      .hero-text { margin-bottom: 30px; }
-      .nav-links { gap: 15px; flex-direction: column; }
-      .steps { flex-direction: column; align-items: center; }
-      .step { max-width: 100%; }
-      .airtable-form-container { padding: 40px 10px; }
-      .language-switcher { margin-left: 0; margin-top: 15px; }
-      [dir="rtl"] .language-switcher { margin-right: 0; }
+
+      .steps {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .step {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .airtable-form-container {
+        padding: 40px 10px;
+      }
+
+      .section-title, .airtable-form-title {
+        font-size: 1.65rem;
+      }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 540px) {
       .parts-filter { grid-template-columns: 1fr; }
       .part-search-row { flex-direction: column; }
       .part-search-btn, .part-search-clear { width: 100%; }
+      .hero-text h1 { font-size: 1.85rem; }
+      .value-strip { padding: 22px 16px; }
     }
   </style>
 </head>
@@ -675,7 +963,12 @@
       <img src="images/shippera.png" alt="Shippera Logo" />
       Shippera
     </a>
-    <div class="nav-links">
+
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
+      ☰
+    </button>
+
+    <div class="nav-links" id="nav-links">
       <a href="#" data-en="Home" data-ku="سەرەکی" data-ar="الرئيسية">Home</a>
       <a href="#how-it-works" data-en="How it Works" data-ku="چۆن کار دەکات" data-ar="كيف يعمل">How it Works</a>
       <a href="#spare-parts" data-en="Spare Parts" data-ku="پارچەی ئۆتۆمبێل" data-ar="قطع غيار السيارات">Spare Parts</a>
@@ -689,23 +982,71 @@
     </div>
   </nav>
 
+  <!-- HERO -->
   <section class="hero">
     <div class="hero-text">
-      <h1 data-en="Global Shipping, Simplified"
-          data-ku="گواستنەوەی جیهانی، بە ئاسانترین شێوە"
-          data-ar="الشحن الدولي، بأسهل طريقة">Global Shipping, Simplified</h1>
-      <p data-en="Import goods from the USA and China to Erbil with trusted, professional service. Shippera handles it all."
-         data-ku="کاڵا لە ویلایەتە یەکگرتووەکان و چین بۆ هەولێر بگوازەرەوە بە خزمەتگوزاری ڕاستەوخۆ و متمانەپێکراو. شیپێرا کارەکانت ئەنجام دەدات."
-         data-ar="استيراد البضائع من الولايات المتحدة والصين إلى أربيل بخدمة موثوقة ومحترفة. شيبيرا يتولى كل شيء.">
-        Import goods from the USA and China to Erbil with trusted, professional service. Shippera handles it all.
+      <span class="hero-kicker"
+            data-en="USA & China → Erbil"
+            data-ku="ئەمریکا و چین ← هەولێر"
+            data-ar="أمريكا والصين ← أربيل">USA & China → Erbil</span>
+
+      <h1 data-en="Ordering Anything Overseas Must Be Easier."
+          data-ku="داواکردنی هەر شتێک لە دەرەوە دەبێت ئاسانتر بێت."
+          data-ar="طلب أي شيء من الخارج يجب أن يكون أسهل.">
+        Ordering Anything Overseas Must Be Easier.
+      </h1>
+
+      <p data-en="From car spare parts to custom orders from the USA and China — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service."
+         data-ku="لە پارچەی ئۆتۆمبێلەوە تا داواکاری تایبەت لە ئەمریکا و چین — شیپێرا هێنان، گواستنەوە و گەیاندن بۆ هەولێر بە خزمەتگوزاری متمانەپێکراو ئەنجام دەدات."
+         data-ar="من قطع غيار السيارات إلى الطلبات الخاصة من الولايات المتحدة والصين — شيبيرا يتولى التوريد والشحن والتوصيل إلى أربيل بخدمة موثوقة ومحترفة.">
+        From car spare parts to custom orders from the USA and China — Shippera handles sourcing, shipping, and delivery to Erbil with trusted, professional service.
       </p>
-      <a href="#order-form" class="cta-button"
-         data-en="Get Quote Now"
-         data-ku="نرخ وەربگرە"
-         data-ar="احصل على سعر الآن">Get Quote Now</a>
+
+      <div class="hero-actions">
+        <a href="#order-form" class="cta-button"
+           data-en="Get a Quote"
+           data-ku="نرخ وەربگرە"
+           data-ar="احصل على سعر">Get a Quote</a>
+
+        <a href="#spare-parts" class="cta-secondary"
+           data-en="Find Spare Parts"
+           data-ku="پارچەی ئۆتۆمبێل بدۆزەرەوە"
+           data-ar="ابحث عن قطع غيار">Find Spare Parts</a>
+      </div>
     </div>
+
     <div class="hero-image">
       <img src="images/plane.png" alt="Cargo Plane" />
+    </div>
+  </section>
+
+  <!-- VALUE STRIP -->
+  <section class="value-strip">
+    <div class="value-grid">
+      <div class="value-item">
+        <strong data-en="Direct Sourcing"
+                data-ku="هێنانی ڕاستەوخۆ"
+                data-ar="توريد مباشر">Direct Sourcing</strong>
+        <span data-en="USA & China suppliers"
+              data-ku="دابینکەرانی ئەمریکا و چین"
+              data-ar="موردون من أمريكا والصين">USA & China suppliers</span>
+      </div>
+      <div class="value-item">
+        <strong data-en="Spare Parts Finder"
+                data-ku="دۆزەرەوەی پارچەی ئۆتۆمبێل"
+                data-ar="باحث قطع الغيار">Spare Parts Finder</strong>
+        <span data-en="Search by car or part number"
+              data-ku="گەڕان بە ئۆتۆمبێل یان ژمارەی پارچە"
+              data-ar="ابحث بالسيارة أو رقم القطعة">Search by car or part number</span>
+      </div>
+      <div class="value-item">
+        <strong data-en="Fast Support"
+                data-ku="پشتگیری خێرا"
+                data-ar="دعم سريع">Fast Support</strong>
+        <span data-en="WhatsApp & WeChat directly"
+              data-ku="ڕاستەوخۆ بە واتساپ و ویچات"
+              data-ar="واتساب وويتشات مباشرة">WhatsApp & WeChat directly</span>
+      </div>
     </div>
   </section>
 
@@ -751,7 +1092,7 @@
     </div>
   </section>
 
-  <!-- CAR SPARE PARTS FINDER -->
+  <!-- CAR SPARE PARTS FINDER (unchanged functionality) -->
   <section class="spare-parts" id="spare-parts">
     <div class="parts-container">
       <h2 class="section-title"
@@ -990,6 +1331,38 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+      /* MOBILE MENU */
+      const menuToggle = document.getElementById('menu-toggle');
+      const navLinks = document.getElementById('nav-links');
+
+      function closeMenu() {
+        if (!navLinks || !menuToggle) return;
+        navLinks.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      }
+
+      if (menuToggle && navLinks) {
+        menuToggle.addEventListener('click', function () {
+          const isOpen = navLinks.classList.toggle('open');
+          menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          menuToggle.textContent = isOpen ? '✕' : '☰';
+        });
+
+        navLinks.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!nav.classList.contains('open') &&
+              !navLinks.contains(e.target) &&
+              !menuToggle.contains(e.target)) {
+            closeMenu();
+          }
+        });
+      }
+
+      /* LANGUAGE */
       const languageBtns = document.querySelectorAll('.language-btn');
       const savedLang = localStorage.getItem('shipperaLang') || 'en';
       applyLanguage(savedLang);
@@ -1188,7 +1561,6 @@
       });
     }
 
-    /* Fetch single record WITHOUT fields[] filter */
     async function fetchPartImageOnly(recordId) {
       const url = API_ROOT + '/' + encodeURIComponent(cfg.baseId) + '/' +
                   encodeURIComponent(cfg.tableName) + '/' + encodeURIComponent(recordId);
@@ -1512,7 +1884,6 @@
         applyLanguage(currentLang);
       }
 
-      /* ---------- PART NUMBER SEARCH LOGIC ---------- */
       function setSearchStatus(text) {
         if (!partSearchStatus) return;
         if (!text) {
@@ -1554,7 +1925,6 @@
           return;
         }
 
-        // Clear dropdown selection visually so results reflect search only
         resetFilters();
         populateMakes();
 
@@ -1585,9 +1955,7 @@
         );
       }
 
-      if (partSearchBtn) {
-        partSearchBtn.addEventListener('click', runPartNumberSearch);
-      }
+      if (partSearchBtn) partSearchBtn.addEventListener('click', runPartNumberSearch);
 
       if (partSearchInput) {
         partSearchInput.addEventListener('keydown', function (e) {
@@ -1607,7 +1975,6 @@
         });
       }
 
-      /* Clear part-number search when the user switches back to dropdown filters */
       function onDropdownInteraction() {
         if (partSearchActive || (partSearchInput && partSearchInput.value.trim())) {
           clearSearchState(true);
