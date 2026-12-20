@@ -3537,5 +3537,142 @@
       });
     }
   </script>
+    <!-- STEP 2: CUSTOM INSTALL APP BUTTON + IPHONE MODAL -->
+  <style>
+    .pwa-install-btn {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 180;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #1e2a38;
+      color: #ffffff;
+      border: 1px solid rgba(244, 192, 134, 0.65);
+      padding: 11px 16px;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s, background 0.25s;
+    }
+    .pwa-install-btn:hover { background: #27394b; transform: translateY(-2px); }
+    .pwa-install-btn.show { display: inline-flex; }
+    .pwa-install-btn svg {
+      width: 16px; height: 16px; stroke: #f4c086; fill: none;
+      stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .pwa-modal {
+      position: fixed; inset: 0; background: rgba(15, 25, 35, 0.65);
+      z-index: 320; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pwa-modal.show { display: flex; }
+    .pwa-modal-content {
+      background: #ffffff; color: #3e4c59; max-width: 420px; width: 100%;
+      border-radius: 14px; padding: 24px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      text-align: left; position: relative;
+    }
+    .pwa-modal-content h3 { color: #1e2a38; font-size: 1.12rem; margin-bottom: 10px; }
+    .pwa-modal-content p { font-size: 0.89rem; margin-bottom: 12px; }
+    .pwa-modal-steps {
+      background: #f4f7fb; border: 1px solid #e0e9f3; border-radius: 10px;
+      padding: 13px 15px; font-size: 0.85rem; margin-bottom: 16px; line-height: 1.65;
+    }
+    .pwa-modal-close {
+      position: absolute; top: 10px; right: 14px; background: transparent;
+      border: none; font-size: 1.25rem; cursor: pointer; color: #7b8794;
+    }
+    [dir="rtl"] .pwa-modal-close { right: auto; left: 14px; }
+  </style>
+
+  <button type="button" class="pwa-install-btn" id="pwa-install-btn">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    <span data-en="Install App" data-ku="ئەپ دابمەزرێنە" data-ar="تثبيت التطبيق">Install App</span>
+  </button>
+
+  <div class="pwa-modal" id="pwa-modal">
+    <div class="pwa-modal-content">
+      <button type="button" class="pwa-modal-close" id="pwa-modal-close">✕</button>
+      <h3 data-en="Install Shippera on iPhone"
+          data-ku="شیپێرا لەسەر ئایفۆن دابمەزرێنە"
+          data-ar="تثبيت شيبيرا على الآيفون">Install Shippera on iPhone</h3>
+      <p data-en="Safari does not show a popup. Follow these 2 steps:"
+         data-ku="سەفاری پۆپئەپ پیشان نادات. ئەم ٢ هەنگاوە ئەنجام بدە:"
+         data-ar="سفاري لا يظهر نافذة. اتبع هاتين الخطوتين:">
+        Safari does not show a popup. Follow these 2 steps:
+      </p>
+      <div class="pwa-modal-steps">
+        <div data-en="1. Tap the Share button (square with arrow) at the bottom."
+             data-ku="١. دوگمەی هاوبەشکردن (چوارگۆشە بە تیر) لە خوارەوە دابگرە."
+             data-ar="١. اضغط على زر المشاركة (المربع مع السهم) في الأسفل.">
+          1. Tap the Share button (square with arrow) at the bottom.
+        </div>
+        <div data-en="2. Scroll down and tap 'Add to Home Screen'."
+             data-ku="٢. خوارووە بشۆرەوە و 'زیادکردن بۆ شاشەی سەرەکی' دابگرە."
+             data-ar="٢. مرر للأسفل واضغط على 'إضافة إلى الشاشة الرئيسية'.">
+          2. Scroll down and tap 'Add to Home Screen'.
+        </div>
+      </div>
+      <button type="button" class="cta-button" id="pwa-modal-ok" style="width:100%"
+              data-en="Got it" data-ku="تێگەیشتم" data-ar="فهمت">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('pwa-install-btn');
+      const modal = document.getElementById('pwa-modal');
+      const modalClose = document.getElementById('pwa-modal-close');
+      const modalOk = document.getElementById('pwa-modal-ok');
+
+      function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+      function isIOS() {
+        return /iphone|ipad|ipod/i.test(navigator.userAgent);
+      }
+
+      if (isStandalone()) return;
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.classList.add('show');
+      });
+
+      if (isIOS() && !isStandalone() && installBtn) {
+        installBtn.classList.add('show');
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+              installBtn.classList.remove('show');
+            }
+          } else if (isIOS() && modal) {
+            modal.classList.add('show');
+          }
+        });
+      }
+
+      function hideModal() { if (modal) modal.classList.remove('show'); }
+      if (modalClose) modalClose.addEventListener('click', hideModal);
+      if (modalOk) modalOk.addEventListener('click', hideModal);
+      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) hideModal(); });
+
+      window.addEventListener('appinstalled', function () {
+        if (installBtn) installBtn.classList.remove('show');
+        hideModal();
+      });
+    })();
+  </script>
 </body>
 </html>
