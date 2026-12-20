@@ -2396,6 +2396,38 @@
     <p>&copy; 2025 Shippera. All rights reserved.</p>
   </footer>
 
+    <!-- SAVED PARTS FAB + DRAWER -->
+  <button type="button" class="saved-fab" id="saved-fab">
+    <span data-en="Saved Parts" data-ku="پارچە پاشەکەوتکراوەکان" data-ar="القطع المحفوظة">Saved Parts</span>
+    <span class="saved-count" id="saved-count">0</span>
+  </button>
+
+  <div class="saved-drawer-backdrop" id="saved-drawer-backdrop"></div>
+
+  <aside class="saved-drawer" id="saved-drawer" aria-label="Saved parts">
+    <div class="saved-drawer-header">
+      <h3 data-en="Saved Parts" data-ku="پارچە پاشەکەوتکراوەکان" data-ar="القطع المحفوظة">Saved Parts</h3>
+      <button type="button" class="saved-drawer-close" id="saved-drawer-close">✕</button>
+    </div>
+    <div class="saved-drawer-body" id="saved-drawer-body">
+      <div class="saved-empty"
+           data-en="No saved parts yet. Tap 'Save Part' on any part card."
+           data-ku="هیچ پارچەیەک پاشەکەوت نەکراوە. 'پاشەکەوتکردن' دابگرە لەسەر پارچەکە."
+           data-ar="لا توجد قطع محفوظة بعد. اضغط 'حفظ القطعة' على أي بطاقة.">
+        No saved parts yet. Tap 'Save Part' on any part card.
+      </div>
+    </div>
+    <div class="saved-drawer-footer">
+      <a class="saved-wa-btn" id="saved-wa-btn" href="https://wa.me/9647505367299" target="_blank" rel="noopener"
+         data-en="Send List on WhatsApp"
+         data-ku="لیستەکە بنێرە بە واتساپ"
+         data-ar="أرسل القائمة على واتساب">Send List on WhatsApp</a>
+      <button type="button" class="saved-clear-btn" id="saved-clear-btn"
+              data-en="Clear all saved"
+              data-ku="سڕینەوەی هەموو"
+              data-ar="مسح الكل">Clear all saved</button>
+    </div>
+  </aside>
   <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Back to top">
     <svg class="back-to-top-progress" viewBox="0 0 52 52">
       <circle cx="26" cy="26" r="23"></circle>
@@ -3229,12 +3261,19 @@
             '<h3 class="part-name">' + escapeHtml(part.name) + '</h3>' +
             '<p class="part-meta">' + escapeHtml(part.make) + ' ' + escapeHtml(part.year) + ' &middot; ' +
               escapeHtml(part.model) + ' &middot; ' + escapeHtml(part.trim) + '</p>' +
-            '<div class="part-price">' + escapeHtml(part.price || 'Ask for price') + '</div>' +
-            '<button type="button" class="order-part-btn" data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">Order This Part</button>';
+'<div class="part-price">' + escapeHtml(part.price || 'Ask for price') + '</div>' +
+'<button type="button" class="save-part-btn" data-save-id="' + escapeHtml(part.id) + '">' +
+  '<span data-en="Save Part" data-ku="پارچەکە پاشەکەوت بکە" data-ar="حفظ القطعة">Save Part</span>' +
+'</button>' +
+'<button type="button" class="order-part-btn" data-en="Order This Part" data-ku="ئەم پارچەیە داوا بکە" data-ar="اطلب هذا الجزء">Order This Part</button>';
 
-          body.querySelector('.order-part-btn').addEventListener('click', function () {
-            selectPart(part);
-          });
+body.querySelector('.save-part-btn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  toggleSavedPart(part, this);
+});
+                  body.querySelector('.order-part-btn').addEventListener('click', function () {
+          selectPart(part);
+        });
 
           card.appendChild(imageWrap);
           card.appendChild(body);
@@ -3897,6 +3936,179 @@
         if (installBtn) installBtn.classList.remove('show');
         hideModal();
       });
+    })();
+  </script>
+
+    <script>
+    (function () {
+      const STORAGE_KEY = 'shippera_saved_parts_v1';
+      const fab = document.getElementById('saved-fab');
+      const countEl = document.getElementById('saved-count');
+      const drawer = document.getElementById('saved-drawer');
+      const backdrop = document.getElementById('saved-drawer-backdrop');
+      const drawerBody = document.getElementById('saved-drawer-body');
+      const closeBtn = document.getElementById('saved-drawer-close');
+      const clearBtn = document.getElementById('saved-clear-btn');
+      const waBtn = document.getElementById('saved-wa-btn');
+
+      let savedParts = [];
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) savedParts = parsed;
+        } catch (e) {
+          savedParts = [];
+        }
+      }
+
+      function persistSaved() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedParts));
+        } catch (e) {}
+      }
+
+      function isSaved(id) {
+        return savedParts.some(function (p) { return p.id === id; });
+      }
+
+      function updateFab() {
+        const n = savedParts.length;
+        if (countEl) countEl.textContent = String(n);
+        if (fab) {
+          if (n > 0) fab.classList.add('show');
+          else fab.classList.remove('show');
+        }
+      }
+
+      function syncSaveButtons() {
+        document.querySelectorAll('.save-part-btn').forEach(function (btn) {
+          const id = btn.dataset.saveId;
+          if (!id) return;
+          if (isSaved(id)) {
+            btn.classList.add('saved');
+            btn.innerHTML = '<span data-en="Saved ✓" data-ku="پاشەکەوتکرا ✓" data-ar="تم الحفظ ✓">Saved ✓</span>';
+          } else {
+            btn.classList.remove('saved');
+            btn.innerHTML = '<span data-en="Save Part" data-ku="پارچەکە پاشەکەوت بکە" data-ar="حفظ القطعة">Save Part</span>';
+          }
+        });
+        if (typeof applyLanguage === 'function') applyLanguage(currentLang);
+      }
+
+      window.toggleSavedPart = function (part) {
+        if (!part || !part.id) return;
+        const idx = savedParts.findIndex(function (p) { return p.id === part.id; });
+
+        if (idx !== -1) {
+          savedParts.splice(idx, 1);
+        } else {
+          savedParts.push({
+            id: part.id,
+            make: part.make || '',
+            year: part.year || '',
+            model: part.model || '',
+            trim: part.trim || '',
+            name: part.name || '',
+            price: part.price || '',
+            condition: part.condition || '',
+            category: part.category || 'headlights'
+          });
+        }
+
+        persistSaved();
+        updateFab();
+        syncSaveButtons();
+        renderDrawer();
+      };
+
+      function renderDrawer() {
+        if (!drawerBody) return;
+
+        if (!savedParts.length) {
+          drawerBody.innerHTML =
+            '<div class="saved-empty" data-en="No saved parts yet. Tap \'Save Part\' on any part card." data-ku="هیچ پارچەیەک پاشەکەوت نەکراوە. \'پاشەکەوتکردن\' دابگرە لەسەر پارچەکە." data-ar="لا توجد قطع محفوظة بعد. اضغط \'حفظ القطعة\' على أي بطاقة.">' +
+            'No saved parts yet. Tap \'Save Part\' on any part card.</div>';
+        } else {
+          drawerBody.innerHTML = savedParts.map(function (p) {
+            return '<div class="saved-item">' +
+              '<div class="saved-item-info">' +
+                '<strong>' + escapeHtml(p.name) + '</strong>' +
+                '<span>' + escapeHtml(p.make + ' ' + p.year + ' · ' + p.model + ' · ' + p.trim) + '</span>' +
+                '<span>' + escapeHtml(p.price || 'Ask for price') + (p.condition ? ' · ' + escapeHtml(p.condition) : '') + '</span>' +
+              '</div>' +
+              '<button type="button" class="saved-item-remove" data-remove-id="' + escapeHtml(p.id) + '">✕</button>' +
+            '</div>';
+          }).join('');
+
+          drawerBody.querySelectorAll('[data-remove-id]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.dataset.removeId;
+              savedParts = savedParts.filter(function (p) { return p.id !== id; });
+              persistSaved();
+              updateFab();
+              syncSaveButtons();
+              renderDrawer();
+            });
+          });
+        }
+
+        if (typeof applyLanguage === 'function') applyLanguage(currentLang);
+        updateWhatsAppLink();
+      }
+
+      function updateWhatsAppLink() {
+        if (!waBtn) return;
+        if (!savedParts.length) {
+          waBtn.href = 'https://wa.me/9647505367299';
+          return;
+        }
+        let msg = 'Hello Shippera, I want to order these saved parts:\n\n';
+        savedParts.forEach(function (p, i) {
+          msg += (i + 1) + '. ' + p.name + ' — ' + p.make + ' ' + p.year + ' ' + p.model + ' ' + p.trim;
+          if (p.price) msg += ' — ' + p.price;
+          msg += '\n';
+        });
+        msg += '\nPlease confirm availability and shipping.';
+        waBtn.href = 'https://wa.me/9647505367299?text=' + encodeURIComponent(msg);
+      }
+
+      function openDrawer() {
+        if (drawer) drawer.classList.add('open');
+        if (backdrop) backdrop.classList.add('show');
+        renderDrawer();
+      }
+
+      function closeDrawer() {
+        if (drawer) drawer.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('show');
+      }
+
+      if (fab) fab.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (!savedParts.length) return;
+          savedParts = [];
+          persistSaved();
+          updateFab();
+          syncSaveButtons();
+          renderDrawer();
+        });
+      }
+
+      loadSaved();
+      updateFab();
+      renderDrawer();
+
+      const observer = new MutationObserver(function () {
+        syncSaveButtons();
+      });
+      const resultsEl = document.getElementById('parts-results');
+      if (resultsEl) observer.observe(resultsEl, { childList: true, subtree: true });
     })();
   </script>
 </body>
