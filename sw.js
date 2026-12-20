@@ -11,7 +11,8 @@ const APP_SHELL = [
   './images/icon-512.png',
   './images/FIB-logo.png',
   './images/fastpay-logo.png',
-  './images/nasswallet-logo.png'
+  './images/nasswallet-logo.png',
+  './supplier.html'
 ];
 
 self.addEventListener('install', function (event) {
