@@ -7,9 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Preload critical images so logo & plane appear instantly -->
   <link rel="preload" as="image" href="images/shippera.png" fetchpriority="high" />
-  <link rel="preload" as="image" href="images/plane.png" fetchpriority="high" />
   <style>
     :root {
       color-scheme: light;
@@ -55,7 +53,7 @@
       pointer-events: none;
     }
 
-    /* NAVBAR (Distinct head banner color) */
+    /* NAVBAR */
     nav {
       background-color: var(--navy);
       padding: 13px 28px;
@@ -134,7 +132,6 @@
       transition: color 0.25s;
     }
 
-    /* UNDERLINE SWEEP */
     .nav-links a::after {
       content: '';
       position: absolute;
@@ -148,17 +145,9 @@
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    [dir="rtl"] .nav-links a::after {
-      transform-origin: right center;
-    }
-
-    .nav-links a:hover {
-      color: #9cc5ff;
-    }
-
-    .nav-links a:hover::after {
-      transform: scaleX(1);
-    }
+    [dir="rtl"] .nav-links a::after { transform-origin: right center; }
+    .nav-links a:hover { color: #9cc5ff; }
+    .nav-links a:hover::after { transform: scaleX(1); }
 
     .language-switcher {
       display: flex;
@@ -301,11 +290,11 @@
       background: #fffaf4;
     }
 
+    /* HERO EXPLODED CAR SVG */
     .hero-image {
       flex: 1 1 320px;
       text-align: center;
       position: relative;
-      min-height: 260px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -314,46 +303,40 @@
     .hero-img-shell {
       position: relative;
       width: 100%;
-      max-width: 460px;
-      height: 300px;
-      border-radius: 14px;
+      max-width: 510px;
+      aspect-ratio: 520 / 340;
+      border-radius: 16px;
       overflow: hidden;
-      background: #eef3f9;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #edf4fc 62%, #e3eefb 100%);
+      border: 1px solid #dce8f6;
+      box-shadow: 0 14px 36px rgba(30, 42, 56, 0.09);
     }
 
-    .hero-img-skeleton {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #e5edf6 25%, #f8fbff 50%, #e5edf6 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #7c8b9c;
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-
-    .hero-img-shell img {
-      position: relative;
-      z-index: 1;
+    .exploded-svg {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      opacity: 0;
-      transform: scale(0.98);
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: block;
     }
 
-    .hero-img-shell img.loaded {
-      opacity: 1;
-      transform: scale(1);
+    .float-part-a { animation: floatA 4.4s ease-in-out infinite; }
+    .float-part-b { animation: floatB 5.1s ease-in-out infinite; }
+    .float-part-c { animation: floatC 4.8s ease-in-out infinite; }
+
+    @keyframes floatA {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-4px, -5px); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(4px, -4px); }
+    }
+    @keyframes floatC {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(0, 5px); }
     }
 
-    .hero-img-shell img.loaded ~ .hero-img-skeleton {
-      opacity: 0;
-      pointer-events: none;
+    @media (prefers-reduced-motion: reduce) {
+      .float-part-a, .float-part-b, .float-part-c { animation: none; }
     }
 
     /* 2) HOW IT WORKS (COMPACT STRIP) */
@@ -363,10 +346,7 @@
       border-bottom: 1px solid #e8eef5;
     }
 
-    .how-container {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .how-container { max-width: 1120px; margin: 0 auto; }
 
     .how-header {
       display: flex;
@@ -396,10 +376,7 @@
       border-radius: 2px;
     }
 
-    [dir="rtl"] .section-title-compact::after {
-      left: auto;
-      right: 0;
-    }
+    [dir="rtl"] .section-title-compact::after { left: auto; right: 0; }
 
     .steps-compact {
       display: grid;
@@ -412,7 +389,7 @@
       background: #f8fbff;
       border: 1px solid var(--border-soft);
       border-radius: 12px;
-      padding: 18px 18px;
+      padding: 18px;
       display: flex;
       align-items: flex-start;
       gap: 14px;
@@ -472,16 +449,6 @@
       height: 3px;
       background: var(--cargo-brown);
       border-radius: 2px;
-    }
-
-    .section-title.left::after {
-      left: 0;
-      transform: none;
-    }
-
-    [dir="rtl"] .section-title.left::after {
-      left: auto;
-      right: 0;
     }
 
     /* 3) CAR SPARE PARTS FINDER */
@@ -573,10 +540,7 @@
       padding: 0 4px;
     }
 
-    [dir="rtl"] .float-field label {
-      left: auto;
-      right: 13px;
-    }
+    [dir="rtl"] .float-field label { left: auto; right: 13px; }
 
     .float-field input:focus + label,
     .float-field input.has-value + label {
@@ -736,7 +700,6 @@
 
     [dir="rtl"] .parts-grid { text-align: right; }
 
-    /* SPOTLIGHT BORDER + SKELETON HANDOFF CARDS */
     .spotlight-card {
       position: relative;
       background: var(--white);
@@ -767,11 +730,7 @@
     .spotlight-card:hover::before { opacity: 1; }
     .spotlight-card:hover { box-shadow: 0 12px 26px rgba(20, 32, 43, 0.08); }
 
-    .part-card {
-      display: flex;
-      flex-direction: column;
-    }
-
+    .part-card { display: flex; flex-direction: column; }
     .part-card:hover { transform: translateY(-4px); }
 
     .part-image-wrap {
@@ -794,10 +753,7 @@
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
-    .part-image-wrap img.loaded {
-      opacity: 1;
-      transform: scale(1);
-    }
+    .part-image-wrap img.loaded { opacity: 1; transform: scale(1); }
 
     .part-skeleton {
       position: absolute;
@@ -813,10 +769,7 @@
       font-size: 0.76rem;
     }
 
-    .part-image-wrap img.loaded ~ .part-skeleton {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .part-image-wrap img.loaded ~ .part-skeleton { opacity: 0; pointer-events: none; }
 
     .part-body { padding: 16px 17px 18px; display: flex; flex-direction: column; flex: 1; }
 
@@ -973,14 +926,8 @@
       box-shadow: 0 0 0 3px rgba(244, 192, 134, 0.18);
     }
 
-    /* Floating label inside calculator */
-    .calc-float {
-      position: relative;
-    }
-
-    .calc-float input {
-      padding: 18px 13px 8px;
-    }
+    .calc-float { position: relative; }
+    .calc-float input { padding: 18px 13px 8px; }
 
     .calc-float label {
       position: absolute;
@@ -995,10 +942,7 @@
       background: transparent;
     }
 
-    [dir="rtl"] .calc-float label {
-      left: auto;
-      right: 13px;
-    }
+    [dir="rtl"] .calc-float label { left: auto; right: 13px; }
 
     .calc-float input:focus + label,
     .calc-float input.has-value + label {
@@ -1096,7 +1040,6 @@
 
     .calc-wa-btn:hover { background: #178246; }
 
-    /* B2B / GARAGE BLOCK INSIDE WAREHOUSE ZONE */
     .b2b-divider {
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(244,192,134,0.45), transparent);
@@ -1243,16 +1186,8 @@
       margin-bottom: 11px;
     }
 
-    .trust-card h3 {
-      font-size: 0.95rem;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-
-    .trust-card p {
-      font-size: 0.83rem;
-      color: #667586;
-    }
+    .trust-card h3 { font-size: 0.95rem; color: var(--navy); margin-bottom: 6px; }
+    .trust-card p { font-size: 0.83rem; color: #667586; }
 
     .guarantee-row {
       display: flex;
@@ -1314,9 +1249,7 @@
       font-size: 0.9rem;
     }
 
-    .accordion-item.open .accordion-arrow {
-      transform: rotate(180deg);
-    }
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
 
     .accordion-panel {
       max-height: 0;
@@ -1490,13 +1423,8 @@
       border-top: 1px solid rgba(255,255,255,0.08);
     }
 
-    .payments .section-title {
-      color: var(--white);
-    }
-
-    .payments .section-title::after {
-      background: var(--amber);
-    }
+    .payments .section-title { color: var(--white); }
+    .payments .section-title::after { background: var(--amber); }
 
     .payment-methods {
       display: flex;
@@ -1555,11 +1483,10 @@
     }
 
     [dir="rtl"] .footer-links a::after { transform-origin: right; }
-
     .footer-links a:hover { color: var(--amber); }
     .footer-links a:hover::after { transform: scaleX(1); }
 
-    /* FLOATING SCROLL PROGRESS / BACK-TO-TOP BUTTON */
+    /* FLOATING BACK-TO-TOP BUTTON */
     .back-to-top-btn {
       position: fixed;
       right: 22px;
@@ -1619,7 +1546,6 @@
     [dir="rtl"] .language-switcher { margin-left: 0; margin-right: 12px; }
     [dir="rtl"] .logo img { margin-right: 0; margin-left: 10px; }
 
-    /* RESPONSIVE */
     @media (max-width: 980px) {
       .parts-filter { grid-template-columns: repeat(2, 1fr); }
       .calc-card { grid-template-columns: 1fr; }
@@ -1631,7 +1557,6 @@
       nav { padding: 12px 20px; }
       .menu-toggle { display: inline-flex; }
 
-      /* ORIGIN-AWARE MOBILE MENU */
       .nav-links {
         display: flex;
         position: absolute;
@@ -1653,9 +1578,7 @@
         transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       }
 
-      [dir="rtl"] .nav-links {
-        transform-origin: top left;
-      }
+      [dir="rtl"] .nav-links { transform-origin: top left; }
 
       .nav-links.open {
         transform: scale(1) translateY(0);
@@ -1671,12 +1594,9 @@
       .hero-text { max-width: 100%; }
       .hero-text h1 { font-size: 2.02rem; }
       .hero-actions { justify-content: center; }
-      .hero-img-shell { height: 230px; }
+      .hero-img-shell { max-width: 420px; }
 
-      .spare-parts, .trust-section, .warehouse-zone, .direct-contact {
-        padding: 56px 20px;
-      }
-
+      .spare-parts, .trust-section, .warehouse-zone, .direct-contact { padding: 56px 20px; }
       .parts-grid { grid-template-columns: 1fr; }
       .contact-cards { grid-template-columns: 1fr; }
       .section-title, .warehouse-title, .airtable-form-title { font-size: 1.62rem; }
@@ -1760,10 +1680,183 @@
       </div>
     </div>
 
+    <!-- EXPLODED CAR VIEW (INLINE SVG - INSTANT LOAD) -->
     <div class="hero-image">
       <div class="hero-img-shell">
-        <img src="images/plane.png" id="hero-plane-img" alt="Cargo Plane" width="460" height="300" loading="eager" fetchpriority="high" decoding="async" />
-        <div class="hero-img-skeleton" data-en="Loading cargo plane..." data-ku="بارکردنی فڕۆکە..." data-ar="جارٍ تحميل الطائرة...">Loading cargo plane...</div>
+        <svg class="exploded-svg" viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exploded view of car spare parts">
+          <defs>
+            <radialGradient id="bgGlow" cx="50%" cy="48%" r="55%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#e7f1fd" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#27394b"/>
+              <stop offset="100%" stop-color="#1b2734"/>
+            </linearGradient>
+            <linearGradient id="glassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#bfe0ff"/>
+              <stop offset="100%" stop-color="#6aaef5"/>
+            </linearGradient>
+            <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffd59e"/>
+              <stop offset="100%" stop-color="#c98446"/>
+            </linearGradient>
+            <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#63a9ff"/>
+              <stop offset="100%" stop-color="#2f80ed"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Blueprint background & subtle grid dots -->
+          <rect width="520" height="340" fill="#edf4fc"/>
+          <circle cx="260" cy="170" r="155" fill="url(#bgGlow)"/>
+
+          <g opacity="0.45" fill="#9bb6d4">
+            <circle cx="45" cy="45" r="1.5"/><circle cx="85" cy="45" r="1.5"/><circle cx="125" cy="45" r="1.5"/>
+            <circle cx="45" cy="295" r="1.5"/><circle cx="85" cy="295" r="1.5"/><circle cx="125" cy="295" r="1.5"/>
+            <circle cx="475" cy="55" r="1.5"/><circle cx="475" cy="95" r="1.5"/><circle cx="475" cy="295" r="1.5"/>
+          </g>
+
+          <!-- Dashed guide lines (assembly connectors) -->
+          <g stroke="#2f80ed" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.65" fill="none">
+            <line x1="168" y1="172" x2="112" y2="118"/>
+            <line x1="158" y1="205" x2="96" y2="196"/>
+            <line x1="214" y1="228" x2="184" y2="278"/>
+            <line x1="262" y1="140" x2="268" y2="92"/>
+            <line x1="306" y1="226" x2="306" y2="274"/>
+            <line x1="368" y1="228" x2="404" y2="280"/>
+            <line x1="408" y1="152" x2="452" y2="136"/>
+          </g>
+
+          <!-- MAIN CAR BODY (center) -->
+          <g transform="translate(0, 4)">
+            <!-- Lower shadow -->
+            <ellipse cx="290" cy="242" rx="132" ry="12" fill="#1e2a38" opacity="0.11"/>
+
+            <!-- Body shell -->
+            <path d="M166 180
+                     L236 140
+                     C258 128, 294 124, 326 132
+                     L376 150
+                     L422 162
+                     C436 167, 444 180, 442 196
+                     L436 218
+                     C433 227, 424 232, 412 232
+                     L186 232
+                     C172 232, 160 224, 156 210
+                     L153 196
+                     C151 188, 156 183, 166 180 Z"
+                  fill="url(#bodyGrad)" stroke="#14202b" stroke-width="2"/>
+
+            <!-- Window / greenhouse -->
+            <path d="M240 142
+                     C258 129, 294 126, 324 134
+                     L356 148
+                     L314 150
+                     L244 150 Z"
+                  fill="url(#glassGrad)" opacity="0.92"/>
+
+            <!-- Beltline highlight -->
+            <path d="M170 182 L425 166" stroke="#7db4ff" stroke-width="2.2" opacity="0.45"/>
+
+            <!-- Front wheel arch cutout -->
+            <path d="M184 232 A32 32 0 0 1 246 232 Z" fill="#edf4fc" opacity="0.92"/>
+
+            <!-- Rear wheel arch cutout -->
+            <path d="M338 232 A32 32 0 0 1 400 232 Z" fill="#edf4fc" opacity="0.92"/>
+
+            <!-- Mounting target nodes on car -->
+            <g fill="#2f80ed" stroke="#ffffff" stroke-width="1.5">
+              <circle cx="168" cy="172" r="4"/>
+              <circle cx="158" cy="205" r="4"/>
+              <circle cx="214" cy="228" r="4"/>
+              <circle cx="262" cy="140" r="4"/>
+              <circle cx="306" cy="226" r="4"/>
+              <circle cx="368" cy="228" r="4"/>
+              <circle cx="408" cy="152" r="4"/>
+            </g>
+          </g>
+
+          <!-- PART 1: HEADLIGHT (top-left) -->
+          <g class="float-part-a">
+            <path d="M64 108
+                     C72 96, 98 92, 124 100
+                     C132 103, 134 114, 126 122
+                     L96 132
+                     C78 136, 66 128, 64 108 Z"
+                  fill="#1e2a38" stroke="#14202b" stroke-width="2"/>
+            <path d="M74 110 C80 102, 98 100, 116 105 C120 107, 120 113, 114 117 L94 123 C82 126, 75 120, 74 110 Z"
+                  fill="url(#amberGrad)"/>
+            <circle cx="98" cy="111" r="6" fill="#ffffff" opacity="0.85"/>
+            <circle cx="98" cy="111" r="2.5" fill="#2f80ed"/>
+          </g>
+
+          <!-- PART 2: FRONT BUMPER (lower-left) -->
+          <g class="float-part-b">
+            <path d="M58 190
+                     C76 182, 108 178, 132 184
+                     L128 204
+                     C106 208, 80 212, 62 216
+                     C52 212, 52 196, 58 190 Z"
+                  fill="#27394b" stroke="#14202b" stroke-width="2"/>
+            <path d="M68 196 L118 190" stroke="#f4c086" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="72" y="200" width="34" height="6" rx="3" fill="#2f80ed" opacity="0.75"/>
+          </g>
+
+          <!-- PART 3: FRONT WHEEL + BRAKE (bottom-left) -->
+          <g class="float-part-c">
+            <circle cx="180" cy="286" r="27" fill="#182430" stroke="#0f1720" stroke-width="3"/>
+            <circle cx="180" cy="286" r="16" fill="#dce7f3" stroke="#9bb6d4" stroke-width="2"/>
+            <circle cx="180" cy="286" r="7" fill="#2f80ed"/>
+            <path d="M180 270 L180 302 M164 286 L196 286 M169 275 L191 297 M191 275 L169 297"
+                  stroke="#5b7188" stroke-width="2"/>
+            <!-- Brake caliper accent -->
+            <rect x="190" y="276" width="7" height="14" rx="3" fill="#c98446"/>
+          </g>
+
+          <!-- PART 4: ENGINE / INNER PART (top-center) -->
+          <g class="float-part-b">
+            <rect x="236" y="56" width="64" height="38" rx="7" fill="#27394b" stroke="#14202b" stroke-width="2"/>
+            <rect x="244" y="64" width="20" height="10" rx="2" fill="#f4c086"/>
+            <rect x="270" y="64" width="20" height="10" rx="2" fill="#63a9ff"/>
+            <circle cx="254" cy="84" r="5" fill="#dce7f3"/>
+            <circle cx="282" cy="84" r="5" fill="#dce7f3"/>
+            <path d="M246 56 L246 46 L290 46 L290 56" fill="none" stroke="#1e2a38" stroke-width="3"/>
+          </g>
+
+          <!-- PART 5: SHOCK ABSORBER / COIL SPRING (bottom-center) -->
+          <g class="float-part-a">
+            <rect x="297" y="272" width="18" height="34" rx="4" fill="#27394b"/>
+            <path d="M294 276 L318 276 L294 283 L318 290 L294 297 L318 304"
+                  fill="none" stroke="#f4c086" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="306" cy="276" r="4" fill="#2f80ed"/>
+          </g>
+
+          <!-- PART 6: REAR WHEEL / ROTOR (bottom-right) -->
+          <g class="float-part-b">
+            <circle cx="408" cy="286" r="27" fill="#182430" stroke="#0f1720" stroke-width="3"/>
+            <circle cx="408" cy="286" r="16" fill="#dce7f3" stroke="#9bb6d4" stroke-width="2"/>
+            <circle cx="408" cy="286" r="7" fill="#2f80ed"/>
+            <path d="M408 270 L408 302 M392 286 L424 286 M397 275 L419 297 M419 275 L397 297"
+                  stroke="#5b7188" stroke-width="2"/>
+          </g>
+
+          <!-- PART 7: SIDE MIRROR / AERO PART (top-right) -->
+          <g class="float-part-c">
+            <path d="M446 124 C458 120, 476 126, 478 138 C479 147, 468 153, 454 150 C444 148, 440 130, 446 124 Z"
+                  fill="#27394b" stroke="#14202b" stroke-width="2"/>
+            <path d="M452 132 C460 130, 468 133, 470 139" fill="none" stroke="#7db4ff" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Tech callout pills -->
+          <g font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="600">
+            <rect x="384" y="28" width="104" height="24" rx="12" fill="#1e2a38" opacity="0.92"/>
+            <text x="436" y="44" fill="#f4c086" text-anchor="middle">OEM PARTS</text>
+
+            <rect x="26" y="304" width="126" height="24" rx="12" fill="#ffffff" stroke="#d4e3f5"/>
+            <text x="89" y="320" fill="#1e2a38" text-anchor="middle">CHINA → ERBIL</text>
+          </g>
+        </svg>
       </div>
     </div>
   </section>
@@ -1840,7 +1933,6 @@
         Note: All parts shown in this finder are sourced from China.
       </div>
 
-      <!-- FLOATING LABEL PART NUMBER SEARCH -->
       <div class="part-search-box spotlight-card">
         <div class="part-search-row">
           <div class="float-field">
@@ -2143,7 +2235,6 @@
         <span class="guarantee-pill" data-en="✓ Erbil handover" data-ku="✓ گەیاندن لە هەولێر" data-ar="✓ التسليم في أربيل">✓ Erbil handover</span>
       </div>
 
-      <!-- ACCORDION GLIDE -->
       <div class="accordion-wrap">
         <div class="accordion-item">
           <button type="button" class="accordion-btn">
@@ -2313,7 +2404,6 @@
     <p>&copy; 2025 Shippera. All rights reserved.</p>
   </footer>
 
-  <!-- PROGRESS BACK-TO-TOP BUTTON -->
   <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Back to top">
     <svg class="back-to-top-progress" viewBox="0 0 52 52">
       <circle cx="26" cy="26" r="23"></circle>
@@ -2340,48 +2430,28 @@
       document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
     }
 
-    /* IMAGE SKELETON HANDOFF (Logo + Hero Plane) */
+    /* LOGO SKELETON HANDOFF */
     function initCriticalImages() {
       const logoImg = document.getElementById('nav-logo-img');
-      const planeImg = document.getElementById('hero-plane-img');
+      if (!logoImg) return;
 
-      function attachImageHandoff(img) {
-        if (!img) return;
-        if (img.complete && img.naturalWidth > 0) {
-          img.classList.add('loaded');
-          return;
-        }
-        img.addEventListener('load', function () {
-          img.classList.add('loaded');
-        }, { once: true });
-        img.addEventListener('error', function () {
-          // Fallback inline SVG so logo/plane never stay empty
-          if (img.id === 'nav-logo-img') {
-            img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-              '<rect width="64" height="64" rx="10" fill="#1e2a38"/>' +
-              '<path d="M14 36l36-14-10 26-8-9-12 4z" fill="#f4c086"/>' +
-              '<text x="32" y="55" font-family="Poppins,Arial" font-size="10" fill="#fff" text-anchor="middle">SHIPPERA</text>' +
-              '</svg>'
-            );
-            img.classList.add('loaded');
-          } else {
-            img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300">' +
-              '<rect width="100%" height="100%" fill="#eef4fb"/>' +
-              '<path d="M80 170 Q230 70 380 150" fill="none" stroke="#2f80ed" stroke-width="8"/>' +
-              '<rect x="150" y="180" width="70" height="55" rx="8" fill="#c98446"/>' +
-              '<rect x="260" y="170" width="70" height="55" rx="8" fill="#f4c086"/>' +
-              '<text x="230" y="268" font-family="Poppins,Arial" font-size="16" fill="#1e2a38" text-anchor="middle">Shippera Cargo</text>' +
-              '</svg>'
-            );
-            img.classList.add('loaded');
-          }
-        }, { once: true });
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        logoImg.classList.add('loaded');
+        return;
       }
-
-      attachImageHandoff(logoImg);
-      attachImageHandoff(planeImg);
+      logoImg.addEventListener('load', function () {
+        logoImg.classList.add('loaded');
+      }, { once: true });
+      logoImg.addEventListener('error', function () {
+        logoImg.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<rect width="64" height="64" rx="10" fill="#1e2a38"/>' +
+          '<path d="M14 36l36-14-10 26-8-9-12 4z" fill="#f4c086"/>' +
+          '<text x="32" y="55" font-family="Poppins,Arial" font-size="10" fill="#fff" text-anchor="middle">SHIPPERA</text>' +
+          '</svg>'
+        );
+        logoImg.classList.add('loaded');
+      }, { once: true });
     }
 
     /* MAGNETIC BUTTONS */
@@ -2441,7 +2511,6 @@
         btn.addEventListener('click', function () {
           const isOpen = item.classList.contains('open');
 
-          // Close others for clean glide
           document.querySelectorAll('.accordion-item.open').forEach(function (other) {
             if (other !== item) {
               other.classList.remove('open');
