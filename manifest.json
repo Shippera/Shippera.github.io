@@ -35,5 +35,44 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Spare Parts Finder",
+      "short_name": "Spare Parts",
+      "description": "Search car spare parts by car or part number",
+      "url": "./index.html?source=pwa#spare-parts",
+      "icons": [{ "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Shipping Calculator",
+      "short_name": "Shipping",
+      "description": "Estimate shipping from China or USA to Erbil",
+      "url": "./index.html?source=pwa#shipping-calculator",
+      "icons": [{ "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Get a Quote",
+      "short_name": "Get Quote",
+      "description": "Submit a shipping or order request",
+      "url": "./index.html?source=pwa#order-form",
+      "icons": [{ "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Shippera spare parts finder"
+    },
+    {
+      "src": "images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Shippera global logistics"
+    }
   ]
 }
