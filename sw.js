@@ -1,5 +1,5 @@
 /* Shippera PWA Service Worker v1 */
-const CACHE_NAME = 'shippera-shell-v2';
+const CACHE_NAME = 'shippera-shell-v3';
 
 const APP_SHELL = [
   './',
