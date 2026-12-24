@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Bulk Image Importer v8</title>
+  <title>Shippera Bulk Image Importer v9 (PPTX + XLSX)</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -125,7 +125,7 @@
   <header class="admin-header">
     <a href="admin.html" class="brand">
       <img src="images/shippera.png" alt="Shippera" />
-      Shippera Bulk Images v8
+      Shippera Bulk Images v9
     </a>
     <div class="header-actions">
       <a href="admin.html" class="btn ghost">Back to Admin</a>
@@ -135,19 +135,21 @@
 
   <main>
     <section class="card">
-      <h1>Bulk Image Importer v8 (Whole Table + Part-Number Index First)</h1>
+      <h1>Bulk Image Importer v9 (Excel .xlsx + PowerPoint .pptx)</h1>
       <p class="muted">
-        Loads the entire Airtable table first, indexes every part number across all Makes, then matches by Part Number first (so MINI inside the BMW sheet matches properly) and safely skips brands not in Airtable.
+        Upload either your Excel (.xlsx) or PowerPoint (.pptx) catalog.
+        For PPTX: each picture is matched to the nearest part-number text on the same slide.
+        Matches by Part Number against your Airtable <strong>Parts</strong> table and updates <strong>Image URL</strong>.
       </p>
 
       <label for="token-input">1. Airtable Admin Token (write token)</label>
       <input type="password" id="token-input" placeholder="patXXXXXXXXXXXXXX" />
 
-      <label for="xlsx-input">2. Choose your Excel file (.xlsx)</label>
-      <input type="file" id="xlsx-input" accept=".xlsx" />
+      <label for="xlsx-input">2. Choose your Excel (.xlsx) or PowerPoint (.pptx) file</label>
+      <input type="file" id="xlsx-input" accept=".xlsx,.pptx" />
 
       <div class="row">
-        <button type="button" id="preview-btn" class="btn primary" disabled>Read Excel & Match Parts</button>
+        <button type="button" id="preview-btn" class="btn primary" disabled>Read File & Match Parts</button>
         <button type="button" id="upload-btn" class="btn primary" disabled>Upload All Images to Airtable</button>
       </div>
 
@@ -164,10 +166,10 @@
         <table>
           <thead>
             <tr>
-              <th>Sheet</th>
-              <th>Excel Rows</th>
+              <th>Source</th>
+              <th>Location</th>
               <th>Image</th>
-              <th>Excel Text</th>
+              <th>Extracted Text</th>
               <th>Matched Airtable Parts</th>
               <th>Status</th>
             </tr>
@@ -201,7 +203,7 @@
     let parsedZip = null;
     let recordInfoCache = [];
     let makeSet = new Set();
-    let partIndex = new Map(); // normalizedPartToken -> [recordInfo]
+    let partIndex = new Map();
 
     const tokenInput = document.getElementById('token-input');
     const xlsxInput = document.getElementById('xlsx-input');
@@ -251,13 +253,17 @@
       return res.json();
     }
 
-    /* Fetches ALL Airtable pages first */
-    async function fetchAllRecords() {
+    async function fetchAllRecordsMeta() {
+      const metaFields = [F.make, F.year, F.model, F.trim, F.category, F.name]
+        .filter(Boolean)
+        .map(function (name) { return 'fields%5B%5D=' + encodeURIComponent(name); })
+        .join('&');
+
       let out = [];
       let offset;
       let guard = 0;
       do {
-        let url = apiUrl() + '?pageSize=100';
+        let url = apiUrl() + '?pageSize=100&' + metaFields;
         if (offset) url += '&offset=' + encodeURIComponent(offset);
         const data = await airtableRequest(url);
         out = out.concat(data.records || []);
@@ -327,7 +333,7 @@
         if (digits === 0) return;
         if (clean === '1600') return;
         if (/^20\d{2}$/.test(clean)) return;
-        if (/^(L|R|LEFT|RIGHT|NEW|OLD|AFS|USA|LED|BMW|MINI|AUDI)$/.test(clean)) return;
+        if (/^(L|R|LEFT|RIGHT|NEW|OLD|AFS|USA|LED|BMW|MINI|AUDI|BYD)$/.test(clean)) return;
         found.add(clean);
       });
 
@@ -372,7 +378,6 @@
       return mods;
     }
 
-    /* Brand from row text first, then sheet name; MINI checked before BMW */
     function detectBrandFromText(text) {
       const up = String(text || '').toUpperCase();
       if (/\bMINI\b/.test(up)) return 'MINI';
@@ -391,6 +396,7 @@
       if (/\bCADILLAC\b/.test(up)) return 'CADILLAC';
       if (/\bTESLA\b/.test(up)) return 'TESLA';
       if (/\bMASERATI\b/.test(up)) return 'MASERATI';
+      if (/\bBYD\b/.test(up)) return 'BYD';
       return '';
     }
 
@@ -429,7 +435,6 @@
       };
     }
 
-    /* Build global indexes from entire Airtable table */
     function buildIndexes() {
       recordInfoCache = airtableRecords.map(buildRecordInfo);
       makeSet = new Set(recordInfoCache.map(function (i) { return i.makeNorm; }).filter(Boolean));
@@ -445,7 +450,7 @@
       });
     }
 
-    /* ---------- WORKBOOK + SHEETS ---------- */
+    /* ---------- EXCEL (.xlsx) READER ---------- */
     async function getWorkbookSheets(zip) {
       const sheets = [];
       const wbFile = zip.file('xl/workbook.xml');
@@ -706,6 +711,7 @@
         });
 
         items.push({
+          sourceType: 'Excel',
           sheetName: sheet.name,
           excelRows: covered,
           mediaPath: anc.mediaPath,
@@ -733,9 +739,150 @@
       return allItems;
     }
 
+    /* ---------- POWERPOINT (.pptx) READER ---------- */
+    function getShapeBox(el) {
+      const off = el.getElementsByTagNameNS('*', 'off')[0];
+      const ext = el.getElementsByTagNameNS('*', 'ext')[0];
+      if (!off) return null;
+      const x = parseFloat(off.getAttribute('x') || '0');
+      const y = parseFloat(off.getAttribute('y') || '0');
+      const cx = ext ? parseFloat(ext.getAttribute('cx') || '0') : 0;
+      const cy = ext ? parseFloat(ext.getAttribute('cy') || '0') : 0;
+      return {
+        x: x, y: y, cx: cx, cy: cy,
+        centerX: x + cx / 2,
+        centerY: y + cy / 2
+      };
+    }
+
+    function getShapeText(el) {
+      const ts = el.getElementsByTagNameNS('*', 't');
+      const parts = [];
+      for (let i = 0; i < ts.length; i++) {
+        parts.push(ts[i].textContent || '');
+      }
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    async function readAllPptSlides(file) {
+      const zip = await JSZip.loadAsync(file);
+      parsedZip = zip;
+
+      const slidePaths = Object.keys(zip.files).filter(function (p) {
+        return /^ppt\/slides\/slide\d+\.xml$/.test(p);
+      }).sort(function (a, b) {
+        const na = parseInt((a.match(/slide(\d+)\.xml/) || [])[1] || '0', 10);
+        const nb = parseInt((b.match(/slide(\d+)\.xml/) || [])[1] || '0', 10);
+        return na - nb;
+      });
+
+      const items = [];
+
+      for (let s = 0; s < slidePaths.length; s++) {
+        const slidePath = slidePaths[s];
+        const slideFile = zip.file(slidePath);
+        if (!slideFile) continue;
+
+        const slideNum = parseInt((slidePath.match(/slide(\d+)\.xml/) || [])[1] || (s + 1), 10);
+        const slideDir = slidePath.substring(0, slidePath.lastIndexOf('/'));
+        const slideBase = slidePath.substring(slidePath.lastIndexOf('/') + 1);
+        const relsPath = slideDir + '/_rels/' + slideBase + '.rels';
+        const relsFile = zip.file(relsPath);
+
+        const relMap = {};
+        if (relsFile) {
+          const relsXml = parseXml(await relsFile.async('text'));
+          relsXml.getElementsByTagNameNS('*', 'Relationship').forEach(function (rel) {
+            relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
+          });
+        }
+
+        const slideXml = parseXml(await slideFile.async('text'));
+
+        // Collect text boxes with coordinates
+        const textBoxes = [];
+        const sps = slideXml.getElementsByTagNameNS('*', 'sp');
+        for (let i = 0; i < sps.length; i++) {
+          const sp = sps[i];
+          const txt = getShapeText(sp);
+          if (!txt) continue;
+          const box = getShapeBox(sp);
+          if (!box) continue;
+          textBoxes.push({ text: txt, box: box });
+        }
+
+        // Also graphicFrame (tables) text if present
+        const gfs = slideXml.getElementsByTagNameNS('*', 'graphicFrame');
+        for (let i = 0; i < gfs.length; i++) {
+          const gf = gfs[i];
+          const txt = getShapeText(gf);
+          if (!txt) continue;
+          const box = getShapeBox(gf);
+          if (box) textBoxes.push({ text: txt, box: box });
+        }
+
+        // Collect pictures
+        const pics = slideXml.getElementsByTagNameNS('*', 'pic');
+        for (let p = 0; p < pics.length; p++) {
+          const pic = pics[p];
+          const blips = pic.getElementsByTagNameNS('*', 'blip');
+          if (!blips.length) continue;
+          const blip = blips[0];
+          const embedId = blip.getAttribute('r:embed') || blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+          if (!embedId) continue;
+          const target = relMap[embedId];
+          if (!target) continue;
+
+          const mediaPath = resolveRelative(slideDir, target);
+          if (!zip.file(mediaPath)) continue;
+
+          const box = getShapeBox(pic);
+          if (!box) continue;
+
+          // Choose nearest text box that contains a part number token (digits with 4+ chars)
+          let best = null;
+          let bestScore = Infinity;
+
+          textBoxes.forEach(function (tb) {
+            const toks = extractPartTokens(tb.text);
+            const dist = Math.hypot(box.centerX - tb.box.centerX, box.centerY - tb.box.centerY);
+            const hasPart = toks.length > 0;
+            const score = dist - (hasPart ? 5000000 : 0); // strongly prefer boxes with part numbers nearby
+            if (score < bestScore) {
+              bestScore = score;
+              best = tb;
+            }
+          });
+
+          if (!best) continue;
+
+          const tokens = extractPartTokens(best.text);
+          // If no part token in nearest box, still keep text for fallback
+          const rowData = [{
+            row: slideNum,
+            productText: best.text,
+            side: parseSide(best.text),
+            partText: tokens.join(' '),
+            partTokens: tokens
+          }];
+
+          items.push({
+            sourceType: 'PPTX',
+            sheetName: 'Slide ' + slideNum,
+            excelRows: [slideNum],
+            mediaPath: mediaPath,
+            rowData: rowData,
+            rowText: best.text
+          });
+        }
+      }
+
+      return items;
+    }
+
     /* ---------- IMAGE EXTRACT + COMPRESS ---------- */
     async function getCompressedImageForMediaPath(mediaPath) {
-      if (!parsedZip) throw new Error('Excel file not loaded');
+      if (!parsedZip) throw new Error('File not loaded');
       const mediaFile = parsedZip.file(mediaPath);
       if (!mediaFile) throw new Error('Media not found: ' + mediaPath);
 
@@ -864,25 +1011,20 @@
 
         let candidates = [];
 
-        /* STEP 1: Part Number lookup across WHOLE Airtable table FIRST */
         if (exParts.length > 0) {
           const partCandidates = getCandidatesByPartTokens(exParts);
 
           if (partCandidates.length > 0) {
-            // Part number exists in Airtable -> trust it regardless of sheet name / brand heuristic
             candidates = partCandidates;
           } else {
-            // Part number NOT in Airtable.
-            // Only allow fallback by brand + exact product if brand exists in Airtable
             if (rowBrand && makeSet.has(rowBrand)) {
               candidates = recordInfoCache.filter(function (info) {
                 return info.makeNorm === rowBrand && simScore(rd.productText, info.nameCoreNorm, info.rawName) >= 0.80;
               });
             }
-            if (!candidates.length) return; // skip safely (e.g. Mercedes/Audi not in Airtable)
+            if (!candidates.length) return;
           }
         } else {
-          /* STEP 2: No part number -> brand + product name match */
           if (!rowBrand || !makeSet.has(rowBrand)) return;
           candidates = recordInfoCache.filter(function (info) {
             return info.makeNorm === rowBrand &&
@@ -891,7 +1033,6 @@
           if (!candidates.length) return;
         }
 
-        /* Modifier filter (AFS / NEW / OLD / USA / FAN / BLACK / ADAPTIVE / LASER / etc.) */
         if (candidates.length > 1) {
           const modFiltered = candidates.filter(function (info) {
             if (exMods.has('AFS') && !info.mods.has('AFS')) return false;
@@ -909,7 +1050,6 @@
           if (modFiltered.length) candidates = modFiltered;
         }
 
-        /* Score by product text similarity */
         let scored = candidates.map(function (info) {
           const sim = simScore(rd.productText, info.nameCoreNorm, info.rawName);
           return { info: info, sim: sim };
@@ -924,7 +1064,6 @@
           }
         }
 
-        /* Sort: matching side first, free (unassigned) first, higher similarity first */
         scored.sort(function (a, b) {
           const aSide = (exSide && a.info.side === exSide) ? 1 : 0;
           const bSide = (exSide && b.info.side === exSide) ? 1 : 0;
@@ -941,7 +1080,6 @@
           return !localAssignedIds.has(s.info.id) && !globalAssignedIds.has(s.info.id);
         });
 
-        // Twin / opposite side fallback within same block
         if (!chosen && scored.length) {
           chosen = scored.find(function (s) {
             if (localAssignedIds.has(s.info.id) || globalAssignedIds.has(s.info.id)) return false;
@@ -949,7 +1087,6 @@
           });
         }
 
-        // Same block repeated row (e.g. L / L in Excel) -> allow local unassigned
         if (!chosen && scored.length) {
           chosen = scored.find(function (s) {
             return !localAssignedIds.has(s.info.id) && !globalAssignedIds.has(s.info.id);
@@ -1002,23 +1139,25 @@
       uploadBtn.disabled = true;
       previewCard.hidden = true;
       progressWrap.hidden = true;
-      setStatus('Reading the WHOLE Airtable table first...', 'info');
+      setStatus('Reading the WHOLE Airtable table first (fast metadata)...', 'info');
 
       try {
-        airtableRecords = await fetchAllRecords();
+        airtableRecords = await fetchAllRecordsMeta();
         buildIndexes();
 
         const makesList = Array.from(makeSet).join(', ');
         setStatus(
           'Loaded ' + airtableRecords.length + ' Airtable rows (' + partIndex.size +
-          ' part numbers, makes: ' + makesList + '). Reading Excel sheets...',
+          ' part numbers, makes: ' + makesList + '). Reading file...',
           'info'
         );
 
-        const items = await readAllSheets(file);
-        if (!items.length) throw new Error('No images found inside the Excel file.');
+        const isPptx = /\.pptx$/i.test(file.name);
+        const items = isPptx ? await readAllPptSlides(file) : await readAllSheets(file);
 
-        setStatus('Matching ' + items.length + ' images using part-number index + brand safety...', 'info');
+        if (!items.length) throw new Error('No images found inside the file.');
+
+        setStatus('Matching ' + items.length + ' images (' + (isPptx ? 'PPTX' : 'Excel') + ')...', 'info');
 
         const globalAssignedIds = new Set();
         matchedItems = items.map(function (item) {
@@ -1056,7 +1195,7 @@
             : '<span class="skip">Skipped</span>';
 
           return '<tr>' +
-            '<td><span class="sheet-tag">' + escapeHtml(item.sheetName) + '</span></td>' +
+            '<td><span class="sheet-tag">' + escapeHtml(item.sourceType + ': ' + item.sheetName) + '</span></td>' +
             '<td>' + item.excelRows.join(', ') + '</td>' +
             '<td><div class="thumb" id="thumb-' + idx + '">loading...</div></td>' +
             '<td>' + escapeHtml(item.rowText.slice(0, 150)) + '</td>' +
@@ -1067,11 +1206,11 @@
 
         summaryText.textContent =
           'Loaded ' + airtableRecords.length + ' Airtable rows first. Found ' + items.length +
-          ' images in Excel. Safe updates: ' + pendingUpdates.length + ' Airtable rows.';
+          ' images in file. Safe updates: ' + pendingUpdates.length + ' Airtable rows.';
 
         previewCard.hidden = false;
         uploadBtn.disabled = pendingUpdates.length === 0;
-        setStatus('Preview ready. MINI and BMW matches should both appear now. Click Upload.', 'success');
+        setStatus('Preview ready. Click "Upload All Images to Airtable".', 'success');
 
         loadPreviewThumbnailsLazily();
       } catch (err) {
