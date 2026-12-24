@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shippera Bulk Image Importer v9 (PPTX + XLSX)</title>
+  <title>Shippera Bulk Image Importer v9.1 (PPTX + XLSX)</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -125,7 +125,7 @@
   <header class="admin-header">
     <a href="admin.html" class="brand">
       <img src="images/shippera.png" alt="Shippera" />
-      Shippera Bulk Images v9
+      Shippera Bulk Images v9.1
     </a>
     <div class="header-actions">
       <a href="admin.html" class="btn ghost">Back to Admin</a>
@@ -135,7 +135,7 @@
 
   <main>
     <section class="card">
-      <h1>Bulk Image Importer v9 (Excel .xlsx + PowerPoint .pptx)</h1>
+      <h1>Bulk Image Importer v9.1 (Excel .xlsx + PowerPoint .pptx)</h1>
       <p class="muted">
         Upload either your Excel (.xlsx) or PowerPoint (.pptx) catalog.
         For PPTX: each picture is matched to the nearest part-number text on the same slide.
@@ -217,6 +217,13 @@
     const summaryText = document.getElementById('summary-text');
 
     tokenInput.value = token;
+
+    function toArray(nodeList) {
+      const arr = [];
+      if (!nodeList) return arr;
+      for (let i = 0; i < nodeList.length; i++) arr.push(nodeList[i]);
+      return arr;
+    }
 
     function setStatus(msg, type) {
       statusMsg.hidden = !msg;
@@ -459,16 +466,16 @@
       const relMap = {};
       if (wbRelsFile) {
         const relsXml = parseXml(await wbRelsFile.async('text'));
-        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+        toArray(relsXml.getElementsByTagNameNS('*', 'Relationship')).forEach(function (rel) {
           relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
         });
       }
 
       if (wbFile) {
         const wbXml = parseXml(await wbFile.async('text'));
-        wbXml.querySelectorAll('sheets > sheet').forEach(function (sheetEl) {
+        toArray(wbXml.getElementsByTagNameNS('*', 'sheet')).forEach(function (sheetEl) {
           const name = sheetEl.getAttribute('name') || 'Sheet';
-          const rid = sheetEl.getAttribute('r:id') || sheetEl.getAttribute('id');
+          const rid = sheetEl.getAttribute('r:id') || sheetEl.getAttribute('id') || sheetEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
           const target = relMap[rid];
           if (target) {
             const path = resolveRelative('xl', target);
@@ -494,9 +501,9 @@
       const ssFile = zip.file('xl/sharedStrings.xml');
       if (!ssFile) return out;
       const xml = parseXml(await ssFile.async('text'));
-      xml.querySelectorAll('si').forEach(function (si) {
+      toArray(xml.getElementsByTagNameNS('*', 'si')).forEach(function (si) {
         const parts = [];
-        si.querySelectorAll('t').forEach(function (t) { parts.push(t.textContent); });
+        toArray(si.getElementsByTagNameNS('*', 't')).forEach(function (t) { parts.push(t.textContent); });
         out.push(parts.join(''));
       });
       return out;
@@ -510,25 +517,25 @@
       const rowsRaw = {};
       let maxCellRow = 0;
 
-      sheetXml.querySelectorAll('sheetData > row').forEach(function (rowEl) {
+      toArray(sheetXml.getElementsByTagNameNS('*', 'row')).forEach(function (rowEl) {
         const rNum = parseInt(rowEl.getAttribute('r'), 10);
         if (!rNum || rNum > 10000) return;
         if (rNum > maxCellRow) maxCellRow = rNum;
         const byCol = {};
-        rowEl.querySelectorAll('c').forEach(function (cEl) {
+        toArray(rowEl.getElementsByTagNameNS('*', 'c')).forEach(function (cEl) {
           const ref = cEl.getAttribute('r');
           const col = getColLetter(ref);
           const t = cEl.getAttribute('t');
           let val = '';
           if (t === 's') {
-            const vEl = cEl.querySelector('v');
+            const vEl = cEl.getElementsByTagNameNS('*', 'v')[0];
             const idx = vEl ? parseInt(vEl.textContent, 10) : -1;
             val = sharedStrings[idx] || '';
           } else if (t === 'inlineStr') {
-            const tEl = cEl.querySelector('t');
+            const tEl = cEl.getElementsByTagNameNS('*', 't')[0];
             val = tEl ? tEl.textContent : '';
           } else {
-            const vEl = cEl.querySelector('v');
+            const vEl = cEl.getElementsByTagNameNS('*', 'v')[0];
             val = vEl ? vEl.textContent : '';
           }
           const trimmed = String(val).trim();
@@ -575,7 +582,7 @@
       const sheetRelsFile = zip.file(sheetRelsPath);
       if (sheetRelsFile) {
         const relsXml = parseXml(await sheetRelsFile.async('text'));
-        relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+        toArray(relsXml.getElementsByTagNameNS('*', 'Relationship')).forEach(function (rel) {
           const target = rel.getAttribute('Target') || '';
           if (target.toLowerCase().indexOf('drawing') !== -1) {
             const p = resolveRelative(sheetDir, target);
@@ -601,30 +608,34 @@
         const relMap = {};
         if (relsFile) {
           const relsXml = parseXml(await relsFile.async('text'));
-          relsXml.querySelectorAll('Relationship').forEach(function (rel) {
+          toArray(relsXml.getElementsByTagNameNS('*', 'Relationship')).forEach(function (rel) {
             relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
           });
         }
 
-        drawingXml.querySelectorAll('twoCellAnchor, oneCellAnchor, absoluteAnchor').forEach(function (anchorEl) {
-          const blip = anchorEl.querySelector('blip');
+        const anchorEls = toArray(drawingXml.getElementsByTagNameNS('*', 'twoCellAnchor'))
+          .concat(toArray(drawingXml.getElementsByTagNameNS('*', 'oneCellAnchor')))
+          .concat(toArray(drawingXml.getElementsByTagNameNS('*', 'absoluteAnchor')));
+
+        anchorEls.forEach(function (anchorEl) {
+          const blip = anchorEl.getElementsByTagNameNS('*', 'blip')[0];
           if (!blip) return;
-          const embedId = blip.getAttribute('r:embed') || blip.getAttribute('embed');
+          const embedId = blip.getAttribute('r:embed') || blip.getAttribute('embed') || blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
           const target = relMap[embedId];
           if (!target) return;
 
           const mediaPath = resolveRelative(drawingDir, target);
           if (!zip.file(mediaPath)) return;
 
-          const fromRowEl = anchorEl.querySelector('from > row');
+          const fromRowEl = anchorEl.getElementsByTagNameNS('*', 'row')[0];
           if (!fromRowEl) return;
           const fromRow = parseInt(fromRowEl.textContent, 10) + 1;
           if (!fromRow || fromRow > 10000) return;
 
           let toRow = fromRow;
-          const toRowEl = anchorEl.querySelector('to > row');
-          if (toRowEl) {
-            const parsedTo = parseInt(toRowEl.textContent, 10) + 1;
+          const toRowEls = anchorEl.getElementsByTagNameNS('*', 'row');
+          if (toRowEls && toRowEls.length > 1) {
+            const parsedTo = parseInt(toRowEls[1].textContent, 10) + 1;
             if (!isNaN(parsedTo) && parsedTo >= fromRow) {
               toRow = Math.min(parsedTo, fromRow + 8);
             }
@@ -741,8 +752,10 @@
 
     /* ---------- POWERPOINT (.pptx) READER ---------- */
     function getShapeBox(el) {
-      const off = el.getElementsByTagNameNS('*', 'off')[0];
-      const ext = el.getElementsByTagNameNS('*', 'ext')[0];
+      const offEls = el.getElementsByTagNameNS('*', 'off');
+      const extEls = el.getElementsByTagNameNS('*', 'ext');
+      const off = offEls && offEls.length ? offEls[0] : null;
+      const ext = extEls && extEls.length ? extEls[0] : null;
       if (!off) return null;
       const x = parseFloat(off.getAttribute('x') || '0');
       const y = parseFloat(off.getAttribute('y') || '0');
@@ -756,11 +769,11 @@
     }
 
     function getShapeText(el) {
-      const ts = el.getElementsByTagNameNS('*', 't');
+      const ts = toArray(el.getElementsByTagNameNS('*', 't'));
       const parts = [];
-      for (let i = 0; i < ts.length; i++) {
-        parts.push(ts[i].textContent || '');
-      }
+      ts.forEach(function (t) {
+        parts.push(t.textContent || '');
+      });
       return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
 
@@ -792,7 +805,7 @@
         const relMap = {};
         if (relsFile) {
           const relsXml = parseXml(await relsFile.async('text'));
-          relsXml.getElementsByTagNameNS('*', 'Relationship').forEach(function (rel) {
+          toArray(relsXml.getElementsByTagNameNS('*', 'Relationship')).forEach(function (rel) {
             relMap[rel.getAttribute('Id')] = rel.getAttribute('Target');
           });
         }
@@ -801,34 +814,34 @@
 
         // Collect text boxes with coordinates
         const textBoxes = [];
-        const sps = slideXml.getElementsByTagNameNS('*', 'sp');
-        for (let i = 0; i < sps.length; i++) {
-          const sp = sps[i];
+        const sps = toArray(slideXml.getElementsByTagNameNS('*', 'sp'));
+        sps.forEach(function (sp) {
           const txt = getShapeText(sp);
-          if (!txt) continue;
+          if (!txt) return;
           const box = getShapeBox(sp);
-          if (!box) continue;
+          if (!box) return;
           textBoxes.push({ text: txt, box: box });
-        }
+        });
 
         // Also graphicFrame (tables) text if present
-        const gfs = slideXml.getElementsByTagNameNS('*', 'graphicFrame');
-        for (let i = 0; i < gfs.length; i++) {
-          const gf = gfs[i];
+        const gfs = toArray(slideXml.getElementsByTagNameNS('*', 'graphicFrame'));
+        gfs.forEach(function (gf) {
           const txt = getShapeText(gf);
-          if (!txt) continue;
+          if (!txt) return;
           const box = getShapeBox(gf);
           if (box) textBoxes.push({ text: txt, box: box });
-        }
+        });
 
         // Collect pictures
-        const pics = slideXml.getElementsByTagNameNS('*', 'pic');
+        const pics = toArray(slideXml.getElementsByTagNameNS('*', 'pic'));
         for (let p = 0; p < pics.length; p++) {
           const pic = pics[p];
-          const blips = pic.getElementsByTagNameNS('*', 'blip');
+          const blips = toArray(pic.getElementsByTagNameNS('*', 'blip'));
           if (!blips.length) continue;
           const blip = blips[0];
-          const embedId = blip.getAttribute('r:embed') || blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+          const embedId = blip.getAttribute('r:embed') ||
+                          blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed') ||
+                          blip.getAttribute('embed');
           if (!embedId) continue;
           const target = relMap[embedId];
           if (!target) continue;
@@ -839,7 +852,7 @@
           const box = getShapeBox(pic);
           if (!box) continue;
 
-          // Choose nearest text box that contains a part number token (digits with 4+ chars)
+          // Choose nearest text box that contains a part number token
           let best = null;
           let bestScore = Infinity;
 
@@ -847,7 +860,7 @@
             const toks = extractPartTokens(tb.text);
             const dist = Math.hypot(box.centerX - tb.box.centerX, box.centerY - tb.box.centerY);
             const hasPart = toks.length > 0;
-            const score = dist - (hasPart ? 5000000 : 0); // strongly prefer boxes with part numbers nearby
+            const score = dist - (hasPart ? 5000000 : 0);
             if (score < bestScore) {
               bestScore = score;
               best = tb;
@@ -857,7 +870,6 @@
           if (!best) continue;
 
           const tokens = extractPartTokens(best.text);
-          // If no part token in nearest box, still keep text for fallback
           const rowData = [{
             row: slideNum,
             productText: best.text,
